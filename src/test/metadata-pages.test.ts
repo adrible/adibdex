@@ -39,6 +39,18 @@ describe('generated Pokémon search pages', () => {
       expect(doc.querySelector('#root')!.textContent).toContain('0,5 m');
       expect(doc.querySelector('#root')!.textContent).toContain('Torrent');
       expect(doc.querySelectorAll('#root dl dt')).toHaveLength(6);
+      const squirtleText = doc.querySelector('#root')!.textContent;
+      expect(squirtleText).toContain('Estágio evolutivo: Básico');
+      expect(squirtleText).toContain('Fraquezas: Planta (2×), Elétrico (2×)');
+      expect(squirtleText).toMatch(/Ataques aprendidos \(\d+\)/);
+      expect(squirtleText).toContain('Red / Blue');
+      expect(doc.querySelector('#root a[href="/generation/1/"]')).not.toBeNull();
+      const megaCharizard = new DOMParser().parseFromString(
+        await readFile(join(outDir, 'pokemon/10034/index.html'), 'utf8'),
+        'text/html',
+      );
+      expect(megaCharizard.querySelector('#root a[href="/pokemon/6/"]')).not.toBeNull();
+      expect(megaCharizard.querySelector('#root a[href="/pokemon/10035/"]')).not.toBeNull();
       const entry = entries.find(({ id }) => id === 7)!;
       expect(doc.querySelector<HTMLMetaElement>('meta[name="description"]')!.content).toBe(
         getPageMetadata('/pokemon/7', { ...entry, speciesId: 7 }).description,

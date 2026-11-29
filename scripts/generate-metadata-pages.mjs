@@ -2,6 +2,19 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pokemonSearchDescription, searchTypeName } from '../src/lib/pokemon-search.ts';
+import { getDefensiveMatchups } from '../src/lib/type-effectiveness.ts';
+import {
+  BABY_IDS,
+  FOSSIL_IDS,
+  GENERATIONS,
+  LEGENDARY_IDS,
+  MYTHICAL_IDS,
+  PARADOX_IDS,
+  PSEUDO_LEGENDARY_IDS,
+  STARTER_IDS,
+  ULTRA_BEAST_IDS,
+  VERSION_GROUP_NAMES,
+} from '../src/lib/pokemon/constants.ts';
 
 import {
   canonicalUrl,
@@ -38,37 +51,111 @@ const displayName = (name) => {
   );
 };
 
-function pokemonSummary(entry, description, byId) {
+const STAT_LABELS = {
+  hp: 'HP',
+  attack: 'Ataque',
+  defense: 'Defesa',
+  spAtk: 'Ataque especial',
+  spDef: 'Defesa especial',
+  speed: 'Velocidade',
+};
+const STAGE_LABELS = { basic: 'Básico', stage1: 'Estágio 1', stage2: 'Estágio 2' };
+const FORM_LABELS = {
+  base: 'Forma padrão',
+  regional: 'Forma regional',
+  mega: 'Mega/Primal',
+  gmax: 'Gigantamax',
+};
+const CLASSIFICATIONS = [
+  [STARTER_IDS, 'Inicial'],
+  [LEGENDARY_IDS, 'Lendário'],
+  [MYTHICAL_IDS, 'Mítico'],
+  [PSEUDO_LEGENDARY_IDS, 'Pseudolendário'],
+  [ULTRA_BEAST_IDS, 'Ultracriatura'],
+  [PARADOX_IDS, 'Paradoxo'],
+  [BABY_IDS, 'Bebê'],
+  [FOSSIL_IDS, 'Fóssil'],
+];
+// The build runs in Node, where the interface language may resolve to English.
+const gameName = (slug) =>
+  slug.endsWith('-japan')
+    ? `${VERSION_GROUP_NAMES[slug].replace(/ \(.*\)$/, '')} (Japão)`
+    : (VERSION_GROUP_NAMES[slug] ?? displayName(slug));
+const GAME_ORDER = Object.keys(VERSION_GROUP_NAMES);
+const multiplier = (value) => `${String(value).replace('.', ',')}×`;
+const typeList = (items) =>
+  items
+    .map(({ type, multiplier: value }) => `${escape(searchTypeName(type))} (${multiplier(value)})`)
+    .join(', ');
+
+function pokemonSummary(entry, description, byId, entries, gameSets) {
   const name = displayName(entry.name);
-  const number = String(entry.baseId || entry.id).padStart(4, '0');
-  const stats = Object.entries(entry.stats ?? {})
-    .map(([key, value]) => {
-      const labels = {
-        hp: 'HP',
-        attack: 'Ataque',
-        defense: 'Defesa',
-        spAtk: 'Ataque especial',
-        spDef: 'Defesa especial',
-        speed: 'Velocidade',
-      };
-      return `<dt>${labels[key] ?? escape(key)}</dt><dd>${escape(value)}</dd>`;
-    })
+  const speciesId = entry.baseId || entry.id;
+  const number = String(speciesId).padStart(4, '0');
+  const statValues = Object.entries(entry.stats ?? {});
+  const stats = statValues
+    .map(
+      ([key, value]) => `<dt>${STAT_LABELS[key] ?? escape(key)}</dt><dd>${escape(value)}</dd>`,
+    )
     .join('');
+  const total = statValues.reduce((sum, [, value]) => sum + (Number(value) || 0), 0);
   const abilities = (entry.abilities ?? [])
     .map(({ name, isHidden }) => `${escape(displayName(name))}${isHidden ? ' (oculta)' : ''}`)
     .join(', ');
+  const types = (entry.types ?? []).map((type) => escape(searchTypeName(type))).join(' / ');
+  const { weaknesses, resistances, immunities } = getDefensiveMatchups(entry.types ?? []);
+  const matchups = [
+    weaknesses.length && `<li>Fraquezas: ${typeList(weaknesses)}</li>`,
+    resistances.length && `<li>Resistências: ${typeList(resistances)}</li>`,
+    immunities.length &&
+      `<li>Imunidades: ${immunities.map((type) => escape(searchTypeName(type))).join(', ')}</li>`,
+  ]
+    .filter(Boolean)
+    .join('');
+  const classifications = CLASSIFICATIONS.filter(([ids]) => ids.has(speciesId)).map(
+    ([, label]) => label,
+  );
+  const profile = [
+    types && `<li>Tipo: ${types}</li>`,
+    `<li>Forma: ${FORM_LABELS[entry.category] ?? escape(entry.category)}</li>`,
+    entry.category === 'base' &&
+      `<li>Estágio evolutivo: ${STAGE_LABELS[entry.evolutionStage] ?? STAGE_LABELS.basic}</li>`,
+    classifications.length && `<li>Classificação: ${classifications.join(', ')}</li>`,
+  ]
+    .filter(Boolean)
+    .join('');
+  const forms = entries
+    .filter((other) => (other.baseId || other.id) === speciesId && other.id !== entry.id)
+    .map(
+      (other) =>
+        `<li><a href="/pokemon/${other.id}/">${escape(displayName(other.name))}</a> — ${FORM_LABELS[other.category] ?? escape(other.category)}</li>`,
+    )
+    .join('');
+  const moves = entry.moves ?? [];
+  const learnedIn = new Set((entry.moveGames ?? []).flatMap((index) => gameSets[index] ?? []));
+  const games = GAME_ORDER.filter((game) => learnedIn.has(game))
+    .map((game) => escape(gameName(game)))
+    .join(', ');
+  const region = GENERATIONS.find(
+    ({ pokemonRange: [first, last] }) => speciesId >= first && speciesId <= last,
+  );
   const related = [entry.id - 1, entry.id + 1]
     .map((id) => byId.get(id))
     .filter(Boolean)
     .map((other) => `<a href="/pokemon/${other.id}/">${escape(displayName(other.name))}</a>`)
     .join(' · ');
   // This visible initial content is replaced by React, so users never see duplicate facts.
-  return `<main class="container"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a></nav>
+  return `<main class="container"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(region.region)}</a>` : ''}</nav>
     <article><h1>${escape(name)} #${number}</h1><p>${escape(description)}</p>
     <img src="${artwork(entry.id)}" alt="${escape(name)}" width="240" height="240" />
+    <h2>Perfil</h2><ul>${profile}</ul>
     ${abilities ? `<h2>Habilidades</h2><p>${abilities}</p>` : ''}
-    ${stats ? `<h2>Atributos base</h2><dl>${stats}</dl>` : ''}
-    <p>Consulte fraquezas, ataques por jogo, evoluções e localizações na ficha interativa.</p>
+    ${stats ? `<h2>Atributos base</h2><dl>${stats}</dl><p>Total: ${total}</p>` : ''}
+    ${matchups ? `<h2>Fraquezas e resistências</h2><ul>${matchups}</ul>` : ''}
+    ${forms ? `<h2>Outras formas</h2><ul>${forms}</ul>` : ''}
+    ${games ? `<h2>Jogos com ataques registrados</h2><p>${games}</p>` : ''}
+    ${moves.length ? `<h2>Ataques aprendidos (${moves.length})</h2><p>${moves.map((move) => escape(displayName(move))).join(', ')}</p>` : ''}
+    <p>Consulte os métodos de aprendizado por jogo, a linha evolutiva e as localizações na ficha interativa.</p>
     </article><nav aria-label="Outros Pokémon">${related}</nav></main>`;
 }
 
@@ -123,7 +210,7 @@ function pageMetadata(route) {
 
 export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {}) {
   const html = await readFile(join(outDir, 'index.html'), 'utf8');
-  const { entries, catalogs, routes } = await readSeoRoutes(catalogPath);
+  const { entries, catalogs, routes, gameSets } = await readSeoRoutes(catalogPath);
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
 
   for (const route of routes) {
@@ -174,7 +261,7 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
     );
     page = page.replace('</head>', `  <link rel="canonical" href="${canonical}" />\n  </head>`);
     const content = entry
-      ? pokemonSummary(entry, description, byId)
+      ? pokemonSummary(entry, description, byId, entries, gameSets)
       : catalogSummary(route, title, description, entries, catalogs);
     page = page.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
     const dir = join(outDir, path.slice(1));
