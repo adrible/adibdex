@@ -143,7 +143,7 @@ function pokemonSummary(entry, description, byId, entries, gameSets) {
     .map((other) => `<a href="/pokemon/${other.id}/">${escape(displayName(other.name))}</a>`)
     .join(' · ');
   // This visible initial content is replaced by React, so users never see duplicate facts.
-  return `<main class="container"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(region.region)}</a>` : ''}</nav>
+  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(region.region)}</a>` : ''}</nav>
     <article><h1>${escape(name)} #${number}</h1><p>${escape(description)}</p>
     <img src="${artwork(entry.id)}" alt="${escape(name)}" width="240" height="240" />
     <h2>Perfil</h2><ul>${profile}</ul>
@@ -181,7 +181,7 @@ function catalogSummary(route, title, description, entries, catalogs) {
         `<a href="${new URL(canonicalUrl(catalog.path)).pathname}">${escape(catalog.title)}</a>`,
     )
     .join(' · ');
-  return `<main class="container"><h1>${escape(title)}</h1><p>${escape(description)}</p>
+  return `<main class="container prerender"><h1>${escape(title)}</h1><p>${escape(description)}</p>
     <nav aria-label="Catálogos">${links}</nav>
     <ul>${items.map((entry) => `<li><a href="/pokemon/${entry.id}/">${escape(displayName(entry.name))}</a> — ${entry.types.map((type) => escape(searchTypeName(type))).join(' / ')}</li>`).join('')}</ul></main>`;
 }

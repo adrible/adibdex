@@ -774,3 +774,38 @@ All colors MUST be HSL.
   color: hsl(var(--muted-foreground));
   text-align: center;
 }
+
+/* Pre-rendered HTML is for search engines and readers without JavaScript; React replaces it.
+   Until then (e.g. on F5) show a loading Pokéball instead of unstyled text. */
+#root > .prerender {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+#root:has(> .prerender) {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+#root:has(> .prerender)::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  border: 3px solid hsl(220 20% 10%);
+  border-radius: 50%;
+  background: linear-gradient(hsl(4 85% 50%) 0 44%, hsl(220 20% 10%) 44% 56%, #fff 56%);
+  animation: prerender-spin 0.9s linear infinite;
+}
+@keyframes prerender-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root:has(> .prerender)::before {
+    animation: none;
+  }
+}
