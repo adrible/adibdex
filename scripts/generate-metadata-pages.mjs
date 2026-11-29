@@ -94,9 +94,7 @@ function pokemonSummary(entry, description, byId, entries, gameSets) {
   const number = String(speciesId).padStart(4, '0');
   const statValues = Object.entries(entry.stats ?? {});
   const stats = statValues
-    .map(
-      ([key, value]) => `<dt>${STAT_LABELS[key] ?? escape(key)}</dt><dd>${escape(value)}</dd>`,
-    )
+    .map(([key, value]) => `<dt>${STAT_LABELS[key] ?? escape(key)}</dt><dd>${escape(value)}</dd>`)
     .join('');
   const total = statValues.reduce((sum, [, value]) => sum + (Number(value) || 0), 0);
   const abilities = (entry.abilities ?? [])
