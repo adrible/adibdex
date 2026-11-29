@@ -88,6 +88,23 @@
   </head>
 
   <body>
+    <noscript>
+      <style>
+        #root > .prerender {
+          position: static;
+          width: auto;
+          height: auto;
+          margin: 0 auto;
+          padding: 0 2rem;
+          overflow: visible;
+          clip: auto;
+          white-space: normal;
+        }
+        #root::before {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

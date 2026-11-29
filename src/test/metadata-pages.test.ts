@@ -35,6 +35,8 @@ describe('generated Pokémon search pages', () => {
       const html = await readFile(join(outDir, 'pokemon/7/index.html'), 'utf8');
       const doc = new DOMParser().parseFromString(html, 'text/html');
       expect(doc.querySelector('#root h1')!.textContent).toBe('Squirtle #0007');
+      // Hidden behind the loader until React replaces it (see index.css).
+      expect(doc.querySelector('#root > main.prerender')).not.toBeNull();
       expect(doc.querySelector('#root')!.textContent).toContain('Pokémon do tipo Água');
       expect(doc.querySelector('#root')!.textContent).toContain('0,5 m');
       expect(doc.querySelector('#root')!.textContent).toContain('Torrent');
