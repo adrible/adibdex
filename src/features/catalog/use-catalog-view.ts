@@ -7,6 +7,7 @@ import {
   useState,
   type SetStateAction,
 } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { writeSessionJson } from '@/lib/session-storage';
@@ -16,6 +17,17 @@ import type { FilterState } from './filter-state';
 import { loadCatalogView, viewStateKey, type CatalogViewState } from './view-state';
 
 export const PAGE_SIZE = 50;
+
+/** Router state for links that open a catalog with an empty search. */
+export const FRESH_SEARCH_STATE = { freshSearch: true } as const;
+
+function isFreshSearchState(value: unknown) {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { freshSearch?: unknown }).freshSearch === true
+  );
+}
 const EMPTY: PokemonBasic[] = [];
 
 /** Call from a component keyed by its catalog scope, so route changes reinitialize state. */
@@ -26,7 +38,28 @@ export function useCatalogView(
   showSpecial = true,
   showRegion = true,
 ) {
-  const [state, setState] = useState(() => loadCatalogView(key));
+  // Entering from the home grid starts a new search; filters and shiny are preferences and stay.
+  // Coming back from a record keeps everything, search included.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const freshSearch = isFreshSearchState(location.state);
+  const [state, setState] = useState(() => {
+    const saved = loadCatalogView(key);
+    return freshSearch ? { ...saved, search: '', page: 0, scrollY: 0 } : saved;
+  });
+  useEffect(() => {
+    if (!freshSearch) return;
+    // Drop the flag so going back to this history entry later restores the list as left.
+    const rest = Object.fromEntries(
+      Object.entries(location.state as Record<string, unknown>).filter(
+        ([field]) => field !== 'freshSearch',
+      ),
+    );
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: Object.keys(rest).length ? rest : null },
+    );
+  }, [freshSearch, location, navigate]);
   const stateRef = useRef(state);
   stateRef.current = state;
   const scrollRef = useRef(state.scrollY);
