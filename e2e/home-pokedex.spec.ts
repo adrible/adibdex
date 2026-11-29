@@ -63,5 +63,31 @@ test('brand is static while the blue lens remains the Home control', async ({ pa
   expect(await brand.locator('[class*="group-hover"]').count()).toBe(0);
   await page.getByRole('link', { name: 'Voltar à tela inicial', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Escolha sua Pokédex' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Navegue pela Pokédex' })).toBeVisible();
+});
+
+test('home search swaps the region grid for live results and links to the full list', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Buscar na Pokédex' });
+  const results = page.locator('.home-search-results .catalog-pokemon-card');
+  await search.fill('char');
+  await expect(page.getByRole('heading', { name: /Pokémon para “char”/ })).toBeVisible();
+  await expect(results.first()).toHaveAttribute('href', '/pokemon/4');
+  await expect(page.locator('.home-region-button')).toHaveCount(0);
+  await search.fill('fantasma');
+  await expect(results.first()).toHaveAttribute('href', '/pokemon/92');
+  await search.fill('');
+  await expect(page.locator('.home-region-button')).toHaveCount(15);
+  await search.fill('surf');
+  await expect(results.first()).toBeVisible();
+  await page.getByRole('link', { name: 'Ver todos na Pokédex Nacional' }).click();
+  await expect(page).toHaveURL(/\/national$/);
+  await expect(
+    page.getByRole('searchbox', {
+      name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque',
+    }),
+  ).toHaveValue('surf');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

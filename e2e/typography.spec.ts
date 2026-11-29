@@ -9,7 +9,7 @@ for (const dark of [false, true]) {
   }, testInfo) => {
     await page.goto('/');
     if (dark) await page.getByRole('button', { name: 'Ativar tema escuro' }).click();
-    const heading = page.getByRole('heading', { name: 'Escolha sua Pokédex' });
+    const heading = page.getByRole('heading', { name: 'Navegue pela Pokédex' });
     await expect(heading).toBeVisible();
     expect(await heading.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
       'Chakra Petch',

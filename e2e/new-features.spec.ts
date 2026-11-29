@@ -4,7 +4,9 @@ import { CHANGELOG } from '../src/lib/version';
 const cards = (page: import('@playwright/test').Page) =>
   page.locator('main a.group[href^="/pokemon/"]');
 const search = (page: import('@playwright/test').Page) =>
-  page.getByRole('searchbox', { name: 'Buscar Pokémon por nome, número, habilidade ou ataque' });
+  page.getByRole('searchbox', {
+    name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque',
+  });
 const resource = (name: string, kind: string, id = 1) => ({
   name,
   url: `https://pokeapi.co/api/v2/${kind}/${id}/`,

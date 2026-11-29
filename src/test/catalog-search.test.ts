@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createPokemonSearchRank,
   getMatchingMoveGames,
   matchesPokemonSearch,
   normalizeSearch,
@@ -66,5 +67,28 @@ describe('catalog search', () => {
     expect(matchesPokemonSearch(form, '6')).toBe(true);
     expect(matchesPokemonSearch(form, 'charizard mega x')).toBe(true);
     expect(normalizeSearch('  SOLAR--Power  ')).toBe('solar power');
+  });
+  it('needs 4 letters to match part of a move, but finds short moves by their full name', () => {
+    const entry = { ...pokemon, moves: ['cut', 'fury-cutter', 'charm'] };
+    expect(matchesPokemonSearch({ ...entry, name: 'pidgey' }, 'cut')).toBe(true);
+    expect(getMatchingMoveGames(entry, 'cut').map((move) => move.name)).toEqual(['cut']);
+    expect(getMatchingMoveGames(entry, 'cutt').map((move) => move.name)).toEqual(['fury-cutter']);
+    expect(matchesPokemonSearch({ ...entry, name: 'pidgey' }, 'cha')).toBe(false);
+    expect(matchesPokemonSearch({ ...entry, name: 'pidgey' }, 'charm')).toBe(true);
+  });
+  it('matches a full type name in Portuguese or English', () => {
+    expect(matchesPokemonSearch(pokemon, 'Fogo')).toBe(true);
+    expect(matchesPokemonSearch(pokemon, 'fire')).toBe(true);
+    expect(matchesPokemonSearch(pokemon, 'fog')).toBe(false);
+    expect(matchesPokemonSearch(pokemon, 'água')).toBe(false);
+  });
+  it('ranks name and number matches ahead of type, ability and move matches', () => {
+    const rank = createPokemonSearchRank('char');
+    expect(rank(pokemon)).toBe(0);
+    expect(rank({ ...pokemon, name: 'pidgey', moves: ['charm'] })).toBe(5);
+    expect(rank({ ...pokemon, name: 'pidgey', moves: [] })).toBeNull();
+    expect(createPokemonSearchRank('4')(pokemon)).toBe(0);
+    expect(createPokemonSearchRank('fogo')({ ...pokemon, name: 'ponyta' })).toBe(3);
+    expect(createPokemonSearchRank('blaze')({ ...pokemon, name: 'ponyta' })).toBe(4);
   });
 });
