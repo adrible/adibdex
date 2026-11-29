@@ -759,3 +759,21 @@ All colors MUST be HSL.
     font-size: 0.625rem;
   }
 }
+
+/* Stand-in when an image is missing; grids and records never borrow the other art style. */
+.image-unavailable {
+  display: inline-grid;
+  place-items: center;
+  color: hsl(var(--muted-foreground));
+  opacity: 0.6;
+}
+.image-unavailable svg {
+  width: 60%;
+  height: 60%;
+}
+.pokedex-artwork-note {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}

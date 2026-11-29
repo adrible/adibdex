@@ -26,6 +26,7 @@ import { QueryErrorState } from '@/components/QueryErrorState';
 import { parsePokemonNavigationState } from '@/lib/navigation';
 import { applyPageMetadata, getPageMetadata } from '@/lib/seo';
 import { getSiteLanguage, localized } from '@/lib/language';
+import { ImageUnavailable } from '@/components/ImageUnavailable';
 import { locationLabel, gameVersionLabel } from '@/lib/resource-labels';
 import { SourceText } from '@/components/SourceText';
 import './pokedex-detail.css';
@@ -377,7 +378,11 @@ export default function PokemonDetailPage() {
   }
 
   const totalStats = pokemon.stats.reduce((sum, s) => sum + s.value, 0);
-  const artworkSrc = isShiny ? pokemon.sprites.artwork_shiny : pokemon.sprites.artwork;
+  // Never swap in a pixel sprite: without shiny artwork, show the normal artwork and say so.
+  const shinyArtworkMissing = isShiny && !pokemon.sprites.artwork_shiny;
+  const artworkSrc = isShiny
+    ? pokemon.sprites.artwork_shiny || pokemon.sprites.artwork
+    : pokemon.sprites.artwork;
 
   return (
     <div className="pokedex-page min-h-screen bg-background">
@@ -418,11 +423,19 @@ export default function PokemonDetailPage() {
                 </div>
               </div>
               <div className="pokedex-artwork">
-                <img
-                  key={`${pokemonId}-${isShiny}`}
-                  src={artworkSrc || pokemon.sprites.front_default}
-                  alt={pokemon.name}
-                />
+                {artworkSrc ? (
+                  <img key={`${pokemonId}-${isShiny}`} src={artworkSrc} alt={pokemon.name} />
+                ) : (
+                  <ImageUnavailable className="h-40 w-40" />
+                )}
+                {shinyArtworkMissing && artworkSrc && (
+                  <p className="pokedex-artwork-note">
+                    {localized(
+                      'Arte shiny indisponível; mostrando a normal.',
+                      'Shiny artwork unavailable; showing the regular one.',
+                    )}
+                  </p>
+                )}
               </div>
               <div className="pokedex-screen-controls">
                 <Button

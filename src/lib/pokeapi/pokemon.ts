@@ -86,15 +86,9 @@ export async function fetchPokemonDetail(id: number, signal?: AbortSignal): Prom
     sprites: {
       front_default: data.sprites.front_default || spriteUrl(id),
       front_shiny: data.sprites.front_shiny || data.sprites.front_default || spriteUrl(id),
-      artwork:
-        data.sprites.other?.['official-artwork']?.front_default ||
-        data.sprites.front_default ||
-        spriteUrl(id),
-      artwork_shiny:
-        data.sprites.other?.['official-artwork']?.front_shiny ||
-        data.sprites.front_shiny ||
-        data.sprites.front_default ||
-        spriteUrl(id),
+      // Records only use official artwork; pixel sprites belong to the grids.
+      artwork: data.sprites.other?.['official-artwork']?.front_default || '',
+      artwork_shiny: data.sprites.other?.['official-artwork']?.front_shiny || '',
     },
     types: data.types.map((t) => t.type.name),
     height: data.height,

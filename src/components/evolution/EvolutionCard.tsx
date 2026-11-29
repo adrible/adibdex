@@ -22,8 +22,7 @@ function Artwork({ id, name, shiny }: { id: number; name: string; shiny: boolean
   const sources = [
     ...new Set([
       `${base}other/official-artwork/${shiny ? 'shiny/' : ''}${id}.png`,
-      `${base}${shiny ? 'shiny/' : ''}${id}.png`,
-      `${base}${id}.png`,
+      `${base}other/official-artwork/${id}.png`,
     ]),
   ];
   if (fallback >= sources.length)

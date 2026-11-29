@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { PokemonBasic } from '@/lib/pokeapi';
 import { getMatchingMoveGames } from '@/features/catalog/search';
 import { NATIONAL_POKEDEX_SIZE, VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import { TypeBadge } from './TypeBadge';
 import { localized } from '@/lib/language';
+import { ImageUnavailable } from './ImageUnavailable';
 
 interface Props {
   pokemon: PokemonBasic & { baseId?: number };
@@ -33,17 +34,9 @@ export const PokemonCard = React.memo(function PokemonCard({
   );
   const displayId = pokemon.baseId ?? (pokemon.id <= NATIONAL_POKEDEX_SIZE ? pokemon.id : null);
 
-  const isSpecialFormsPage = originPath?.includes('/mega') || originPath?.includes('/gmax');
-
-  const imageSrc = useMemo(() => {
-    if (isSpecialFormsPage) {
-      return isShiny
-        ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pokemon.id}.png`
-        : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.id}.png`;
-    }
-
-    return isShiny ? pokemon.spriteShiny : pokemon.sprite;
-  }, [isSpecialFormsPage, isShiny, pokemon.id, pokemon.sprite, pokemon.spriteShiny]);
+  // Every grid uses the light pixel sprites, for normal and shiny alike.
+  const imageSrc = isShiny ? pokemon.spriteShiny : pokemon.sprite;
+  const [failedSrc, setFailedSrc] = useState('');
 
   const pokemonName = useMemo(() => {
     return pokemon.name.replace(/-/g, ' ');
@@ -64,13 +57,18 @@ export const PokemonCard = React.memo(function PokemonCard({
     >
       <div className="relative flex items-center justify-center h-36 w-full mb-3">
         <div className="absolute inset-0 rounded-lg bg-muted/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-        <img
-          src={imageSrc}
-          alt={pokemon.name}
-          className="h-32 w-32 object-contain relative z-10 transition-all duration-300 group-hover:scale-110"
-          loading="lazy"
-          decoding="async"
-        />
+        {imageSrc && failedSrc !== imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={pokemon.name}
+            className="h-32 w-32 object-contain relative z-10 transition-all duration-300 group-hover:scale-110"
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedSrc(imageSrc)}
+          />
+        ) : (
+          <ImageUnavailable className="relative z-10 h-20 w-20" />
+        )}
       </div>
 
       {displayId && <p className="text-code mb-2">#{String(displayId).padStart(4, '0')}</p>}

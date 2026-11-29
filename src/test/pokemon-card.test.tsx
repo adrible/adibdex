@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { PokemonCard } from '@/components/PokemonCard';
@@ -54,5 +54,37 @@ describe('learned attack game tags', () => {
   it.each(['', 'pikachu', '25', 'overgrow'])('hides attack tags for %s', (query) => {
     renderCard(query);
     expect(screen.queryByLabelText('Jogos em que aprende o ataque pesquisado')).toBeNull();
+  });
+});
+
+describe('card sprites', () => {
+  it.each(['/national', '/mega', '/gmax', '/'])(
+    'uses the pixel sprite pair on %s, normal and shiny',
+    (originPath) => {
+      const entry = { ...pokemon, sprite: 'pixel.png', spriteShiny: 'pixel-shiny.png' };
+      const { rerender } = render(
+        <MemoryRouter>
+          <PokemonCard pokemon={entry} originPath={originPath} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('img', { name: 'pikachu' }).getAttribute('src')).toBe('pixel.png');
+      rerender(
+        <MemoryRouter>
+          <PokemonCard pokemon={entry} originPath={originPath} isShiny />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('img', { name: 'pikachu' }).getAttribute('src')).toBe(
+        'pixel-shiny.png',
+      );
+    },
+  );
+  it('shows a neutral stand-in instead of another art style when the sprite fails', () => {
+    render(
+      <MemoryRouter>
+        <PokemonCard pokemon={{ ...pokemon, sprite: 'missing.png' }} />
+      </MemoryRouter>,
+    );
+    fireEvent.error(screen.getByRole('img', { name: 'pikachu' }));
+    expect(screen.getByRole('img', { name: 'Imagem indisponível' })).toBeTruthy();
   });
 });
