@@ -154,7 +154,10 @@ export default function PokemonDetailPage() {
 
   const pokemonId = Number(id);
   const isValidPokemonId = Number.isSafeInteger(pokemonId) && pokemonId > 0;
-  const [isShiny, setIsShiny] = useState(false);
+  // Lists showing shiny sprites open the record in shiny too.
+  const [isShiny, setIsShiny] = useState(
+    () => parsePokemonNavigationState(location.state).shiny === true,
+  );
   const [selectedEncounterGame, setSelectedEncounterGame] = useState('');
   const [detailNavFixed, setDetailNavFixed] = useState(false);
   const detailNavSlotRef = useRef<HTMLDivElement | null>(null);
@@ -460,6 +463,7 @@ export default function PokemonDetailPage() {
                         aria-label={localized('Pokémon anterior', 'Previous Pokémon')}
                         state={{
                           origin: stableOrigin,
+                          shiny: isShiny,
                           listContext: {
                             ids: idsSafe,
                             game: listContext?.game,
@@ -480,6 +484,7 @@ export default function PokemonDetailPage() {
                         aria-label={localized('Próximo Pokémon', 'Next Pokémon')}
                         state={{
                           origin: stableOrigin,
+                          shiny: isShiny,
                           listContext: {
                             ids: idsSafe,
                             game: listContext?.game,

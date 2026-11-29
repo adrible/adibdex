@@ -56,7 +56,7 @@ export function EvolutionChainDisplay({
     () => new Map(formsQuery.data?.map((form) => [form.id, form]) ?? []),
     [formsQuery.data],
   );
-  const navigation = { origin, listContext };
+  const navigation = { origin, listContext, shiny: isShiny };
   const forest = useMemo(() => buildEvolutionForest(steps ?? []), [steps]);
   const branched = hasEvolutionBranches(forest);
 

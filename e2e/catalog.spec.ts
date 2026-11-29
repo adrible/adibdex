@@ -228,3 +228,18 @@ test('mobile keyboard interaction opens, applies and closes filters', async ({ p
     true,
   );
 });
+
+test('a shiny list opens the record in shiny and keeps it while browsing', async ({ page }) => {
+  await page.goto('/generation/1');
+  const shiny = page.getByRole('button', { name: 'Shiny', exact: true });
+  await shiny.click();
+  await cards(page).first().click();
+  await expect(page).toHaveURL(/\/pokemon\/1$/);
+  await expect(shiny).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Próximo Pokémon', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/pokemon\/2$/);
+  await expect(shiny).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/generation/2');
+  await cards(page).first().click();
+  await expect(shiny).toHaveAttribute('aria-pressed', 'false');
+});
