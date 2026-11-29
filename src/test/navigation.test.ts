@@ -35,4 +35,21 @@ describe('navegação de Pokémon', () => {
       listContext: { ids: [10091, 10100], currentIndex: 0 },
     });
   });
+
+  it('carrega o shiny da lista somente quando é verdadeiro', () => {
+    expect(parsePokemonNavigationState({ origin: '/national', shiny: true })).toEqual({
+      origin: '/national',
+      shiny: true,
+    });
+    expect(parsePokemonNavigationState({ origin: '/national', shiny: 'yes' })).toEqual({
+      origin: '/national',
+    });
+    expect(
+      parsePokemonNavigationState({
+        origin: '/mega',
+        shiny: true,
+        listContext: { ids: [10034], currentIndex: 0 },
+      }),
+    ).toEqual({ origin: '/mega', listContext: { ids: [10034], currentIndex: 0 }, shiny: true });
+  });
 });

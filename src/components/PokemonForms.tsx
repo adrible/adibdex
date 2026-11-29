@@ -67,7 +67,7 @@ export function PokemonForms({ pokemonId, isShiny = false, origin, listContext }
           <Link
             key={form.name}
             to={`/pokemon/${form.id}`}
-            state={{ origin, listContext }}
+            state={{ origin, listContext, shiny: isShiny }}
             className="flex flex-col items-center p-3 rounded-xl bg-muted/40 border border-border transition-all hover:bg-muted/70 hover:scale-105"
           >
             <div className="h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center">
