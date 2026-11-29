@@ -149,7 +149,7 @@ test('blocked browser storage does not crash the app', async ({ page }) => {
 
 test('regional pagination is persisted after next-page clicks', async ({ page }) => {
   await page.goto('/regional-forms');
-  await page.getByRole('button', { name: 'Próxima página' }).click();
+  await page.getByRole('button', { name: 'Próxima página' }).first().click();
   const first = await cards(page).first().getAttribute('href');
   await page.reload();
   await expect(cards(page).first()).toHaveAttribute('href', first!);
