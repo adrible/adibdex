@@ -23,6 +23,7 @@ interface FormEntry {
   id: number;
   name: string;
   types: string[];
+  formName?: string;
 }
 
 /** "Primal" only names Groudon and Kyogre; every other transformation is a Mega. */
@@ -97,6 +98,7 @@ export function PokemonForms({
                 selected={false}
                 navigation={navigation}
                 types={form.types}
+                label={form.formName}
               />
             ))}
           </div>

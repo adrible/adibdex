@@ -13,6 +13,8 @@ interface Props {
   selected: boolean;
   navigation: PokemonNavigationState;
   types?: string[];
+  /** Visible name when it differs from the Pokémon name (e.g. a translated form name). */
+  label?: string;
 }
 
 function Artwork({ id, name, shiny }: { id: number; name: string; shiny: boolean }) {
@@ -51,6 +53,7 @@ export function EvolutionCard({
   selected,
   navigation,
   types,
+  label,
 }: Props) {
   const primaryType = types?.find((type) => Object.hasOwn(TYPE_TRANSLATIONS, type)) ?? 'normal';
   const secondaryType =
@@ -74,7 +77,7 @@ export function EvolutionCard({
       </span>
       <span className="evolution-card-info">
         <span className="evolution-number">#{String(speciesId).padStart(4, '0')}</span>
-        <span className="evolution-name">{name.replace(/-/g, ' ')}</span>
+        <span className="evolution-name">{label ?? name.replace(/-/g, ' ')}</span>
         {!!types?.length && (
           <span className="evolution-card-types">
             {types.map((type) => (
