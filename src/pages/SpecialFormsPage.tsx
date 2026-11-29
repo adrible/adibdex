@@ -25,6 +25,7 @@ export default function SpecialFormsPage({ type }: { type: 'mega' | 'gmax' }) {
         error={query.isError}
         onRetry={() => void query.refetch()}
         showSpecialFormFilters={false}
+        allowShowAll
       />
     </CatalogPageShell>
   );
