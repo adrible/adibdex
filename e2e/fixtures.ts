@@ -55,7 +55,10 @@ export async function mockExternalServices(page: Page) {
     }),
   );
   // Analytics and ads never run in tests (WebKit reports their CORS failures as page errors).
-  await page.route(/^https:\/\/(static\.)?cloudflareinsights\.com\//, (route) =>
+  await page.route('https://static.cloudflareinsights.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+  await page.route('https://cloudflareinsights.com/**', (route) =>
     route.fulfill({ status: 204, body: '' }),
   );
   await page.route('https://pagead2.googlesyndication.com/**', (route) =>
