@@ -1,431 +1,215 @@
-/* A shared, type-tinted Pokédex frame for linear chains, branches and transformations. */
+/* Evolution chain and forms, drawn on the Pokédex screen: light outlined tiles, plain
+   labels and arrows. The current Pokémon has a dark outline and an inverted name strip. */
 .evolution-panel {
-  @apply relative isolate overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5;
-  box-shadow: 0 2px 12px hsl(var(--foreground) / 0.04);
-}
-.evolution-panel::before {
-  content: '';
-  @apply absolute inset-x-0 top-0 h-px bg-primary/30;
+  position: relative;
+  min-width: 0;
 }
 .evolution-header {
-  @apply relative mb-6 flex items-center gap-3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .evolution-heading-icon {
-  @apply relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 text-primary;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid hsl(var(--primary) / 0.2);
+  border-radius: 5px;
   background: hsl(var(--primary) / 0.08);
-  box-shadow: inset 0 1px hsl(var(--card));
-}
-.evolution-heading-icon::after {
-  content: '';
-  @apply absolute -right-1 -top-1 h-2 w-2 rounded-full border-2 border-card bg-primary;
-}
-.evolution-eyebrow {
-  @apply mb-1 text-[10px] font-medium uppercase tracking-[0.15em] text-muted-foreground;
+  color: hsl(var(--primary));
 }
 .evolution-title {
-  @apply text-lg font-bold tracking-tight text-card-foreground sm:text-xl;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: hsl(var(--card-foreground));
 }
 .evolution-count {
-  @apply ml-auto flex shrink-0 flex-col items-end gap-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
 }
 .evolution-count-number {
-  @apply font-mono text-xl font-bold leading-none tracking-tight text-foreground/70;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground) / 0.7);
 }
 .evolution-loading {
-  @apply grid gap-4 sm:grid-cols-3;
+  display: grid;
+  gap: 16px;
 }
-.evolution-stages {
-  @apply grid items-center gap-0;
+@media (min-width: 640px) {
+  .evolution-loading {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-.evolution-stage {
-  @apply relative mx-auto w-full min-w-0 max-w-[360px];
-}
-.evolution-stage-heading {
-  @apply mb-1 flex items-center gap-2 pl-[140px] text-[10px] font-medium uppercase tracking-wider text-muted-foreground;
-}
-.evolution-stage-number {
-  @apply text-primary/70 dark:text-red-400;
-}
-.evolution-transition {
-  @apply relative isolate mx-auto flex w-full min-w-0 flex-col items-center justify-center gap-2 py-3;
-}
-.evolution-transition::before {
-  content: '';
-  @apply absolute inset-y-0 left-1/2 -z-10 w-px;
-  background: linear-gradient(hsl(var(--border)), hsl(var(--primary) / 0.45), hsl(var(--border)));
-}
-.evolution-transition-method {
-  @apply min-w-0 max-w-full;
-}
-.evolution-transition .evolution-requirements {
-  @apply mt-0;
-}
-.evolution-transition .evolution-requirement {
-  @apply gap-1 rounded-full border-0 bg-muted px-2 py-1 text-[11px] shadow-none;
-}
-.evolution-transition-arrow {
-  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card text-primary dark:text-red-400;
-}
-.evolution-transition-arrow svg {
-  @apply h-4 w-4;
-}
-.evolution-arrow-right {
-  display: none;
-}
-.evolution-transition-source {
-  @apply mb-1 text-center text-[10px] text-muted-foreground;
-}
-.evolution-transition-source span {
-  @apply font-semibold capitalize;
-}
-.evolution-transition-unknown {
-  @apply text-center text-xs text-muted-foreground;
-}
-.evolution-stages > .evolution-transition {
-  @apply max-w-[360px];
-}
-.evolution-transition--linear {
-  @apply flex flex-col items-center gap-2 px-3 py-3;
-}
-.evolution-transition--linear::before {
-  left: 50%;
-}
-.evolution-transition--linear .evolution-transition-method {
-  @apply flex flex-col items-center;
-}
-.evolution-transition--linear .evolution-requirements {
-  @apply justify-center;
-}
-.evolution-transition--linear .evolution-transition-arrow {
-  @apply self-center;
-}
-.evolution-stage-cards {
-  @apply grid gap-4;
-}
-.evolution-node {
-  @apply min-w-0;
+.evolution-note {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
 }
 
+/* Tile */
 .evolution-card {
-  --evo-type: var(--type-normal);
-  --evo-secondary: var(--evo-type);
-  @apply relative flex min-w-0 flex-col items-center rounded-2xl px-2 py-3 text-center text-card-foreground;
-  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--foreground) / 0.28);
+  border-radius: 6px;
+  background: hsl(0 0% 100% / 0.1);
+  color: hsl(var(--card-foreground));
+  text-align: center;
   transition:
-    background 180ms ease,
-    transform 180ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 .evolution-card:hover {
-  background: hsl(var(--evo-type) / 0.06);
-  transform: translateY(-3px);
+  border-color: hsl(var(--foreground) / 0.55);
+  background: hsl(0 0% 100% / 0.2);
 }
 .evolution-card:focus-visible {
   outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
-.evolution-card-meta {
-  @apply mb-1 flex min-h-5 w-full items-center justify-center gap-2 text-[10px] font-medium text-muted-foreground;
-}
-.evolution-card-open {
-  @apply h-3 w-3 opacity-50;
-}
-.evolution-current {
-  @apply inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-semibold leading-none;
-  color: hsl(var(--foreground));
-  background: hsl(var(--evo-type) / 0.15);
-}
-.evolution-current svg {
-  @apply h-2.5 w-2.5;
-}
 .evolution-artwork-wrap {
-  @apply relative isolate flex h-32 w-32 max-w-full shrink-0 items-center justify-center;
-}
-.evolution-artwork-wrap::after {
-  content: '';
-  @apply absolute bottom-2 left-1/2 -z-10 h-3 w-20 -translate-x-1/2 rounded-[50%];
-  background: hsl(var(--evo-type) / 0.2);
-  filter: blur(7px);
-}
-.evolution-orbit {
-  @apply pointer-events-none absolute inset-2 -z-10 rounded-full;
-  background: radial-gradient(
-    circle at 35% 30%,
-    hsl(var(--evo-type) / 0.18),
-    hsl(var(--evo-secondary) / 0.07) 70%
-  );
-}
-.evolution-card--selected .evolution-orbit {
-  box-shadow:
-    0 0 0 2px hsl(var(--evo-type) / 0.6),
-    0 0 0 7px hsl(var(--evo-type) / 0.06);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 108px;
+  padding: 8px 6px 2px;
 }
 .evolution-artwork {
-  @apply relative h-[92%] max-w-full object-contain;
-  filter: drop-shadow(0 8px 5px hsl(var(--foreground) / 0.12));
-  transition: transform 220ms ease;
+  max-width: 100%;
+  max-height: 96px;
+  object-fit: contain;
+  transition: transform 180ms ease;
 }
 .evolution-card:hover .evolution-artwork {
-  transform: translateY(-3px) scale(1.06);
-}
-.evolution-shiny-icon {
-  @apply absolute right-1 top-1 z-10 h-4 w-4 text-amber-500;
-}
-.evolution-card--shiny .evolution-orbit {
-  box-shadow:
-    0 0 0 2px hsl(43 95% 55% / 0.65),
-    0 0 0 7px hsl(43 95% 55% / 0.06);
+  transform: translateY(-2px);
 }
 .evolution-card-info {
-  @apply flex min-w-0 flex-col items-center gap-2 px-1 pt-3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 4px 6px 8px;
+}
+.evolution-number {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
 .evolution-name {
-  @apply block w-full break-words text-base font-bold capitalize leading-snug tracking-tight;
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
 }
 .evolution-card-types {
-  @apply flex flex-wrap justify-center gap-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
 }
 .evolution-card-types > span {
-  @apply rounded-full px-2 py-0.5 text-[10px];
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10px;
 }
-.evolution-card-types .text-foreground {
-  color: hsl(220 25% 10%);
+.evolution-card--selected {
+  border-color: hsl(var(--foreground));
 }
-.evolution-stage-cards .evolution-card {
-  @apply flex-row gap-4 px-3 text-left;
+.evolution-card--selected .evolution-card-info {
+  background: hsl(var(--foreground));
+  color: hsl(var(--card));
 }
-.evolution-stage-cards .evolution-artwork-wrap {
-  @apply h-28 w-28;
+.evolution-card--selected .evolution-number {
+  color: hsl(var(--card) / 0.8);
 }
-.evolution-stage-cards .evolution-card-meta {
-  @apply absolute left-[140px] right-3 top-4 mb-0 w-auto justify-start;
-}
-.evolution-stage-cards .evolution-card-info {
-  @apply items-start pt-6;
-}
-.evolution-stage-cards .evolution-card-types {
-  @apply justify-start;
-}
-.evolution-parent {
-  @apply mt-3 text-center text-[10px] leading-relaxed text-muted-foreground;
-}
-.evolution-parent span {
-  @apply font-semibold capitalize;
-}
-.evolution-requirements {
-  @apply mt-2 flex flex-wrap justify-center gap-1;
-}
-.evolution-requirement {
-  @apply inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-[10px] leading-snug text-card-foreground;
-  overflow-wrap: anywhere;
-  box-shadow: 0 1px 0 hsl(var(--border) / 0.5);
-}
-.evolution-requirement svg {
-  @apply text-primary/80 dark:text-red-400;
-}
-.evolution-alternatives {
-  @apply mt-2 text-[11px] text-muted-foreground;
-}
-.evolution-alternatives summary {
-  @apply cursor-pointer rounded-lg px-1 py-1.5 text-center text-foreground underline decoration-border underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary;
-}
-.evolution-note {
-  @apply mt-6 text-center text-[11px] leading-relaxed text-muted-foreground;
-}
-.evolution-transformations {
-  @apply mt-6 border-t border-border pt-5;
-}
-.evolution-transformations-heading {
-  @apply mb-5 border-l-2 border-primary pl-3;
-}
-.evolution-form-groups {
-  @apply grid gap-4 sm:grid-cols-2;
-}
-.evolution-form-group {
-  --evo-form-accent: 265 75% 60%;
-  @apply min-w-0 rounded-2xl border p-3 sm:p-4;
-  border-color: hsl(var(--evo-form-accent) / 0.25);
-  background: linear-gradient(150deg, hsl(var(--evo-form-accent) / 0.06), transparent 70%);
-}
-.evolution-form-group--gmax {
-  --evo-form-accent: 335 80% 58%;
-}
-.evolution-form-heading {
-  @apply mb-4 flex items-center gap-2 text-xs font-semibold text-card-foreground;
-}
-.evolution-form-heading > svg {
-  @apply h-7 w-7 rounded-lg p-1.5;
-  color: hsl(var(--evo-form-accent));
-  background: hsl(var(--evo-form-accent) / 0.1);
-}
-.evolution-form-heading span {
-  @apply ml-auto rounded-md bg-card px-2 py-0.5 font-mono text-[10px] text-muted-foreground;
-}
-.evolution-special-grid {
-  @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
-}
-.evolution-tree-node {
-  @apply flex h-full min-w-0 flex-col;
-}
-.evolution-outcome {
-  @apply flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2;
-  box-shadow: 0 1px 5px hsl(var(--foreground) / 0.035);
-}
-.evolution-outcome-heading {
-  @apply flex min-h-8 items-center justify-center gap-1.5 rounded-md bg-muted/50 px-2 py-1 text-center text-[11px] font-semibold text-card-foreground;
-}
-.evolution-outcome-heading > svg {
-  @apply h-3.5 w-3.5 shrink-0 text-primary;
-}
-.evolution-outcome--continued {
-  border-color: hsl(var(--primary) / 0.22);
-}
-.evolution-outcome--continued > .evolution-tree-children {
-  @apply mt-2 border-t border-border pt-2;
-}
-.evolution-outcome .evolution-transition {
-  @apply gap-1 py-1.5;
+
+/* Linear chain: tiles joined by the method and an arrow. */
+.evolution-stages {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) 1.5rem;
+  align-items: center;
   justify-items: center;
-  align-content: stretch;
-  height: 9rem;
-  min-height: 9rem;
-  flex: 0 0 9rem;
 }
-.evolution-outcome .evolution-transition-method {
-  @apply flex w-full min-w-0 flex-col items-center justify-start;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
+.evolution-stage {
+  width: min(100%, 220px);
+  min-width: 0;
 }
-.evolution-outcome .evolution-tree-member {
-  @apply flex w-full flex-1 items-start;
+.evolution-stage-cards {
+  display: grid;
+  gap: 12px;
 }
-.evolution-outcome .evolution-card {
-  @apply grid w-full grid-rows-[1.25rem_5rem_4rem] justify-items-center content-start;
+.evolution-node {
+  min-width: 0;
 }
-.evolution-outcome .evolution-card-meta {
-  @apply m-0 min-h-5;
+.evolution-transition {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
 }
-.evolution-outcome .evolution-artwork-wrap {
-  @apply h-20 w-20;
+.evolution-transition-method {
+  min-width: 0;
+  max-width: 100%;
 }
-.evolution-outcome .evolution-card-info {
-  @apply grid w-full grid-rows-[2.25rem_1.5rem] justify-items-center gap-0 px-0 pt-1;
+.evolution-transition-source {
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 10px;
+  color: hsl(var(--muted-foreground));
 }
-.evolution-outcome .evolution-name {
-  @apply flex min-h-0 items-center justify-center text-center text-sm;
-  overflow-wrap: anywhere;
+.evolution-transition-source span {
+  font-weight: 600;
+  text-transform: capitalize;
 }
-.evolution-outcome .evolution-card-types {
-  @apply min-h-6 content-start;
+.evolution-transition-unknown {
+  text-align: center;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
 }
-.evolution-outcome .evolution-transition::before {
+.evolution-transition-arrow {
+  display: grid;
+  place-items: center;
+  color: hsl(var(--foreground) / 0.85);
+}
+.evolution-transition-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+.evolution-arrow-right {
   display: none;
-}
-.evolution-outcome .evolution-transition-arrow {
-  @apply h-6 w-6 bg-muted/60;
-}
-.evolution-outcome .evolution-transition-arrow svg {
-  @apply h-3.5 w-3.5;
-}
-.evolution-outcome .evolution-requirement {
-  @apply rounded px-1.5 py-1 text-center text-[9px];
-}
-.evolution-outcome .evolution-tree-member {
-  @apply max-w-none rounded-lg;
-}
-.evolution-outcome .evolution-current {
-  @apply px-1.5 py-0.5 text-[8px];
-}
-.evolution-tree-member {
-  @apply mx-auto w-full max-w-[240px];
-}
-.evolution-tree-member--compact .evolution-artwork-wrap {
-  @apply h-24 w-24;
-}
-.evolution-tree-member--compact .evolution-name {
-  @apply text-sm;
-}
-.evolution-tree-connector {
-  @apply mx-auto flex min-h-12 items-center justify-center gap-2 py-3 text-center text-[11px] font-medium text-muted-foreground;
-}
-.evolution-tree-connector > svg {
-  @apply h-6 w-6 shrink-0 rounded-full border border-border bg-card p-1 text-primary;
-}
-.evolution-tree-children {
-  @apply mx-auto grid w-full gap-3;
-}
-.evolution-tree-children--split {
-  @apply items-stretch gap-x-3 gap-y-4 min-[360px]:grid-cols-2;
-  grid-auto-rows: 1fr;
-}
-.evolution-tree-children--many {
-  @apply lg:grid-cols-4;
-}
-@media (min-width: 640px) {
-  .evolution-outcome {
-    padding: 0.75rem;
-  }
-  .evolution-outcome .evolution-artwork-wrap,
-  .evolution-tree-member--compact .evolution-artwork-wrap {
-    height: 6rem;
-    width: 6rem;
-  }
-  .evolution-outcome .evolution-artwork-wrap {
-    height: 5rem;
-    width: 5rem;
-  }
 }
 @media (min-width: 1024px) {
   .evolution-stages {
     grid-template-columns: var(--evolution-columns);
-    column-gap: 0.75rem;
-  }
-  .evolution-stage-heading {
-    justify-content: center;
-    padding-left: 0;
-  }
-  .evolution-stage-cards .evolution-card {
-    flex-direction: column;
-    gap: 0;
-    padding: 0.75rem 0.25rem;
-    text-align: center;
-  }
-  .evolution-stage-cards .evolution-card-meta {
-    position: static;
-    width: 100%;
-    justify-content: center;
-    margin-bottom: 0.5rem;
-  }
-  .evolution-stage-cards .evolution-card-info {
-    align-items: center;
-    padding-top: 0.75rem;
-  }
-  .evolution-stage-cards .evolution-card-types {
-    justify-content: center;
-  }
-  .evolution-transition--linear {
-    display: flex;
-    gap: 0.5rem;
-    padding: 2.5rem 0 0;
-  }
-  .evolution-transition--linear .evolution-requirements {
-    justify-content: center;
-  }
-  .evolution-transition--linear::before {
-    top: auto;
-    bottom: 14px;
-    left: -0.75rem;
-    right: -0.75rem;
-    width: auto;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      hsl(var(--border)),
-      hsl(var(--primary) / 0.45),
-      hsl(var(--border))
-    );
+    column-gap: 8px;
   }
   .evolution-transition--linear .evolution-arrow-down {
     display: none;
@@ -433,16 +217,192 @@
   .evolution-transition--linear .evolution-arrow-right {
     display: block;
   }
+  .evolution-transition--linear .evolution-transition-arrow {
+    width: 100%;
+    position: relative;
+    height: 20px;
+  }
+  .evolution-transition--linear .evolution-transition-arrow::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 10px;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: hsl(var(--foreground) / 0.85);
+  }
+  .evolution-transition--linear .evolution-transition-arrow svg {
+    position: absolute;
+    right: -4px;
+  }
 }
-.evolution-stages--single .evolution-stage-cards,
-.evolution-special-grid--single {
-  grid-template-columns: minmax(0, 200px);
+
+/* Requirements: plain labels with an icon, not pills. */
+.evolution-requirements {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 2px 10px;
 }
+.evolution-requirement {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: hsl(var(--card-foreground));
+  overflow-wrap: anywhere;
+}
+.evolution-requirement svg {
+  color: hsl(var(--primary));
+}
+.evolution-alternatives {
+  margin-top: 4px;
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+.evolution-alternatives summary {
+  min-height: 24px;
+  padding: 2px 4px;
+  cursor: pointer;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Branches: one shared label, each evolution with its method above its tile. */
+.evolution-tree-node {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+.evolution-tree-member {
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+}
+.evolution-tree-connector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+.evolution-tree-connector::before,
+.evolution-tree-connector::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: hsl(var(--foreground) / 0.3);
+}
+.evolution-tree-connector > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: hsl(var(--primary));
+}
+.evolution-tree-children {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+.evolution-tree-children--split {
+  grid-auto-rows: auto;
+  gap: 16px 10px;
+}
+@media (min-width: 360px) {
+  .evolution-tree-children--split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .evolution-tree-children--many {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.evolution-outcome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+/* The "from → to" heading stays for screen readers; the layout already says it. */
+.evolution-outcome-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.evolution-outcome .evolution-transition {
+  justify-content: flex-end;
+  min-height: 3rem;
+  padding: 0 0 6px;
+}
+.evolution-outcome .evolution-transition-arrow {
+  display: none;
+}
+.evolution-outcome .evolution-requirement {
+  font-size: 0.75rem;
+}
+.evolution-outcome .evolution-tree-member {
+  max-width: none;
+}
+.evolution-outcome .evolution-artwork-wrap {
+  height: 92px;
+}
+.evolution-outcome .evolution-artwork {
+  max-height: 80px;
+}
+.evolution-outcome .evolution-name {
+  font-size: 0.9rem;
+}
+.evolution-outcome--continued > .evolution-tree-children {
+  margin-top: 10px;
+}
+
+/* Forms: one section with the same tiles, grouped by kind. */
+.forms-group + .forms-group {
+  margin-top: 16px;
+}
+.forms-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: hsl(var(--card-foreground));
+}
+.forms-group-title span {
+  padding: 0 7px;
+  border-radius: 4px;
+  background: hsl(var(--muted) / 0.6);
+  font-size: 10px;
+  color: hsl(var(--muted-foreground));
+}
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .forms-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .evolution-card,
-  .evolution-artwork,
-  .evolution-card-open {
+  .evolution-artwork {
     transition: none;
     transform: none !important;
   }

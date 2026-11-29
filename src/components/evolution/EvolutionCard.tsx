@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ArrowUpRight, Sparkles } from 'lucide-react';
 import type { PokemonNavigationState } from '@/lib/navigation';
 import { TypeBadge } from '@/components/TypeBadge';
 import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
@@ -14,6 +13,8 @@ interface Props {
   selected: boolean;
   navigation: PokemonNavigationState;
   types?: string[];
+  /** Visible name when it differs from the Pokémon name (e.g. a translated form name). */
+  label?: string;
 }
 
 function Artwork({ id, name, shiny }: { id: number; name: string; shiny: boolean }) {
@@ -51,6 +52,7 @@ export function EvolutionCard({
   selected,
   navigation,
   types,
+  label,
 }: Props) {
   const primaryType = types?.find((type) => Object.hasOwn(TYPE_TRANSLATIONS, type)) ?? 'normal';
   const secondaryType =
@@ -69,23 +71,12 @@ export function EvolutionCard({
         } as CSSProperties
       }
     >
-      <div className="evolution-card-meta">
-        <span>#{String(speciesId).padStart(4, '0')}</span>
-        {selected && (
-          <span className="evolution-current">
-            <Check className="h-3 w-3" />
-            {localized('Atual', 'Current')}
-          </span>
-        )}
-        {!selected && <ArrowUpRight aria-hidden="true" className="evolution-card-open" />}
-      </div>
-      <div className="evolution-artwork-wrap">
-        <span className="evolution-orbit" aria-hidden="true" />
-        {isShiny && <Sparkles aria-hidden="true" className="evolution-shiny-icon" />}
+      <span className="evolution-artwork-wrap">
         <Artwork key={`${id}-${isShiny}`} id={id} name={name} shiny={isShiny} />
-      </div>
-      <div className="evolution-card-info">
-        <span className="evolution-name">{name.replace(/-/g, ' ')}</span>
+      </span>
+      <span className="evolution-card-info">
+        <span className="evolution-number">#{String(speciesId).padStart(4, '0')}</span>
+        <span className="evolution-name">{label ?? name.replace(/-/g, ' ')}</span>
         {!!types?.length && (
           <span className="evolution-card-types">
             {types.map((type) => (
@@ -93,7 +84,8 @@ export function EvolutionCard({
             ))}
           </span>
         )}
-      </div>
+        {selected && <span className="sr-only">{localized('Atual', 'Current')}</span>}
+      </span>
     </Link>
   );
 }

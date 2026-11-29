@@ -10,6 +10,7 @@ import {
   GENERATIONS,
 } from '@/lib/pokeapi';
 import { NATIONAL_POKEDEX_SIZE } from '@/lib/pokemon/constants';
+import { fetchCatalog } from '@/lib/pokeapi/catalog';
 import { Header } from '@/components/Header';
 import { TypeBadge } from '@/components/TypeBadge';
 import { TypeEffectiveness } from '@/components/TypeEffectiveness';
@@ -215,7 +216,25 @@ export default function PokemonDetailPage() {
     enabled: isValidPokemonId,
     staleTime: 1000 * 60 * 60,
   });
-  const hasAlternateForms = Boolean(alternateForms?.length);
+  // Same cache as the evolution chain: Mega, Primal and Gigantamax forms of this species.
+  const { data: catalog } = useQuery({
+    queryKey: ['catalog', 'evolution'],
+    queryFn: ({ signal }) => fetchCatalog(signal),
+    enabled: isValidPokemonId,
+    staleTime: 60 * 60_000,
+  });
+  const detailSpeciesId = pokemon?.speciesId;
+  const specialForms = useMemo(
+    () =>
+      catalog?.filter(
+        (form) =>
+          form.baseId === detailSpeciesId &&
+          form.id !== pokemonId &&
+          (form.category === 'mega' || form.category === 'gmax'),
+      ) ?? [],
+    [catalog, detailSpeciesId, pokemonId],
+  );
+  const hasAlternateForms = Boolean(alternateForms?.length) || specialForms.length > 0;
 
   const encounterGames = useMemo(
     () =>
@@ -745,6 +764,8 @@ export default function PokemonDetailPage() {
               <div id="formas" className="detail-section detail-wide">
                 <PokemonForms
                   pokemonId={pokemonId}
+                  speciesId={pokemon.speciesId}
+                  specialForms={specialForms}
                   isShiny={isShiny}
                   origin={stableOrigin}
                   listContext={listContext}

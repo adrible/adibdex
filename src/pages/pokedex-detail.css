@@ -377,38 +377,6 @@
 .pokedex-page .detail-content-grid #entradas-pokedex {
   order: 5;
 }
-.pokedex-page .evolution-panel::before {
-  display: none;
-}
-.pokedex-page .evolution-outcome {
-  border-radius: 7px;
-}
-.pokedex-page .evolution-card {
-  border-radius: 6px;
-}
-.pokedex-page .evolution-artwork-wrap {
-  height: 100px;
-}
-.pokedex-page .evolution-artwork {
-  max-height: 100px;
-}
-.pokedex-page .evolution-outcome-heading {
-  border-radius: 4px;
-}
-.pokedex-page .evolution-heading-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
-}
-.pokedex-page .evolution-title {
-  font-size: 1rem;
-}
-.pokedex-page .evolution-header {
-  margin-bottom: 14px;
-}
-.pokedex-page .evolution-orbit {
-  opacity: 0.3;
-}
 @media (max-width: 767px) {
   .pokedex-page .detail-page {
     padding: 12px 10px 24px;
@@ -488,12 +456,6 @@
   .pokedex-page .detail-section > :is(div, section) {
     padding: 12px;
   }
-  .pokedex-page .evolution-artwork-wrap {
-    height: 82px;
-  }
-  .pokedex-page .evolution-artwork {
-    max-height: 82px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pokedex-page *,
@@ -506,7 +468,7 @@
 .pokedex-page .pokedex-instruments .detail-panel {
   padding: 0;
 }
-.pokedex-page #evolucoes > .evolution-panel {
+.pokedex-page :is(#evolucoes, #formas) > .evolution-panel {
   --foreground: 215 65% 13%;
   --card-foreground: 215 65% 13%;
   --muted-foreground: 211 31% 29%;
@@ -526,37 +488,6 @@
 }
 .pokedex-page .detail-hero {
   align-items: stretch;
-}
-.pokedex-page .evolution-stage-cards .evolution-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 4px;
-  padding: 10px;
-  text-align: center;
-}
-.pokedex-page .evolution-stage-cards .evolution-card-meta {
-  position: static;
-  width: 100%;
-  justify-content: center;
-  margin: 0;
-  flex-wrap: wrap;
-}
-.pokedex-page .evolution-stage-cards .evolution-card-info {
-  width: 100%;
-  align-items: center;
-  padding: 0;
-}
-.pokedex-page .evolution-stage-cards .evolution-card-types {
-  justify-content: center;
-}
-.pokedex-page .evolution-stage-cards .evolution-artwork-wrap {
-  width: 100px;
-  height: 100px;
-}
-.pokedex-page .evolution-stage-heading {
-  padding-left: 0;
-  justify-content: center;
 }
 
 .pokedex-locations-disclosure > summary {

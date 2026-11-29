@@ -1,98 +1,128 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { LayoutGrid } from 'lucide-react';
 import { fetchPokemonForms } from '@/lib/pokeapi';
-import { TypeBadge } from '@/components/TypeBadge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Globe } from 'lucide-react';
 import { QueryErrorState } from '@/components/QueryErrorState';
+import { EvolutionCard } from '@/components/evolution/EvolutionCard';
 import type { PokemonListContext } from '@/lib/navigation';
+import type { PokemonBasic } from '@/lib/pokemon/types';
 import { localized } from '@/lib/language';
-import { ImageUnavailable } from './ImageUnavailable';
+import './evolution/evolution.css';
 
 interface Props {
   pokemonId: number;
+  speciesId: number;
+  /** Mega, Primal and Gigantamax forms of this species from the catalog (current one excluded). */
+  specialForms?: (PokemonBasic & { category: string })[];
   isShiny?: boolean;
   origin?: string;
   listContext?: PokemonListContext;
 }
 
-export function PokemonForms({ pokemonId, isShiny = false, origin, listContext }: Props) {
-  const {
-    data: forms,
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
+interface FormEntry {
+  id: number;
+  name: string;
+  types: string[];
+  formName?: string;
+}
+
+/** "Primal" only names Groudon and Kyogre; every other transformation is a Mega. */
+function megaGroupLabel(forms: { name: string }[]) {
+  return forms.length > 0 && forms.every((form) => form.name.includes('-primal'))
+    ? 'Primal'
+    : 'Mega';
+}
+
+/** Every form of the species in one place: variants, Mega/Primal and Gigantamax. */
+export function PokemonForms({
+  pokemonId,
+  speciesId,
+  specialForms = [],
+  isShiny = false,
+  origin,
+  listContext,
+}: Props) {
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['pokemon-forms', pokemonId],
     queryFn: ({ signal }) => fetchPokemonForms(pokemonId, signal),
     staleTime: 1000 * 60 * 60,
   });
-
-  if (isLoading) {
-    return (
-      <div className="rounded-xl bg-card border border-border p-6">
-        <h3 className="section-title mb-4">
-          {localized('Formas Alternativas', 'Alternate forms')}
-        </h3>
-        <div className="flex gap-4">
-          <Skeleton className="h-20 w-20 rounded-xl" />
-          <Skeleton className="h-20 w-20 rounded-xl" />
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <QueryErrorState
-        title={localized(
-          'Não foi possível carregar as formas alternativas',
-          'Could not load alternate forms',
-        )}
-        onRetry={() => void refetch()}
-      />
-    );
-  }
-
-  if (!forms || forms.length === 0) return null;
+  const variants: FormEntry[] = data ?? [];
+  const megas = specialForms.filter((form) => form.category === 'mega');
+  const groups: { key: string; label: string; forms: FormEntry[] }[] = [
+    {
+      key: 'variants',
+      label: localized('Regionais e variantes', 'Regional and variant forms'),
+      forms: variants,
+    },
+    { key: 'mega', label: megaGroupLabel(megas), forms: megas },
+    {
+      key: 'gmax',
+      label: 'Gigantamax',
+      forms: specialForms.filter((form) => form.category === 'gmax'),
+    },
+  ].filter((group) => group.forms.length > 0);
+  const total = groups.reduce((sum, group) => sum + group.forms.length, 0);
+  const navigation = { origin, listContext, shiny: isShiny };
 
   return (
-    <div className="rounded-xl bg-card border border-border p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <Globe className="h-5 w-5 text-primary" />
-        <h3 className="section-title">{localized('Formas Alternativas', 'Alternate forms')}</h3>
+    <section className="evolution-panel forms-panel" aria-labelledby="forms-title">
+      <div className="evolution-header">
+        <div className="evolution-heading-icon">
+          <LayoutGrid aria-hidden="true" className="h-5 w-5" />
+        </div>
+        <h3 id="forms-title" className="evolution-title">
+          {localized('Formas', 'Forms')}
+        </h3>
+        {total > 0 && (
+          <span className="evolution-count">
+            <span className="evolution-count-number">{total}</span>
+            <span>{total === 1 ? localized('forma', 'form') : localized('formas', 'forms')}</span>
+          </span>
+        )}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {forms.map((form) => (
-          <Link
-            key={form.name}
-            to={`/pokemon/${form.id}`}
-            state={{ origin, listContext, shiny: isShiny }}
-            className="flex flex-col items-center p-3 rounded-xl bg-muted/40 border border-border transition-all hover:bg-muted/70 hover:scale-105"
-          >
-            <div className="h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center">
-              {form.sprite ? (
-                <img
-                  src={(isShiny && form.spriteShiny) || form.sprite}
-                  alt={form.name}
-                  className="max-h-full max-w-full object-contain"
-                  loading="lazy"
-                />
-              ) : (
-                <ImageUnavailable className="h-12 w-12" />
-              )}
-            </div>
-            <span className="text-xs font-semibold capitalize text-card-foreground mt-1 text-center">
-              {form.formName || form.name.replace(/-/g, ' ')}
-            </span>
-            <div className="flex gap-1 mt-1">
-              {form.types.map((t) => (
-                <TypeBadge key={t} type={t} size="sm" />
-              ))}
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
+      {groups.map((group) => (
+        <section key={group.key} className="forms-group" aria-label={group.label}>
+          <h4 className="forms-group-title">
+            {group.label}
+            <span>{group.forms.length}</span>
+          </h4>
+          <div className="forms-grid">
+            {group.forms.map((form) => (
+              <EvolutionCard
+                key={form.id}
+                id={form.id}
+                speciesId={speciesId}
+                name={form.name}
+                isShiny={isShiny}
+                selected={false}
+                navigation={navigation}
+                types={form.types}
+                label={form.formName}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+      {isLoading && (
+        <div
+          className="forms-grid"
+          role="status"
+          aria-label={localized('Carregando formas', 'Loading forms')}
+        >
+          <Skeleton className="h-44 rounded-md" />
+          <Skeleton className="h-44 rounded-md" />
+        </div>
+      )}
+      {isError && (
+        <QueryErrorState
+          title={localized(
+            'Não foi possível carregar as formas alternativas',
+            'Could not load alternate forms',
+          )}
+          onRetry={() => void refetch()}
+        />
+      )}
+    </section>
   );
 }

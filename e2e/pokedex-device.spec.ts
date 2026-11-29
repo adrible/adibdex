@@ -196,7 +196,7 @@ test('English browsers use English interface labels', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Pokémon sections' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Locations', exact: true })).toBeVisible();
   await expect(page.locator('.detail-ability')).not.toContainText('Texto original em inglês');
-  await expect(page.locator('.evolution-current')).toContainText('Current');
+  await expect(page.locator('.evolution-card--selected')).toContainText('Current');
   await expect(page.locator('#localizacoes')).toContainText('100% chance');
   await expect(page.locator('#localizacoes')).not.toContainText('de chance');
   await expect(page.locator('#localizacoes')).toContainText('FireRed');
