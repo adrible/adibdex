@@ -1,0 +1,378 @@
+// Builds the Team Builder data for Pokémon Champions by crossing three sources:
+// - Pokémon Showdown (MIT): legality, learnsets, rebalanced moves, items, abilities, type chart.
+// - The local PokeAPI catalog (public/data/catalog.json): AdibDex IDs for names and sprites.
+// - Smogon usage stats (aggregated ladder numbers): usage, moves, items, teammates, spreads.
+// Smogon analyses and written sets are copyrighted and are intentionally not used.
+//
+// Usage:
+//   node scripts/generate-teambuilder-data.mjs [--ps-dir <checkout>] [--usage YYYY-MM | --no-usage]
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const PS_REVISION = process.env.PS_DATA_REVISION || '118e8f7f55c0e7723f3cf52872ec30d795948684';
+const MOD = 'champions';
+const FORMATS = [
+  { id: 'vgc', label: 'VGC 2026 Reg M-C', gameType: 'doubles', usage: 'gen9championsvgc2026regmc' },
+  { id: 'bss', label: 'BSS Reg M-C', gameType: 'singles', usage: 'gen9championsbssregmc' },
+];
+const STATS_BASE = process.env.SMOGON_STATS_URL || 'https://www.smogon.com/stats';
+const USAGE_CUTOFF = 1630;
+// Keep only what the UI will show; the raw files are several megabytes.
+const USAGE_LIMITS = { moves: 10, items: 6, abilities: 3, teammates: 10, spreads: 5, counters: 8 };
+const USAGE_MIN_SHARE = 0.01;
+
+const args = process.argv.slice(2);
+const argValue = (name) => {
+  const index = args.indexOf(name);
+  return index === -1 ? undefined : args[index + 1];
+};
+const toID = (text) =>
+  String(text ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+const round = (n, digits = 4) => Number(n.toFixed(digits));
+
+// ---------- Pokémon Showdown ----------
+async function checkoutShowdown() {
+  const local = argValue('--ps-dir');
+  if (local) return { dir: local, cleanup: async () => {} };
+  if (!/^[a-f0-9]{40}$/.test(PS_REVISION)) throw new Error('Expected a full Showdown commit SHA.');
+  const dir = await mkdtemp(join(tmpdir(), 'adibdex-ps-'));
+  const git = (...gitArgs) => execFileSync('git', gitArgs, { cwd: dir, stdio: 'pipe' });
+  git('init', '-q');
+  git('remote', 'add', 'origin', 'https://github.com/smogon/pokemon-showdown');
+  git('sparse-checkout', 'set', '--no-cone', '/data/*.ts', `/data/mods/${MOD}/*.ts`);
+  git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', PS_REVISION);
+  git('checkout', '-q', 'FETCH_HEAD');
+  return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
+}
+
+async function load(dir, file) {
+  const path = join(dir, 'data', file);
+  if (!existsSync(path)) return {};
+  // Node strips the TypeScript annotations; the tables are plain object literals.
+  const module = await import(pathToFileURL(path).href);
+  return Object.values(module)[0];
+}
+
+// Mod tables override the base tables, entry by entry ("inherit: true").
+function merge(base, mod) {
+  const out = { ...base };
+  for (const [id, entry] of Object.entries(mod)) {
+    out[id] = entry.inherit ? { ...base[id], ...entry } : entry;
+  }
+  return out;
+}
+
+const { dir: psDir, cleanup } = await checkoutShowdown();
+let data;
+try {
+  const [pokedex, moves, items, abilities, typechart, formatsData, learnsets] = await Promise.all([
+    load(psDir, 'pokedex.ts'),
+    load(psDir, 'moves.ts'),
+    load(psDir, 'items.ts'),
+    load(psDir, 'abilities.ts'),
+    load(psDir, 'typechart.ts'),
+    load(psDir, 'formats-data.ts'),
+    load(psDir, 'learnsets.ts'),
+  ]);
+  const [modMoves, modItems, modAbilities, modFormats, modLearnsets, modPokedex] =
+    await Promise.all(
+      ['moves.ts', 'items.ts', 'abilities.ts', 'formats-data.ts', 'learnsets.ts', 'pokedex.ts'].map(
+        (file) => load(psDir, `mods/${MOD}/${file}`),
+      ),
+    );
+  data = {
+    pokedex: merge(pokedex, modPokedex),
+    moves: merge(moves, modMoves),
+    items: merge(items, modItems),
+    abilities: merge(abilities, modAbilities),
+    typechart,
+    formats: merge(formatsData, modFormats),
+    learnsets: { ...learnsets, ...modLearnsets },
+  };
+} finally {
+  await cleanup();
+}
+
+// ---------- Legality ----------
+const species = [];
+for (const [id, s] of Object.entries(data.pokedex)) {
+  const f = data.formats[id];
+  if (!f || f.isNonstandard || !f.tier || f.tier === 'Illegal') continue;
+  species.push({ id, ...s, ...f });
+}
+// Flat Rules (both Reg M-C formats) ban Mythical and Restricted Legendary Pokémon.
+const flatLegal = (s) =>
+  !(s.tags || []).includes('Mythical') && !(s.tags || []).includes('Restricted Legendary');
+
+function learnsetOf(s) {
+  // Megas and cosmetic forms share the base learnset; Showdown stores it once.
+  for (const key of [s.id, toID(s.changesFrom), toID(s.baseSpecies)]) {
+    const learnset = key && data.learnsets[key]?.learnset;
+    if (learnset) {
+      return Object.entries(learnset)
+        .filter(([, sources]) => sources.some((source) => source.startsWith('9')))
+        .map(([move]) => move);
+    }
+  }
+  return [];
+}
+
+// ---------- PokeAPI (AdibDex catalog) ----------
+const catalog = JSON.parse(
+  await readFile(fileURLToPath(new URL('../public/data/catalog.json', import.meta.url)), 'utf8'),
+);
+const byName = new Map(catalog.entries.map((e) => [toID(e.name), e]));
+const byId = new Map(catalog.entries.map((e) => [e.id, e]));
+// Showdown names that differ from PokeAPI identifiers (beyond removing hyphens).
+const ALIASES = {
+  taurospaldeacombat: 'taurospaldeacombatbreed',
+  taurospaldeablaze: 'taurospaldeablazebreed',
+  taurospaldeaaqua: 'taurospaldeaaquabreed',
+  meowsticmmega: 'meowsticmalemega',
+  meowsticfmega: 'meowsticfemalemega',
+};
+const unmatched = [];
+function catalogEntry(s) {
+  const exact = byName.get(ALIASES[s.id] ?? s.id);
+  if (exact) return { entry: exact, exact: true };
+  // Default forms are named in PokeAPI ("aegislash-shield") but not in Showdown ("aegislash").
+  if (!s.forme || s.baseForme) return { entry: byId.get(s.num), exact: true };
+  // A form missing from the catalog falls back to its species, so the sprite is still right-ish.
+  unmatched.push(s.id);
+  return { entry: byId.get(s.num), exact: false };
+}
+
+// PokeAPI also records the Champions learnsets: report disagreements instead of hiding them.
+function compareLearnset(s, entry, moves) {
+  const gameSets = catalog.gameSets;
+  const api = new Set(
+    entry.moves.filter((_, i) => gameSets[entry.moveGames[i]].includes(MOD)).map(toID),
+  );
+  if (!api.size) return null;
+  const ps = new Set(moves);
+  const missing = [...ps].filter((m) => !api.has(m)).length;
+  const extra = [...api].filter((m) => !ps.has(m)).length;
+  return missing || extra ? `${s.id} (+${missing}/-${extra})` : null;
+}
+const learnsetDiffs = [];
+
+// ---------- Compact tables ----------
+const TYPES = Object.keys(data.typechart)
+  .filter((t) => t !== 'stellar')
+  .map((t) => t[0].toUpperCase() + t.slice(1));
+// chart[attack][defense]: multiplier ×1, ×2, ×0.5 or ×0.
+const DAMAGE = { 0: 1, 1: 2, 2: 0.5, 3: 0 };
+const chart = Object.fromEntries(
+  TYPES.map((attack) => [
+    attack,
+    TYPES.map((defense) => DAMAGE[data.typechart[toID(defense)].damageTaken[attack] ?? 0]),
+  ]),
+);
+
+const MOVE_FLAGS = ['contact', 'sound', 'punch', 'bite', 'slicing', 'pulse', 'bullet', 'wind'];
+const usedMoves = new Set();
+const usedAbilities = new Set();
+const pokemon = species
+  .sort((a, b) => a.num - b.num || a.id.localeCompare(b.id))
+  .map((s) => {
+    const { entry, exact } = catalogEntry(s);
+    if (!entry) throw new Error(`No catalog entry for ${s.id} (#${s.num}).`);
+    const moves = learnsetOf(s).filter((m) => data.moves[m] && !data.moves[m].isNonstandard);
+    if (!moves.length) throw new Error(`Empty learnset for ${s.id}.`);
+    if (exact && !s.forme?.startsWith('Mega')) {
+      const diff = compareLearnset(s, entry, moves);
+      if (diff) learnsetDiffs.push(diff);
+    }
+    moves.forEach((m) => usedMoves.add(m));
+    const abilities = Object.values(s.abilities).map(toID);
+    abilities.forEach((a) => usedAbilities.add(a));
+    const b = s.baseStats;
+    return {
+      id: s.id,
+      name: s.name,
+      dexId: entry.id,
+      ...(exact ? {} : { approxSprite: true }),
+      ...(s.baseSpecies && s.baseSpecies !== s.name ? { base: toID(s.baseSpecies) } : {}),
+      ...(s.forme?.startsWith('Mega') ? { mega: true, stone: toID(s.requiredItem) } : {}),
+      types: s.types,
+      stats: [b.hp, b.atk, b.def, b.spa, b.spd, b.spe],
+      abilities,
+      moves: moves.sort(),
+      tier: { singles: s.tier, doubles: s.doublesTier },
+      ...(flatLegal(s) ? {} : { flatBanned: true }),
+      weight: s.weightkg,
+    };
+  });
+
+const moves = Object.fromEntries(
+  [...usedMoves].sort().map((id) => {
+    const m = data.moves[id];
+    const flags = MOVE_FLAGS.filter((flag) => m.flags?.[flag]);
+    return [
+      id,
+      {
+        name: m.name,
+        type: m.type,
+        category: m.category,
+        power: m.basePower || 0,
+        accuracy: m.accuracy === true ? 0 : m.accuracy,
+        pp: Math.min(m.pp, 20),
+        priority: m.priority || 0,
+        target: m.target,
+        ...(flags.length ? { flags } : {}),
+        ...(m.stallingMove ? { protect: true } : {}),
+        ...(m.multihit ? { multihit: m.multihit } : {}),
+        ...(m.drain ? { drain: m.drain } : {}),
+        ...(m.recoil ? { recoil: m.recoil } : {}),
+        ...(m.selfSwitch ? { pivot: true } : {}),
+        ...(m.weather ? { weather: m.weather } : {}),
+        ...(m.terrain ? { terrain: m.terrain } : {}),
+        ...(m.pseudoWeather ? { field: m.pseudoWeather } : {}),
+        ...(m.sideCondition ? { side: m.sideCondition } : {}),
+        ...(m.boosts && m.target !== 'self' ? { boosts: m.boosts } : {}),
+        ...(m.self?.boosts ? { selfBoosts: m.self.boosts } : {}),
+        ...(m.status ? { status: m.status } : {}),
+        ...(m.secondary?.chance ? { secondary: m.secondary.chance } : {}),
+      },
+    ];
+  }),
+);
+
+const abilities = Object.fromEntries(
+  [...usedAbilities].sort().map((id) => [id, { name: data.abilities[id]?.name ?? id }]),
+);
+
+const items = Object.fromEntries(
+  Object.entries(data.items)
+    .filter(([, item]) => !item.isNonstandard)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, item]) => [
+      id,
+      {
+        name: item.name,
+        ...(item.megaStone ? { mega: Object.values(item.megaStone).map(toID) } : {}),
+      },
+    ]),
+);
+
+// ---------- Usage stats ----------
+function previousMonth() {
+  const now = new Date();
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  return date.toISOString().slice(0, 7);
+}
+
+const sum = (record) => Object.values(record || {}).reduce((total, n) => total + n, 0);
+// Shares are "% of this Pokémon's sets": every set has exactly one ability, so the ability
+// weights add up to the number of sets. A set has four moves, so move shares add up to ~4.
+function top(record, limit, total, normalize = toID) {
+  if (!total) return [];
+  return Object.entries(record)
+    .map(([key, n]) => [normalize(key), n / total])
+    .filter(([key, share]) => key && key !== 'nothing' && share >= USAGE_MIN_SHARE)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([key, share]) => [key, round(share, 3)]);
+}
+
+const legalIds = new Set(pokemon.map((p) => p.id));
+async function fetchUsage(format, month) {
+  const url = `${STATS_BASE}/${month}/chaos/${format.usage}-${USAGE_CUTOFF}.json`;
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(60_000),
+    headers: { 'User-Agent': 'adibdex-data-updater' },
+  });
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  const raw = await response.json();
+  const entries = Object.entries(raw.data)
+    .map(([name, d]) => ({ id: toID(name), d }))
+    .filter(({ id }) => legalIds.has(id))
+    .sort((a, b) => b.d.usage - a.d.usage);
+  return {
+    source: url,
+    month,
+    cutoff: USAGE_CUTOFF,
+    battles: raw.info?.['number of battles'] ?? null,
+    pokemon: Object.fromEntries(
+      entries
+        .filter(({ d }) => d.usage >= 0.005)
+        .map(({ id, d }) => {
+          const sets = sum(d.Abilities) || d['Raw count'] || 0;
+          // "Checks and Counters" values are [matchups, KO-or-switch share, deviation].
+          const counters = Object.entries(d['Checks and Counters'] || {})
+            .filter(([name, v]) => legalIds.has(toID(name)) && v[0] >= 20)
+            .sort((a, b) => b[1][1] - b[1][2] * 4 - (a[1][1] - a[1][2] * 4))
+            .slice(0, USAGE_LIMITS.counters)
+            .map(([name, v]) => [toID(name), round(v[1], 3)]);
+          return [
+            id,
+            {
+              usage: round(d.usage),
+              moves: top(d.Moves, USAGE_LIMITS.moves, sets),
+              items: top(d.Items, USAGE_LIMITS.items, sets),
+              abilities: top(d.Abilities, USAGE_LIMITS.abilities, sets),
+              teammates: top(d.Teammates, USAGE_LIMITS.teammates, sets),
+              // Spread keys look like "Jolly:2/32/0/0/0/32" (nature: SP per stat).
+              spreads: top(d.Spreads, USAGE_LIMITS.spreads, sets, (key) => key),
+              ...(counters.length ? { counters } : {}),
+            },
+          ];
+        }),
+    ),
+  };
+}
+
+// ---------- Write ----------
+const directory = fileURLToPath(new URL('../public/data/teambuilder/', import.meta.url));
+await mkdir(directory, { recursive: true });
+async function writeJson(name, value) {
+  const text = `${JSON.stringify(value)}\n`;
+  await writeFile(join(directory, `${name}.tmp`), text);
+  await rename(join(directory, `${name}.tmp`), join(directory, name));
+  console.log(`${name}: ${Buffer.byteLength(text)} bytes`);
+}
+
+await writeJson(`${MOD}.json`, {
+  version: 1,
+  generatedAt: new Date().toISOString(),
+  source: `https://github.com/smogon/pokemon-showdown/tree/${PS_REVISION}`,
+  catalogSource: catalog.source,
+  formats: FORMATS.map(({ id, label, gameType }) => ({ id, label, gameType })),
+  // Level 50, no IVs, Stat Points (66 total, 32 max per stat) instead of EVs.
+  rules: { level: 50, statPoints: 66, maxStatPoints: 32, itemClause: true, oneMegaPerBattle: true },
+  types: TYPES,
+  chart,
+  pokemon,
+  moves,
+  abilities,
+  items,
+});
+
+if (!args.includes('--no-usage')) {
+  const month = argValue('--usage') || previousMonth();
+  for (const format of FORMATS) {
+    try {
+      await writeJson(`${MOD}-${format.id}-usage.json`, await fetchUsage(format, month));
+    } catch (error) {
+      // Usage is optional: keep the previous file instead of failing the whole build.
+      console.warn(`Usage for ${format.label} skipped: ${error.message}`);
+    }
+  }
+}
+
+console.log(
+  `Team Builder: ${pokemon.length} Pokémon (${pokemon.filter((p) => p.mega).length} Megas), ` +
+    `${Object.keys(moves).length} moves, ${Object.keys(items).length} items.`,
+);
+if (learnsetDiffs.length)
+  console.warn(
+    `Learnsets differing from PokeAPI (${learnsetDiffs.length}): ${learnsetDiffs.slice(0, 15).join(', ')}`,
+  );
+if (unmatched.length)
+  console.warn(`Forms without their own catalog entry: ${unmatched.join(', ')}`);
