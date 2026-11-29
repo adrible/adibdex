@@ -323,6 +323,15 @@ All colors MUST be HSL.
   body {
     @apply bg-background text-foreground;
   }
+
+  /* No sideways panning: a stray pixel past the edge must not let the page slide
+     (Safari on iPad/iPhone also rubber-bands sideways without this). "clip" keeps
+     position: sticky working, unlike "hidden". */
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
 }
 
 /* Pokémon dossiers share the catalog's palette, spacing and rounded surfaces. */

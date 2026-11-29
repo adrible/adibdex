@@ -54,6 +54,13 @@ export async function mockExternalServices(page: Page) {
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><circle cx="48" cy="48" r="35" fill="gray"/></svg>',
     }),
   );
+  // Analytics and ads never run in tests (WebKit reports their CORS failures as page errors).
+  await page.route(/^https:\/\/(static\.)?cloudflareinsights\.com\//, (route) =>
+    route.fulfill({ status: 204, body: '' }),
+  );
+  await page.route('https://pagead2.googlesyndication.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
