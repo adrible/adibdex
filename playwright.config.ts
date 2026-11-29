@@ -18,6 +18,12 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Safari's engine on an iPad: horizontal panning shows up there first.
+      name: 'webkit-ipad',
+      use: { ...devices['iPad (gen 7)'] },
+      testMatch: /mobile-overflow\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 8080 --strictPort',
