@@ -61,6 +61,7 @@ const GAME_NAMES: Record<string, string> = {
   soulsilver: 'SoulSilver',
   'lets-go-pikachu': "Let's Go Pikachu",
   'lets-go-eevee': "Let's Go Eevee",
+  'legends-za': 'Legends: Z-A',
 };
 export function gameVersionLabel(version: string) {
   return GAME_NAMES[version] ?? title(version);

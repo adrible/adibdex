@@ -255,6 +255,7 @@ export const VERSION_GROUP_NAMES: Record<string, string> = {
   'scarlet-violet': 'Scarlet / Violet',
   'the-teal-mask': 'The Teal Mask',
   'the-indigo-disk': 'The Indigo Disk',
+  'legends-za': 'Legends: Z-A',
   champions: 'Champions',
 };
 

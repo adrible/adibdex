@@ -9,6 +9,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.9.8',
+    date: '2026-11-29',
+    title: 'Dados atualizados com Legends: Z-A',
+    titleEn: 'Data updated with Legends: Z-A',
+    changes: [
+      'Ataques aprendidos em Pokémon Legends: Z-A, com o jogo disponível no filtro do catálogo.',
+      'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
+    ],
+    changesEn: [
+      'Moves learned in Pokémon Legends: Z-A, with the game available in the catalog filter.',
+      'Golisopod Mega and Baxcalibur Mega abilities and Dipplin weight corrected to match PokeAPI.',
+    ],
+  },
+  {
     version: '0.9.7',
     date: '2026-11-13',
     title: 'Navegação mais prática',
