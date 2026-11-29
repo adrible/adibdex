@@ -9,7 +9,7 @@ test('while the app loads, the pre-rendered text stays out of sight behind a loa
     await gate;
     await route.continue();
   });
-  await page.goto('/pokemon/7', { waitUntil: 'commit' });
+  await page.goto('/pokemon/7/', { waitUntil: 'commit' });
   const summary = page.locator('#root > .prerender');
   await expect(summary).toHaveCount(1);
   const box = await summary.boundingBox();
@@ -26,7 +26,7 @@ test('while the app loads, the pre-rendered text stays out of sight behind a loa
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the pre-rendered record is readable', async ({ page }) => {
-    await page.goto('/pokemon/7');
+    await page.goto('/pokemon/7/');
     await expect(page.getByRole('heading', { name: 'Squirtle #0007' })).toBeVisible();
   });
 });
