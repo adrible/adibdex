@@ -59,7 +59,7 @@ for (const width of [320, 360, 390, 768, 820, 1024, 1180]) {
       test(route, async ({ page }) => {
         await page.goto(route);
         await page.waitForLoadState('networkidle');
-        await page.mouse.wheel(0, 20000);
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.waitForTimeout(400);
         const report = await overflowReport(page);
         expect(
