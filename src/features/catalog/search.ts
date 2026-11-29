@@ -1,38 +1,73 @@
 import type { PokemonBasic } from '@/lib/pokemon/types';
+import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
+import { searchTypeName } from '@/lib/pokemon-search';
+
+/** Shorter queries only match a move by its full name, so "char" style prefixes stay readable. */
+export const MIN_MOVE_SEARCH_LENGTH = 4;
 
 export function normalizeSearch(value: string): string {
   return value
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[-_\s]+/g, ' ')
     .trim();
 }
 
-export function createPokemonSearch(search: string, game = '') {
+function matchesMoveQuery(move: string, query: string) {
+  return query.length >= MIN_MOVE_SEARCH_LENGTH ? move.includes(query) : move === query;
+}
+
+/** A type matches only its full name, in Portuguese or English (e.g. "fantasma", "ghost"). */
+function typeForQuery(query: string) {
+  return Object.keys(TYPE_TRANSLATIONS).find(
+    (type) => query === type || query === normalizeSearch(searchTypeName(type, 'pt')),
+  );
+}
+
+/**
+ * Lower ranks are better: name prefix or exact number, then partial number, partial name,
+ * type, ability and learned move. Returns null when the Pokémon does not match.
+ */
+export function createPokemonSearchRank(search: string, game = '') {
   const query = normalizeSearch(search);
-  if (!query) return () => true;
+  if (!query) return () => 0;
 
   const normalized = new Map<string, string>();
-  const includesQuery = (value: string) => {
-    let label = normalized.get(value);
-    if (label === undefined) {
-      label = normalizeSearch(value);
-      normalized.set(value, label);
+  const label = (value: string) => {
+    let result = normalized.get(value);
+    if (result === undefined) {
+      result = normalizeSearch(value);
+      normalized.set(value, result);
     }
-    return label.includes(query);
+    return result;
   };
+  const type = typeForQuery(query);
 
-  return (pokemon: PokemonBasic): boolean =>
-    includesQuery(pokemon.name) ||
-    String(pokemon.id).includes(query) ||
-    String(pokemon.baseId ?? pokemon.id).includes(query) ||
-    Boolean(pokemon.abilities?.some((ability) => includesQuery(ability.name))) ||
-    Boolean(
+  return (pokemon: PokemonBasic): number | null => {
+    const name = label(pokemon.name);
+    const number = String(pokemon.baseId ?? pokemon.id);
+    if (name.startsWith(query) || number === query) return 0;
+    if (number.includes(query) || String(pokemon.id).includes(query)) return 1;
+    if (name.includes(query)) return 2;
+    if (type && pokemon.types.includes(type)) return 3;
+    if (pokemon.abilities?.some((ability) => label(ability.name).includes(query))) return 4;
+    if (
       pokemon.moves?.some(
-        (move) => includesQuery(move) && (!game || pokemon.moveGames?.[move]?.includes(game)),
-      ),
-    );
+        (move) =>
+          matchesMoveQuery(label(move), query) &&
+          (!game || pokemon.moveGames?.[move]?.includes(game)),
+      )
+    ) {
+      return 5;
+    }
+    return null;
+  };
+}
+
+export function createPokemonSearch(search: string, game = '') {
+  const rank = createPokemonSearchRank(search, game);
+  return (pokemon: PokemonBasic): boolean => rank(pokemon) !== null;
 }
 
 export function matchesPokemonSearch(pokemon: PokemonBasic, search: string, game = ''): boolean {
@@ -44,7 +79,7 @@ export function getMatchingMoveGames(pokemon: PokemonBasic, search: string, game
   const query = normalizeSearch(search);
   if (!query) return [];
   return (pokemon.moves ?? [])
-    .filter((move) => normalizeSearch(move).includes(query))
+    .filter((move) => matchesMoveQuery(normalizeSearch(move), query))
     .map((name) => ({ name, games: pokemon.moveGames?.[name] ?? [] }))
     .map((move) => ({ ...move, games: game ? move.games.filter((g) => g === game) : move.games }))
     .filter((move) => !game || move.games.length > 0);
