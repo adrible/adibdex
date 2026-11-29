@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -145,6 +145,38 @@ function AbilityChip({ ability, hidden }: { ability: string; hidden: boolean }) 
         )}
       </p>
     </article>
+  );
+}
+
+/** The Pokédex device around a record; loading and error states use it too. */
+function DetailShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="pokedex-page min-h-screen bg-background">
+      <main className="container max-w-6xl detail-page">
+        <div className="pokedex-shell">
+          <div className="pokedex-device-header">
+            <Link
+              to="/"
+              className="pokedex-home-link"
+              aria-label={localized('Voltar à tela inicial', 'Back to home')}
+              title={localized('Voltar à tela inicial', 'Back to home')}
+            >
+              <span className="pokedex-lens" aria-hidden="true">
+                <ArrowLeft />
+              </span>
+              <span className="pokedex-home-label">{localized('Início', 'Home')}</span>
+            </Link>
+            <Header />
+            <span className="pokedex-indicators" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -351,9 +383,8 @@ export default function PokemonDetailPage() {
 
   if (!isValidPokemonId) {
     return (
-      <div className="pokedex-page min-h-screen bg-background">
-        <Header />
-        <main className="container py-20 max-w-2xl">
+      <DetailShell>
+        <section className="detail-hero pokedex-screen pokedex-state-screen">
           <QueryErrorState
             title={localized('Identificador inválido', 'Invalid identifier')}
             message={localized(
@@ -361,31 +392,49 @@ export default function PokemonDetailPage() {
               'Use a positive whole number to open a Pokémon.',
             )}
           />
-        </main>
-      </div>
+        </section>
+      </DetailShell>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="pokedex-page min-h-screen bg-background">
-        <Header />
-        <div className="container py-12 max-w-3xl">
-          <Skeleton className="h-8 w-48 mb-8" />
-          <Skeleton className="h-64 w-64 mx-auto rounded-2xl mb-8" />
-          <Skeleton className="h-6 w-full mb-2" />
-          <Skeleton className="h-6 w-full mb-2" />
-          <Skeleton className="h-6 w-3/4" />
+      <DetailShell>
+        <div
+          className="pokedex-layout"
+          role="status"
+          aria-label={localized('Carregando Pokémon', 'Loading Pokémon')}
+        >
+          <section className="detail-hero pokedex-screen">
+            <div className="pokedex-identity">
+              <Skeleton className="h-8 w-40 rounded-sm" />
+              <Skeleton className="h-6 w-16 rounded-sm" />
+              <div className="pokedex-types">
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+            </div>
+            <div className="pokedex-artwork">
+              <Skeleton className="pokedex-loading-artwork" />
+            </div>
+          </section>
+          <div className="pokedex-instruments pokedex-screen">
+            <div className="detail-panel space-y-4">
+              <Skeleton className="h-6 w-44 rounded-sm" />
+              {[0, 1, 2, 3, 4, 5].map((row) => (
+                <Skeleton key={row} className="h-4 w-full rounded-sm" />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </DetailShell>
     );
   }
 
   if (pokemonError || !pokemon) {
     return (
-      <div className="pokedex-page min-h-screen bg-background">
-        <Header />
-        <main className="container py-20 max-w-2xl">
+      <DetailShell>
+        <section className="detail-hero pokedex-screen pokedex-state-screen">
           <QueryErrorState
             title={localized('Pokémon não encontrado', 'Pokémon not found')}
             message={localized(
@@ -394,8 +443,8 @@ export default function PokemonDetailPage() {
             )}
             onRetry={() => void refetchPokemon()}
           />
-        </main>
-      </div>
+        </section>
+      </DetailShell>
     );
   }
 

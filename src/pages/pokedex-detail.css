@@ -741,3 +741,14 @@
     padding: 7px;
   }
 }
+
+/* Loading and error states sit on the same device screens as the record. */
+.pokedex-loading-artwork {
+  width: min(70%, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.pokedex-page .pokedex-state-screen {
+  min-height: 260px;
+  justify-content: center;
+}

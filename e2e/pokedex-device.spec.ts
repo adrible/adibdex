@@ -224,3 +224,24 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole('heading', { name: 'Navegue pela Pokédex' })).toBeVisible();
   });
 }
+
+test('a record loads inside the Pokédex device, not on a bare page', async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://pokeapi.co/api/v2/pokemon/7/', async (route) => {
+    await gate;
+    await route.fallback();
+  });
+  await page.route('https://pokeapi.co/api/v2/pokemon/7', async (route) => {
+    await gate;
+    await route.fallback();
+  });
+  await page.goto('/pokemon/7');
+  const loading = page.locator('.pokedex-shell [role="status"]');
+  await expect(loading).toBeVisible();
+  await expect(page.locator('.pokedex-device-header .pokedex-home-link')).toBeVisible();
+  await expect(loading.locator('.pokedex-screen')).toHaveCount(2);
+  release();
+  await expect(loading).toHaveCount(0);
+  await expect(page.locator('.pokedex-name')).toHaveText(/squirtle/i);
+});
