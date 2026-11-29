@@ -153,7 +153,7 @@ test('regional pagination is persisted after next-page clicks', async ({ page })
   const first = await cards(page).first().getAttribute('href');
   await page.reload();
   await expect(cards(page).first()).toHaveAttribute('href', first!);
-  await expect(page.getByRole('textbox', { name: 'Número da página' })).toHaveAttribute(
+  await expect(page.getByRole('textbox', { name: 'Número da página' }).first()).toHaveAttribute(
     'placeholder',
     '2',
   );
