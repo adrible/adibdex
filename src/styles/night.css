@@ -1,0 +1,225 @@
+/* Night mode for the Pokédex: the same device with a backlit display — navy screen with a
+   cyan grid and light ink, a deeper red shell and an almost black surround. Applied with
+   the `dark` class from ThemeProvider. The rules mirror the light palette selector by
+   selector (generated from the light CSS, then reviewed), so every screen switches. */
+.dark {
+  --pokedex-display-grid:
+    linear-gradient(hsl(195 90% 70% / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(195 90% 70% / 0.05) 1px, transparent 1px),
+    linear-gradient(hsl(195 90% 70% / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(195 90% 70% / 0.09) 1px, transparent 1px);
+}
+
+/* from pages/pokedex-grid.css */
+.dark {
+  --pokedex-display-blue: 214 48% 12%;
+  --pokedex-surround: 222 32% 6%;
+}
+.dark .home-pokedex-page,
+.dark .pokedex-page,
+.dark .pokedex-filters {
+  --foreground: 198 75% 84%;
+  --card-foreground: 198 75% 84%;
+  --muted-foreground: 205 32% 66%;
+  --muted: 214 35% 24%;
+  --border: 205 30% 42%;
+  --primary: 195 85% 62%;
+  --popover: 214 40% 18%;
+  --popover-foreground: 198 75% 84%;
+  --input: 205 30% 42%;
+  --ring: 195 85% 62%;
+}
+.dark .home-pokedex-page > footer .footer-version,
+.dark .pokedex-page > footer .footer-version {
+  background: hsl(222 30% 10%);
+}
+
+/* from pages/pokedex-home.css */
+.dark .home-pokedex-page {
+  --home-line: 198 75% 84%;
+}
+.dark .home-device-cap {
+  background: linear-gradient(
+    155deg,
+    hsl(0 55% 44%) 0,
+    hsl(354 68% 30%) 35%,
+    hsl(352 70% 22%) 100%
+  );
+}
+.dark .home-device-cap::before,
+.dark .home-device-cap::after {
+  box-shadow:
+    0 0 0 35px hsl(355 70% 30% / 0.1),
+    0 0 0 38px hsl(350 50% 10%);
+}
+.dark .home-device-arc {
+  box-shadow:
+    0 0 0 2px hsl(205 40% 30%),
+    inset 0 2px 0 hsl(204 30% 25%);
+}
+.dark .home-grid-screen {
+  --foreground: 198 75% 84%;
+  --card-foreground: 198 75% 84%;
+  --muted-foreground: 205 32% 66%;
+  --border: 205 30% 42%;
+  --primary: 195 85% 62%;
+  --muted: 214 35% 24%;
+}
+.dark :is(.catalog-page, .home-search) .home-grid-screen {
+  --primary-foreground: 214 48% 10%;
+  --secondary: 214 40% 20%;
+  --secondary-foreground: 198 75% 84%;
+  --input: 205 30% 42%;
+  --ring: 195 85% 62%;
+}
+.dark :is(.catalog-page, .home-search) .catalog-actions > button {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.dark :is(.catalog-page, .home-search) .catalog-actions > button:hover {
+  background: hsl(214 40% 28%);
+}
+.dark :is(.catalog-page, .home-search) :is(.catalog-back-button, .catalog-pagination button) {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.dark
+  :is(.catalog-page, .home-search)
+  :is(.catalog-back-button, .catalog-pagination button):hover:not(:disabled) {
+  background: linear-gradient(hsl(214 40% 28%), hsl(214 40% 20%));
+}
+.dark
+  :is(.catalog-page, .home-search)
+  :is(.catalog-back-button, .catalog-pagination button):active:not(:disabled) {
+  box-shadow: inset 0 1px 0 hsl(195 90% 80% / 0.12);
+}
+.dark
+  :is(.catalog-page, .home-search)
+  :is(.catalog-search input, .catalog-suggestions, .catalog-back-to-top > button) {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.dark :is(.catalog-page, .home-search) .catalog-back-to-top > button:hover {
+  background: linear-gradient(hsl(214 40% 28%), hsl(214 40% 20%));
+}
+.dark :is(.catalog-page, .home-search) .catalog-back-to-top > button:active {
+  box-shadow: inset 0 1px 0 hsl(195 90% 80% / 0.12);
+}
+.dark :is(.catalog-page, .home-search) .catalog-suggestion:hover,
+.dark :is(.catalog-page, .home-search) .catalog-suggestion:focus-visible {
+  background: hsl(214 40% 28%);
+}
+
+/* from pages/pokedex-detail.css */
+.dark .pokedex-page {
+  --dex-red: 0 62% 32%;
+  --dex-rim: 0 65% 16%;
+}
+.dark .pokedex-indicators i {
+  box-shadow: inset 0 1px 1px hsl(195 90% 80% / 0.12);
+}
+.dark .pokedex-layout::before {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 79px,
+      hsl(var(--dex-rim)) 80px 83px,
+      transparent 84px 140px
+    ),
+    linear-gradient(90deg, hsl(0 65% 22%), hsl(0 70% 42%) 40%, hsl(0 65% 26%) 90%);
+}
+.dark .pokedex-screen {
+  --foreground: 198 75% 84%;
+  --card-foreground: 198 75% 84%;
+  --muted-foreground: 205 32% 66%;
+  --muted: 214 35% 24%;
+  --border: 205 30% 42%;
+  --primary: 195 85% 62%;
+  --primary-foreground: 214 48% 10%;
+}
+.dark .pokedex-screen-controls button,
+.dark .pokedex-screen-controls a {
+  box-shadow: inset 0 1px 0 hsl(195 90% 80% / 0.12);
+}
+.dark .pokedex-page .detail-nav-link {
+  background: linear-gradient(hsl(0 60% 32%), hsl(0 60% 24%));
+}
+.dark .pokedex-page .detail-nav-link:hover,
+.dark .pokedex-page .detail-nav-link:focus-visible {
+  background: hsl(214 40% 22%);
+}
+.dark .pokedex-page :is(#evolucoes, #formas) > .evolution-panel {
+  --foreground: 198 75% 84%;
+  --card-foreground: 198 75% 84%;
+  --muted-foreground: 205 32% 66%;
+  --muted: 214 35% 24%;
+  --border: 205 30% 42%;
+  --primary: 195 85% 62%;
+  --primary-foreground: 214 48% 10%;
+}
+.dark .pokedex-page .species-profile-facts {
+  background: hsl(214 40% 20%);
+}
+.dark .pokedex-page .species-profile-facts span {
+  color: hsl(205 32% 66%);
+}
+.dark .pokedex-page .species-profile-facts strong {
+  color: hsl(198 75% 84%);
+}
+.dark .pokedex-page .detail-nav {
+  background: linear-gradient(hsl(0 62% 34%), hsl(0 62% 24%));
+}
+.dark .pokedex-page .detail-nav-link {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 1px 0 hsl(0 70% 20% / 0.6);
+}
+.dark .pokedex-page .detail-nav-link:hover,
+.dark .pokedex-page .detail-nav-link:focus-visible {
+  background: hsl(214 40% 28%);
+  color: hsl(198 75% 84%);
+}
+.dark .pokedex-page .pokedex-arrow-control {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.dark .pokedex-page .pokedex-arrow-control:hover {
+  background: hsl(214 40% 28%);
+}
+.dark .pokedex-page .pokedex-screen-controls > button,
+.dark .pokedex-page .pokedex-screen-controls > div > button {
+  background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  color: hsl(198 75% 84%);
+  box-shadow:
+    inset 0 1px 0 hsl(195 90% 80% / 0.12),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.dark .pokedex-page .pokedex-screen-controls > button:hover,
+.dark .pokedex-page .pokedex-screen-controls > div > button:hover {
+  background: hsl(214 40% 28%);
+}
+
+/* from components/filters/filters.css */
+.dark .pokedex-filter-content input {
+  background: hsl(214 40% 20%);
+}
+.dark .pokedex-filters :is(button, input):focus-visible {
+  outline: 3px solid hsl(198 75% 84%);
+}
+.dark .pokedex-filter-actions {
+  background: hsl(214 40% 18%);
+}
