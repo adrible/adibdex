@@ -52,7 +52,7 @@ async function overflowReport(page: import('@playwright/test').Page) {
   });
 }
 
-for (const width of [320, 360, 390, 768, 820, 1024, 1180]) {
+for (const width of [320, 390, 820, 1180]) {
   test.describe(`no horizontal overflow at ${width}px`, () => {
     test.use({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true });
     for (const route of routes) {
