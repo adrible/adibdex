@@ -24,6 +24,7 @@ export default function RegionalForms() {
         error={query.isError}
         onRetry={() => void query.refetch()}
         showSpecialFormFilters={false}
+        allowShowAll
       />
     </CatalogPageShell>
   );

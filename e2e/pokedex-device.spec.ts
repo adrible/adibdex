@@ -221,6 +221,6 @@ for (const width of [320, 390, 1280]) {
     await home.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Escolha sua Pokédex' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Navegue pela Pokédex' })).toBeVisible();
   });
 }

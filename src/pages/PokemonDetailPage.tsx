@@ -27,6 +27,7 @@ import { QueryErrorState } from '@/components/QueryErrorState';
 import { parsePokemonNavigationState } from '@/lib/navigation';
 import { applyPageMetadata, getPageMetadata } from '@/lib/seo';
 import { getSiteLanguage, localized } from '@/lib/language';
+import { ImageUnavailable } from '@/components/ImageUnavailable';
 import { locationLabel, gameVersionLabel } from '@/lib/resource-labels';
 import { SourceText } from '@/components/SourceText';
 import './pokedex-detail.css';
@@ -155,7 +156,10 @@ export default function PokemonDetailPage() {
 
   const pokemonId = Number(id);
   const isValidPokemonId = Number.isSafeInteger(pokemonId) && pokemonId > 0;
-  const [isShiny, setIsShiny] = useState(false);
+  // Lists showing shiny sprites open the record in shiny too.
+  const [isShiny, setIsShiny] = useState(
+    () => parsePokemonNavigationState(location.state).shiny === true,
+  );
   const [selectedEncounterGame, setSelectedEncounterGame] = useState('');
   const [detailNavFixed, setDetailNavFixed] = useState(false);
   const detailNavSlotRef = useRef<HTMLDivElement | null>(null);
@@ -396,7 +400,11 @@ export default function PokemonDetailPage() {
   }
 
   const totalStats = pokemon.stats.reduce((sum, s) => sum + s.value, 0);
-  const artworkSrc = isShiny ? pokemon.sprites.artwork_shiny : pokemon.sprites.artwork;
+  // Never swap in a pixel sprite: without shiny artwork, show the normal artwork and say so.
+  const shinyArtworkMissing = isShiny && !pokemon.sprites.artwork_shiny;
+  const artworkSrc = isShiny
+    ? pokemon.sprites.artwork_shiny || pokemon.sprites.artwork
+    : pokemon.sprites.artwork;
 
   return (
     <div className="pokedex-page min-h-screen bg-background">
@@ -437,11 +445,19 @@ export default function PokemonDetailPage() {
                 </div>
               </div>
               <div className="pokedex-artwork">
-                <img
-                  key={`${pokemonId}-${isShiny}`}
-                  src={artworkSrc || pokemon.sprites.front_default}
-                  alt={pokemon.name}
-                />
+                {artworkSrc ? (
+                  <img key={`${pokemonId}-${isShiny}`} src={artworkSrc} alt={pokemon.name} />
+                ) : (
+                  <ImageUnavailable className="h-40 w-40" />
+                )}
+                {shinyArtworkMissing && artworkSrc && (
+                  <p className="pokedex-artwork-note">
+                    {localized(
+                      'Arte shiny indisponível; mostrando a normal.',
+                      'Shiny artwork unavailable; showing the regular one.',
+                    )}
+                  </p>
+                )}
               </div>
               <div className="pokedex-screen-controls">
                 <Button
@@ -479,6 +495,7 @@ export default function PokemonDetailPage() {
                         aria-label={localized('Pokémon anterior', 'Previous Pokémon')}
                         state={{
                           origin: stableOrigin,
+                          shiny: isShiny,
                           listContext: {
                             ids: idsSafe,
                             game: listContext?.game,
@@ -499,6 +516,7 @@ export default function PokemonDetailPage() {
                         aria-label={localized('Próximo Pokémon', 'Next Pokémon')}
                         state={{
                           origin: stableOrigin,
+                          shiny: isShiny,
                           listContext: {
                             ids: idsSafe,
                             game: listContext?.game,

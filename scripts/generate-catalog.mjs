@@ -6,7 +6,7 @@ import { NATIONAL_POKEDEX_SIZE } from '../src/lib/pokemon/constants.ts';
 const latest = process.argv.includes('--latest');
 const requestedRevision = latest
   ? 'master'
-  : process.env.POKEAPI_DATA_REVISION || 'd4f9a4af58ade123fbc0558f68b1c69daa97d9e4';
+  : process.env.POKEAPI_DATA_REVISION || 'de6760be38b60a3024f1d9054330ff265f0dc619';
 if (!latest && !/^[a-f0-9]{40}$/.test(requestedRevision))
   throw new Error('Expected a full PokeAPI commit SHA.');
 const commitResponse = await fetch(

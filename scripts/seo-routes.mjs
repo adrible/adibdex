@@ -7,7 +7,7 @@ export const canonicalUrl = (path) => new URL(path === '/' ? path : `${path}/`, 
 const catalogPath = 'public/data/catalog.json';
 
 export async function readSeoRoutes(source = catalogPath) {
-  const { entries } = JSON.parse(await readFile(source, 'utf8'));
+  const { entries, gameSets = [] } = JSON.parse(await readFile(source, 'utf8'));
   if (!Array.isArray(entries) || !entries.length) throw new Error('Pokémon catalog is empty.');
 
   const ids = new Set();
@@ -44,7 +44,7 @@ export async function readSeoRoutes(source = catalogPath) {
     ...catalogs,
     ...entries.map((entry) => ({ path: `/pokemon/${entry.id}`, entry })),
   ];
-  return { entries, catalogs, routes };
+  return { entries, catalogs, routes, gameSets };
 }
 
 export function renderSitemap(routes) {

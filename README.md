@@ -104,7 +104,7 @@ Para atualizar dados, rode o gerador, revise a revisão de origem e as mudanças
 | Domínio, certificado, DNS e regras de zona | Painel do Cloudflare                                                            |
 | Cabeçalhos e regras incluídos no build     | [`public/_headers`](public/_headers) e [`public/_redirects`](public/_redirects) |
 
-No painel do Cloudflare, confira a associação de `adibdex.com` ao projeto Pages, os registros DNS e o status do certificado HTTPS. Se houver um redirecionamento de `www` para o domínio oficial, confirme que ele preserva o caminho e a consulta. Os hosts antigos Lovable e Netlify são tratados por [`public/redirect.js`](public/redirect.js) quando servem a aplicação. Esse redirecionamento roda no navegador. Regras HTTP ou DNS configuradas fora do repositório devem ser conferidas no painel.
+No painel do Cloudflare, confira a associação de `adibdex.com` ao projeto Pages, os registros DNS e o status do certificado HTTPS. Se houver um redirecionamento de `www` para o domínio oficial, confirme que ele preserva o caminho e a consulta. O host antigo do Lovable é tratado por [`public/redirect.js`](public/redirect.js) quando serve a aplicação. Esse redirecionamento roda no navegador. Regras HTTP ou DNS configuradas fora do repositório devem ser conferidas no painel.
 
 O build entrega HTML para as rotas válidas e uma página `404.html` para caminhos inexistentes. Os arquivos com hash em `/assets/` têm cache longo. O snapshot estático em `/data/` tem cache mais curto. A política de segurança de conteúdo (CSP) está no arquivo de cabeçalhos. Valide respostas, redirecionamentos e cabeçalhos no host publicado, pois o preview do Vite tem comportamento próprio.
 

@@ -11,7 +11,7 @@ test('generation search finds entries beyond the first fifty without per-Pokémo
   await page.goto('/generation/1');
   await expect(cards(page)).toHaveCount(50);
   await page
-    .getByRole('searchbox', { name: 'Buscar Pokémon por nome, número, habilidade ou ataque' })
+    .getByRole('searchbox', { name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque' })
     .fill('mewtwo');
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page).first()).toHaveAttribute('href', '/pokemon/150');
@@ -149,11 +149,11 @@ test('blocked browser storage does not crash the app', async ({ page }) => {
 
 test('regional pagination is persisted after next-page clicks', async ({ page }) => {
   await page.goto('/regional-forms');
-  await page.getByRole('button', { name: 'Próxima página' }).click();
+  await page.getByRole('button', { name: 'Próxima página' }).first().click();
   const first = await cards(page).first().getAttribute('href');
   await page.reload();
   await expect(cards(page).first()).toHaveAttribute('href', first!);
-  await expect(page.getByRole('textbox', { name: 'Número da página' })).toHaveAttribute(
+  await expect(page.getByRole('textbox', { name: 'Número da página' }).first()).toHaveAttribute(
     'placeholder',
     '2',
   );
@@ -227,4 +227,19 @@ test('mobile keyboard interaction opens, applies and closes filters', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test('a shiny list opens the record in shiny and keeps it while browsing', async ({ page }) => {
+  await page.goto('/generation/1');
+  const shiny = page.getByRole('button', { name: 'Shiny', exact: true });
+  await shiny.click();
+  await cards(page).first().click();
+  await expect(page).toHaveURL(/\/pokemon\/1$/);
+  await expect(shiny).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Próximo Pokémon', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/pokemon\/2$/);
+  await expect(shiny).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/generation/2');
+  await cards(page).first().click();
+  await expect(shiny).toHaveAttribute('aria-pressed', 'false');
 });

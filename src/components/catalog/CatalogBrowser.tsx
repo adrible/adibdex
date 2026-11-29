@@ -59,6 +59,7 @@ export function CatalogBrowser({
                   state: {
                     origin: location.pathname,
                     listContext: listContexts.get(id),
+                    shiny: view.isShiny,
                   },
                 })
             : undefined

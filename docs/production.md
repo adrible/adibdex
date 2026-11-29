@@ -4,8 +4,7 @@ Execute `npm ci` e `npm run build`, e publique somente `dist/`. `npm run dev` e 
 
 ## Hosting estático
 
-- Netlify/Cloudflare Pages: `public/_redirects` define o fallback da SPA, e `public/_headers` define políticas para os arquivos estáticos. Configure build `npm run build`, saída `dist` e a versão Node de `.nvmrc`.
-- Vercel: `vercel.json` contém rewrites das rotas existentes, cabeçalhos e diretório de saída.
+- Cloudflare Pages (produção): `public/_redirects` define o fallback da SPA, e `public/_headers` define políticas para os arquivos estáticos. Configure build `npm run build`, saída `dist` e a versão Node de `.nvmrc`.
 - Outro servidor: configure fallback para `index.html` nas rotas da aplicação, sirva arquivos estáticos reais antes do fallback e replique os cabeçalhos. Em Nginx, a regra básica é `try_files $uri $uri/ /index.html;`.
 
 Arquivos em `/assets` possuem hash e podem ter cache imutável longo. HTML precisa de revalidação; o catálogo sem hash usa cache curto. Ative gzip/Brotli e HTTPS no provedor. Configure HSTS somente depois de confirmar que o domínio e seus subdomínios suportam HTTPS.
@@ -22,7 +21,7 @@ A CSP permite scripts locais, estilos locais/inline necessários ao React, Googl
 4. Simular rede indisponível e confirmar que “Tentar novamente” recupera a tela.
 5. Conferir eventuais bloqueios de CSP no console e falhas de carregamento dos chunks.
 
-Nenhum deploy ou alteração de conta externa é feito pelos workflows incluídos. Faltam o provedor/domínio reais para validar DNS, HTTPS, CSP aplicada, CDN e rotas em produção. Os testes E2E são determinísticos, com serviços externos simulados; não provam disponibilidade contínua da PokeAPI ou dos sprites.
+Nenhum deploy ou alteração de conta externa é feito pelos workflows incluídos; a publicação é feita pela integração do Cloudflare Pages com o GitHub. DNS, HTTPS, CSP aplicada, CDN e rotas devem ser conferidos em `https://adibdex.com`. Os testes E2E são determinísticos, com serviços externos simulados; não provam disponibilidade contínua da PokeAPI ou dos sprites.
 
 ## Segurança de dependências
 

@@ -38,12 +38,12 @@ export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions 
             type="search"
             maxLength={200}
             placeholder={localized(
-              'Nome, número, habilidade ou ataque...',
-              'Name, number, ability, or move...',
+              'Nome, número, tipo, habilidade ou ataque...',
+              'Name, number, type, ability, or move...',
             )}
             aria-label={localized(
-              'Buscar Pokémon por nome, número, habilidade ou ataque',
-              'Search Pokémon by name, number, ability, or move',
+              'Buscar Pokémon por nome, número, tipo, habilidade ou ataque',
+              'Search Pokémon by name, number, type, ability, or move',
             )}
             value={view.search}
             onChange={(event) => view.setSearch(event.target.value)}
@@ -95,8 +95,8 @@ export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions 
       </div>
       <p className="catalog-search-help">
         {localized(
-          'Busque também por habilidade — incluindo habilidades ocultas — ou por ataque aprendido, como Surf e Thunderbolt. Ataques consideram todos os jogos e métodos de aprendizado registrados; a disponibilidade varia por jogo.',
-          'Search by ability, including hidden abilities, or by a learned move such as Surf or Thunderbolt. Move results include all recorded games and learning methods; availability varies by game.',
+          'Busque também por tipo, por habilidade — incluindo habilidades ocultas — ou por ataque aprendido, como Surf e Thunderbolt. Ataques são buscados a partir de 4 letras (ou pelo nome completo) e consideram todos os jogos e métodos de aprendizado registrados; a disponibilidade varia por jogo.',
+          'Search by type, by ability, including hidden abilities, or by a learned move such as Surf or Thunderbolt. Moves are searched from 4 letters (or by their full name) and include all recorded games and learning methods; availability varies by game.',
         )}
       </p>
     </div>

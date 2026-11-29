@@ -104,3 +104,17 @@ for (const dark of [false, true]) {
     await expect(sheet).toHaveCount(0);
   });
 }
+
+for (const path of ['/mega', '/gmax', '/regional-forms']) {
+  test(`${path} has the same Paginated and All controls as the other catalogs`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const paginated = page.getByRole('button', { name: 'Paginado', exact: true });
+    const all = page.getByRole('button', { name: 'Todos', exact: true });
+    await expect(paginated).toHaveAttribute('aria-pressed', 'true');
+    await all.click();
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.catalog-pagination')).toHaveCount(0);
+  });
+}

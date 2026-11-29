@@ -356,45 +356,45 @@
   }
 }
 /* Every catalog shares the same Pokédex frame and blue grid as the home screen. */
-.catalog-page .home-grid-screen {
+:is(.catalog-page, .home-search) .home-grid-screen {
   --primary-foreground: 0 0% 100%;
   --secondary: 201 56% 82%;
   --secondary-foreground: 215 65% 13%;
   --input: 211 31% 46%;
   --ring: 203 90% 30%;
 }
-.catalog-page .catalog-heading {
+:is(.catalog-page, .home-search) .catalog-heading {
   gap: 12px;
   margin-bottom: 24px;
   align-items: flex-start;
 }
-.catalog-page .catalog-heading-copy {
+:is(.catalog-page, .home-search) .catalog-heading-copy {
   padding: 0;
   background: none;
   border: 0;
 }
-.catalog-page .catalog-title {
+:is(.catalog-page, .home-search) .catalog-title {
   font-size: clamp(1.4rem, 3vw, 2rem);
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-title::after {
+:is(.catalog-page, .home-search) .catalog-title::after {
   display: none;
 }
-.catalog-page .catalog-subtitle {
+:is(.catalog-page, .home-search) .catalog-subtitle {
   margin-top: 6px;
   font-size: 0.9rem;
   line-height: 1.5;
   color: hsl(var(--muted-foreground));
 }
-.catalog-page .catalog-back-button {
+:is(.catalog-page, .home-search) .catalog-back-button {
   border: 1px solid hsl(var(--home-line) / 0.75);
   border-radius: 3px;
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-tools {
+:is(.catalog-page, .home-search) .catalog-tools {
   max-width: none;
 }
-.catalog-page .catalog-search-help {
+:is(.catalog-page, .home-search) .catalog-search-help {
   background: transparent;
   border: 1px solid hsl(var(--home-line) / 0.3);
   border-radius: 3px;
@@ -402,14 +402,14 @@
   color: hsl(var(--muted-foreground));
   font-size: 0.8rem;
 }
-.catalog-page .catalog-grid {
+:is(.catalog-page, .home-search) .catalog-grid {
   gap: 12px;
 }
-.catalog-page .catalog-grid > div {
+:is(.catalog-page, .home-search) .catalog-grid > div {
   height: 100%;
   min-width: 0;
 }
-.catalog-page .catalog-pokemon-card {
+:is(.catalog-page, .home-search) .catalog-pokemon-card {
   border: 2px solid hsl(var(--home-line) / 0.85);
   border-radius: 3px;
   background: transparent;
@@ -418,24 +418,24 @@
   text-align: center;
   box-shadow: none;
 }
-.catalog-page .catalog-pokemon-card:hover {
+:is(.catalog-page, .home-search) .catalog-pokemon-card:hover {
   border-color: hsl(var(--home-line));
   background: hsl(0 0% 100% / 0.07);
 }
-.catalog-page .catalog-pokemon-card > .relative {
+:is(.catalog-page, .home-search) .catalog-pokemon-card > .relative {
   height: 112px;
   margin-bottom: 8px;
 }
-.catalog-page .catalog-pokemon-card > .relative > .absolute {
+:is(.catalog-page, .home-search) .catalog-pokemon-card > .relative > .absolute {
   display: none;
 }
-.catalog-page .catalog-pokemon-card img {
+:is(.catalog-page, .home-search) .catalog-pokemon-card img {
   width: 104px;
   height: 104px;
   max-width: 100%;
   image-rendering: pixelated;
 }
-.catalog-page .catalog-pokemon-card .text-code {
+:is(.catalog-page, .home-search) .catalog-pokemon-card .text-code {
   align-self: center;
   border: 0;
   border-radius: 0;
@@ -445,93 +445,93 @@
   font-size: 0.8rem;
   margin-bottom: 4px;
 }
-.catalog-page .catalog-card-name {
+:is(.catalog-page, .home-search) .catalog-card-name {
   justify-content: center;
   font-size: 1rem;
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-pokemon-types {
+:is(.catalog-page, .home-search) .catalog-pokemon-types {
   justify-content: center;
   gap: 4px;
 }
-.catalog-page .catalog-pokemon-types > span {
+:is(.catalog-page, .home-search) .catalog-pokemon-types > span {
   border-radius: 3px;
 }
-.catalog-page .catalog-skeleton-card {
+:is(.catalog-page, .home-search) .catalog-skeleton-card {
   background: hsl(0 0% 100% / 0.04);
   border: 2px solid hsl(var(--home-line) / 0.4);
   border-radius: 3px;
 }
-.catalog-page
+:is(.catalog-page, .home-search)
   :is(input, .catalog-actions > button, .catalog-pagination button, .catalog-back-to-top button) {
   border-radius: 3px;
   border-color: hsl(var(--home-line) / 0.7);
 }
-.catalog-page .catalog-search input {
+:is(.catalog-page, .home-search) .catalog-search input {
   background: hsl(var(--home-blue));
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-search input::placeholder {
+:is(.catalog-page, .home-search) .catalog-search input::placeholder {
   color: hsl(var(--muted-foreground));
 }
-.catalog-page .catalog-actions > button,
-.catalog-page .catalog-pagination button,
-.catalog-page .catalog-back-to-top button {
+:is(.catalog-page, .home-search) .catalog-actions > button,
+:is(.catalog-page, .home-search) .catalog-pagination button,
+:is(.catalog-page, .home-search) .catalog-back-to-top button {
   background: transparent;
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-actions > .catalog-view-active {
+:is(.catalog-page, .home-search) .catalog-actions > .catalog-view-active {
   background: hsl(var(--home-line));
   color: hsl(0 0% 100%);
 }
-.catalog-page .catalog-actions > .catalog-shiny-active {
+:is(.catalog-page, .home-search) .catalog-actions > .catalog-shiny-active {
   background: hsl(45 90% 72%);
   color: hsl(32 70% 16%);
 }
-.catalog-page .catalog-pagination {
+:is(.catalog-page, .home-search) .catalog-pagination {
   margin-block: 24px;
 }
-.catalog-page .catalog-page-input {
+:is(.catalog-page, .home-search) .catalog-page-input {
   background: transparent;
   color: hsl(var(--foreground));
 }
-.catalog-page .catalog-page-input::placeholder {
+:is(.catalog-page, .home-search) .catalog-page-input::placeholder {
   color: hsl(var(--foreground));
   opacity: 1;
 }
-.catalog-page .catalog-suggestions {
+:is(.catalog-page, .home-search) .catalog-suggestions {
   border-radius: 3px;
   border-color: hsl(var(--home-line) / 0.75);
   background: hsl(var(--home-blue));
 }
 @media (max-width: 639px) {
-  .catalog-page .catalog-heading {
+  :is(.catalog-page, .home-search) .catalog-heading {
     gap: 10px;
     margin-bottom: 18px;
   }
-  .catalog-page .catalog-grid {
+  :is(.catalog-page, .home-search) .catalog-grid {
     gap: 10px;
   }
-  .catalog-page .catalog-pokemon-card {
+  :is(.catalog-page, .home-search) .catalog-pokemon-card {
     padding: 10px 6px;
   }
-  .catalog-page .catalog-pokemon-card > .relative {
+  :is(.catalog-page, .home-search) .catalog-pokemon-card > .relative {
     height: 94px;
   }
-  .catalog-page .catalog-pokemon-card img {
+  :is(.catalog-page, .home-search) .catalog-pokemon-card img {
     width: 88px;
     height: 88px;
   }
-  .catalog-page .catalog-card-name {
+  :is(.catalog-page, .home-search) .catalog-card-name {
     font-size: 0.9rem;
   }
-  .catalog-page .catalog-actions {
+  :is(.catalog-page, .home-search) .catalog-actions {
     gap: 6px;
   }
 }
 
 /* Pokédex-style catalog controls */
-.catalog-page .catalog-actions > button {
+:is(.catalog-page, .home-search) .catalog-actions > button {
   border: 2px solid hsl(0 73% 22%);
   border-radius: 7px;
   background: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
@@ -540,21 +540,21 @@
     inset 0 1px 0 hsl(0 0% 100% / 0.8),
     0 2px 0 hsl(0 70% 20% / 0.7);
 }
-.catalog-page .catalog-actions > button:hover {
+:is(.catalog-page, .home-search) .catalog-actions > button:hover {
   background: hsl(192 75% 92%);
 }
-.catalog-page .catalog-actions > .catalog-view-active {
+:is(.catalog-page, .home-search) .catalog-actions > .catalog-view-active {
   background: linear-gradient(hsl(203 80% 38%), hsl(215 65% 20%));
   color: white;
 }
-.catalog-page .catalog-actions > .catalog-shiny-active {
+:is(.catalog-page, .home-search) .catalog-actions > .catalog-shiny-active {
   background: linear-gradient(hsl(49 100% 82%), hsl(43 92% 61%));
   color: hsl(33 80% 15%);
 }
-.catalog-page .catalog-actions > button:active {
+:is(.catalog-page, .home-search) .catalog-actions > button:active {
   transform: translateY(1px);
 }
-.catalog-page :is(.catalog-back-button, .catalog-pagination button) {
+:is(.catalog-page, .home-search) :is(.catalog-back-button, .catalog-pagination button) {
   width: 44px;
   height: 44px;
   border: 2px solid hsl(0 73% 22%);
@@ -565,17 +565,19 @@
     inset 0 1px 0 hsl(0 0% 100% / 0.8),
     0 2px 0 hsl(0 70% 20% / 0.7);
 }
-.catalog-page :is(.catalog-back-button, .catalog-pagination button):hover:not(:disabled) {
+:is(.catalog-page, .home-search)
+  :is(.catalog-back-button, .catalog-pagination button):hover:not(:disabled) {
   background: linear-gradient(hsl(192 75% 92%), hsl(201 66% 84%));
 }
-.catalog-page :is(.catalog-back-button, .catalog-pagination button):active:not(:disabled) {
+:is(.catalog-page, .home-search)
+  :is(.catalog-back-button, .catalog-pagination button):active:not(:disabled) {
   transform: translateY(1px);
   box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6);
 }
-.catalog-page .catalog-pagination button:disabled {
+:is(.catalog-page, .home-search) .catalog-pagination button:disabled {
   opacity: 0.55;
 }
-.catalog-page .catalog-pagination-page {
+:is(.catalog-page, .home-search) .catalog-pagination-page {
   position: relative;
   display: grid;
   width: 5.75rem;
@@ -596,14 +598,14 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
-.catalog-page .catalog-page-current {
+:is(.catalog-page, .home-search) .catalog-page-current {
   display: flex;
   min-width: 0;
   align-items: center;
   justify-self: stretch;
   justify-content: center;
 }
-.catalog-page .catalog-page-input {
+:is(.catalog-page, .home-search) .catalog-page-input {
   width: 100%;
   min-width: 0;
   max-width: none;
@@ -619,7 +621,7 @@
   cursor: text;
   text-align: center;
 }
-.catalog-page .catalog-page-divider {
+:is(.catalog-page, .home-search) .catalog-page-divider {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -628,24 +630,25 @@
   pointer-events: none;
   text-align: center;
 }
-.catalog-page .catalog-page-total {
+:is(.catalog-page, .home-search) .catalog-page-total {
   grid-column: 2;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: hsl(0 0% 100% / 0.65);
   text-align: center;
 }
-.catalog-page .catalog-page-input::placeholder {
+:is(.catalog-page, .home-search) .catalog-page-input::placeholder {
   color: white;
   opacity: 1;
 }
-.catalog-page .catalog-pagination-page:focus-within {
+:is(.catalog-page, .home-search) .catalog-pagination-page:focus-within {
   outline: 3px solid hsl(203 80% 38% / 0.45);
   outline-offset: 2px;
 }
 
 /* Visual trial only: keep these catalog controls isolated for easy rollback. */
-.catalog-page :is(.catalog-search input, .catalog-suggestions, .catalog-back-to-top > button) {
+:is(.catalog-page, .home-search)
+  :is(.catalog-search input, .catalog-suggestions, .catalog-back-to-top > button) {
   border: 2px solid hsl(0 73% 22%);
   border-radius: 7px;
   background: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
@@ -654,25 +657,110 @@
     inset 0 1px 0 hsl(0 0% 100% / 0.8),
     0 2px 0 hsl(0 70% 20% / 0.7);
 }
-.catalog-page .catalog-search input {
+:is(.catalog-page, .home-search) .catalog-search input {
   min-height: 44px;
 }
-.catalog-page .catalog-search input:focus-visible {
+:is(.catalog-page, .home-search) .catalog-search input:focus-visible {
   outline: 3px solid hsl(203 80% 38% / 0.45);
   outline-offset: 2px;
 }
-.catalog-page .catalog-back-to-top > button:hover {
+:is(.catalog-page, .home-search) .catalog-back-to-top > button:hover {
   background: linear-gradient(hsl(192 75% 92%), hsl(201 66% 84%));
   border-color: hsl(0 73% 22%);
 }
-.catalog-page .catalog-back-to-top > button:active {
+:is(.catalog-page, .home-search) .catalog-back-to-top > button:active {
   transform: translateY(1px);
   box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6);
 }
-.catalog-page .catalog-suggestions {
+:is(.catalog-page, .home-search) .catalog-suggestions {
   overflow: hidden auto;
 }
-.catalog-page .catalog-suggestion:hover,
-.catalog-page .catalog-suggestion:focus-visible {
+:is(.catalog-page, .home-search) .catalog-suggestion:hover,
+:is(.catalog-page, .home-search) .catalog-suggestion:focus-visible {
   background: hsl(192 75% 92%);
+}
+
+/* Home search: the region grid gives way to live results while there is a query. */
+.home-search-form {
+  margin-bottom: 26px;
+}
+.home-search-form > label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.home-search .catalog-search input {
+  min-height: 52px;
+  font-size: 16px;
+}
+.home-search-help {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+}
+.home-search-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 16px;
+}
+.home-search-status h2,
+p.home-search-status {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.home-search-status > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.home-search-status > a:hover {
+  text-decoration: underline;
+}
+.home-search-status > a svg {
+  width: 14px;
+  height: 14px;
+}
+.home-search-empty {
+  padding: 28px 12px;
+  border: 2px dashed hsl(var(--home-line) / 0.4);
+  border-radius: 3px;
+  text-align: center;
+}
+.home-search-results {
+  gap: 12px;
+}
+.home-search-results > div {
+  height: 100%;
+  min-width: 0;
+}
+/* Show whole rows: 15 with 5 or 3 columns, 12 with 4 columns, 8 with 2 columns. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-search-results > :nth-child(n + 13) {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .home-search-form {
+    margin-bottom: 20px;
+  }
+  .home-search-form > label {
+    font-size: 1rem;
+  }
+  .home-search-status h2,
+  p.home-search-status {
+    font-size: 1.05rem;
+  }
+  .home-search-results {
+    gap: 10px;
+  }
+  .home-search-results > :nth-child(n + 9) {
+    display: none;
+  }
 }

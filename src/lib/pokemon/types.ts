@@ -141,25 +141,6 @@ export interface PokemonEncounter {
   }[];
 }
 
-export interface MegaEvolution {
-  id: number;
-  name: string;
-  sprite: string;
-  spriteShiny: string;
-  types: string[];
-}
-
-export interface GmaxForm {
-  id: number;
-  name: string;
-  sprite: string;
-  spriteShiny: string;
-  types: string[];
-  stats: PokemonBasic['stats'];
-  height: number;
-  weight: number;
-}
-
 export interface PokemonForm {
   id: number;
   name: string;

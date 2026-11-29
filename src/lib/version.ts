@@ -9,6 +9,34 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.9.8',
+    date: '2026-11-29',
+    title: 'Busca na tela inicial e fichas redesenhadas',
+    titleEn: 'Home search and redesigned records',
+    changes: [
+      'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
+      'Busca por tipo em todas as listas; ataques são buscados a partir de 4 letras ou pelo nome completo.',
+      'Linha evolutiva redesenhada, com o método atual de evolução em destaque.',
+      'Nova seção Formas na ficha, reunindo variantes, Mega/Primal e Gigantamax.',
+      'Sprites em pixel em todas as grades e arte oficial nas fichas, sem misturar estilos.',
+      'O shiny ligado numa lista continua ligado ao abrir a ficha.',
+      'Paginado/Todos também em Mega, Gigantamax e formas regionais.',
+      'Ataques aprendidos em Pokémon Legends: Z-A, com o jogo disponível no filtro do catálogo.',
+      'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
+    ],
+    changesEn: [
+      'Home search with live results and a link to see everything in the National Pokédex.',
+      'Search by type in every list; moves are searched from 4 letters or by their full name.',
+      'Redesigned evolution chain, highlighting the current evolution method.',
+      'New Forms section on records, gathering variants, Mega/Primal and Gigantamax.',
+      'Pixel sprites in every grid and official artwork on records, never mixing styles.',
+      'Shiny turned on in a list stays on when opening a record.',
+      'Paged/All controls also on Mega, Gigantamax and regional forms.',
+      'Moves learned in Pokémon Legends: Z-A, with the game available in the catalog filter.',
+      'Golisopod Mega and Baxcalibur Mega abilities and Dipplin weight corrected to match PokeAPI.',
+    ],
+  },
+  {
     version: '0.9.7',
     date: '2026-11-13',
     title: 'Navegação mais prática',
