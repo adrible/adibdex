@@ -38,11 +38,16 @@ for (const [width, label] of [
           name === 'charizard' || name === 'eevee' ? '.pokedex-screen' : '.home-grid-screen';
         await expect(page.locator(screen).first()).toBeVisible();
         await page.waitForLoadState('networkidle');
-        expect(await backgroundLightness(page, screen)).toBeLessThan(25);
-        await testInfo.attach(`${name}-${label}`, {
-          body: await page.screenshot({ fullPage: label === 'phone' }),
-          contentType: 'image/png',
+        const lightness = await backgroundLightness(page, screen);
+        const shot = await page.screenshot({
+          fullPage: label === 'phone',
+          type: 'jpeg',
+          quality: 45,
         });
+        await testInfo.attach(`${name}-${label}`, { body: shot, contentType: 'image/jpeg' });
+        // Temporary: lets the review read the screenshots from the CI log.
+        console.log(`NIGHTSHOT ${name}-${label} ${shot.toString('base64')}`);
+        expect(lightness).toBeLessThan(25);
       });
     }
   });

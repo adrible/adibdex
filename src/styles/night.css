@@ -1,8 +1,8 @@
 /* Night mode for the Pokédex: the same device with a backlit display — navy screen with a
    cyan grid and light ink, a deeper red shell and an almost black surround. Applied with
-   the `dark` class from ThemeProvider. The rules mirror the light palette selector by
+   the `dark` class from ThemeProvider (`:root.dark` outranks the `:root` palette). The rules mirror the light palette selector by
    selector (generated from the light CSS, then reviewed), so every screen switches. */
-.dark {
+:root.dark {
   --pokedex-display-grid:
     linear-gradient(hsl(195 90% 70% / 0.05) 1px, transparent 1px),
     linear-gradient(90deg, hsl(195 90% 70% / 0.05) 1px, transparent 1px),
@@ -11,7 +11,7 @@
 }
 
 /* from pages/pokedex-grid.css */
-.dark {
+:root.dark {
   --pokedex-display-blue: 214 48% 12%;
   --pokedex-surround: 222 32% 6%;
 }
