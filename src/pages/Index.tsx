@@ -71,9 +71,9 @@ const MEGA_SPRITES = [
 ];
 
 const GMAX_SPRITES = [
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png', // Charizard
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png', // Pikachu
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/94.png', // Gengar
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10199.png', // Pikachu GMAX
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10196.png', // Charizard GMAX
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10202.png', // Gengar GMAX
 ];
 
 const SPECIAL_CATALOGS = [
