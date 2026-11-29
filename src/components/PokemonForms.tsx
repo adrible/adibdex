@@ -26,7 +26,7 @@ interface FormEntry {
 }
 
 /** "Primal" only names Groudon and Kyogre; every other transformation is a Mega. */
-export function megaGroupLabel(forms: { name: string }[]) {
+function megaGroupLabel(forms: { name: string }[]) {
   return forms.length > 0 && forms.every((form) => form.name.includes('-primal'))
     ? 'Primal'
     : 'Mega';
