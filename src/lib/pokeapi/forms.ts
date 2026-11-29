@@ -93,12 +93,8 @@ export async function fetchPokemonForms(
         id: data.id,
         name,
         formName: formName.charAt(0).toUpperCase() + formName.slice(1),
-        sprite:
-          data.sprites.other?.['official-artwork']?.front_default ||
-          data.sprites.front_default ||
-          '',
-        spriteShiny:
-          data.sprites.other?.['official-artwork']?.front_shiny || data.sprites.front_shiny || '',
+        sprite: data.sprites.other?.['official-artwork']?.front_default || '',
+        spriteShiny: data.sprites.other?.['official-artwork']?.front_shiny || '',
         types: data.types.map((t) => t.type.name),
       };
     }),

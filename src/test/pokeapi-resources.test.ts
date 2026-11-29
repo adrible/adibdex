@@ -136,8 +136,10 @@ describe('typed resource projections and failures', () => {
       abilities: ['overgrow'],
     });
     expect(result.stats).toHaveLength(6);
-    expect(result.sprites.artwork).toContain('/pokemon/1.png');
-    expect(result.sprites.artwork_shiny).toContain('/pokemon/1.png');
+    // Records never fall back to pixel sprites; the page shows a neutral stand-in instead.
+    expect(result.sprites.artwork).toBe('');
+    expect(result.sprites.artwork_shiny).toBe('');
+    expect(result.sprites.front_default).toContain('/pokemon/1.png');
   });
   it('deduplicates encounter methods and handles an empty encounter list', async () => {
     vi.stubGlobal(

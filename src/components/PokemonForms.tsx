@@ -7,6 +7,7 @@ import { Globe } from 'lucide-react';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import type { PokemonListContext } from '@/lib/navigation';
 import { localized } from '@/lib/language';
+import { ImageUnavailable } from './ImageUnavailable';
 
 interface Props {
   pokemonId: number;
@@ -70,12 +71,16 @@ export function PokemonForms({ pokemonId, isShiny = false, origin, listContext }
             className="flex flex-col items-center p-3 rounded-xl bg-muted/40 border border-border transition-all hover:bg-muted/70 hover:scale-105"
           >
             <div className="h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center">
-              <img
-                src={isShiny ? form.spriteShiny : form.sprite}
-                alt={form.name}
-                className="max-h-full max-w-full object-contain"
-                loading="lazy"
-              />
+              {form.sprite ? (
+                <img
+                  src={(isShiny && form.spriteShiny) || form.sprite}
+                  alt={form.name}
+                  className="max-h-full max-w-full object-contain"
+                  loading="lazy"
+                />
+              ) : (
+                <ImageUnavailable className="h-12 w-12" />
+              )}
             </div>
             <span className="text-xs font-semibold capitalize text-card-foreground mt-1 text-center">
               {form.formName || form.name.replace(/-/g, ' ')}
