@@ -45,8 +45,6 @@ for (const [width, label] of [
           quality: 45,
         });
         await testInfo.attach(`${name}-${label}`, { body: shot, contentType: 'image/jpeg' });
-        // Temporary: lets the review read the screenshots from the CI log.
-        console.log(`NIGHTSHOT ${name}-${label} ${shot.toString('base64')}`);
         expect(lightness).toBeLessThan(25);
       });
     }
