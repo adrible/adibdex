@@ -20,7 +20,7 @@ Aplicação estática React + TypeScript. Não há backend próprio, autenticaç
 | `src/lib/pokemon`      | Tipos e classificações editoriais mantidas pelo produto                        |
 | `src/lib/pokeapi`      | Transporte, schemas e projeções por recurso                                    |
 | `src/test` / `e2e`     | Testes unitários, integração de hooks e navegação em Chromium                  |
-| `scripts`              | Geração explícita do catálogo e conversão de imagens                           |
+| `scripts`              | Geração do catálogo, das páginas de SEO e do sitemap                           |
 | `public`               | Somente arquivos usados na distribuição estática                               |
 
 `src/lib/pokeapi.ts` é uma fachada pública de exports, não um módulo com todas as responsabilidades.

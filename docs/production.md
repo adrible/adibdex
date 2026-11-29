@@ -21,7 +21,7 @@ A CSP permite scripts locais, estilos locais/inline necessários ao React, Googl
 4. Simular rede indisponível e confirmar que “Tentar novamente” recupera a tela.
 5. Conferir eventuais bloqueios de CSP no console e falhas de carregamento dos chunks.
 
-Nenhum deploy ou alteração de conta externa é feito pelos workflows incluídos. Faltam o provedor/domínio reais para validar DNS, HTTPS, CSP aplicada, CDN e rotas em produção. Os testes E2E são determinísticos, com serviços externos simulados; não provam disponibilidade contínua da PokeAPI ou dos sprites.
+Nenhum deploy ou alteração de conta externa é feito pelos workflows incluídos; a publicação é feita pela integração do Cloudflare Pages com o GitHub. DNS, HTTPS, CSP aplicada, CDN e rotas devem ser conferidos em `https://adibdex.com`. Os testes E2E são determinísticos, com serviços externos simulados; não provam disponibilidade contínua da PokeAPI ou dos sprites.
 
 ## Segurança de dependências
 
