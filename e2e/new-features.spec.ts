@@ -157,7 +157,8 @@ test('three-stage evolution is linked, highlights the current Pokémon and separ
   await expect(toIvysaur.getByText('Nível 16', { exact: true })).toBeVisible();
   await expect(toIvysaur.getByText('Nível 32', { exact: true })).toHaveCount(0);
   await expect(toVenusaur.getByText('Nível 32', { exact: true })).toBeVisible();
-  await expect(panel.getByRole('region', { name: 'Mega e Primal', exact: true })).toHaveCount(0);
+  // Mega and Gigantamax forms live in the Forms section, never in the evolution chain.
+  await expect(panel.getByRole('region', { name: 'Mega', exact: true })).toHaveCount(0);
   await panel.screenshot({
     path: testInfo.outputPath('evolution-desktop.png'),
     style: 'header { visibility: hidden; }',
@@ -187,7 +188,9 @@ test('three-stage evolution is linked, highlights the current Pokémon and separ
   });
   await panel.locator('a.evolution-card[href="/pokemon/3"]').click();
   await expect(page).toHaveURL(/\/pokemon\/3$/);
-  await expect(panel.getByRole('region', { name: 'Mega e Primal', exact: true })).toBeVisible();
+  const forms = page.getByRole('region', { name: 'Formas', exact: true });
+  await expect(forms.getByRole('region', { name: 'Mega', exact: true })).toBeVisible();
+  await expect(panel.getByRole('region', { name: 'Mega', exact: true })).toHaveCount(0);
 });
 
 test('branching evolutions show every alternative condition on mobile', async ({
@@ -229,8 +232,9 @@ test('branching evolutions show every alternative condition on mobile', async ({
     8,
   );
   const toLeafeon = panel.getByRole('group', { name: 'Como evoluir eevee para leafeon' });
-  await expect(toLeafeon.getByText('Eterna Floresta', { exact: true })).toBeVisible();
-  await expect(toLeafeon.getByText('Pedra de Folha', { exact: true })).toBeHidden();
+  // The current method (stone) comes first; the old Moss Rock location is an alternative.
+  await expect(toLeafeon.getByText('Pedra de Folha', { exact: true })).toBeVisible();
+  await expect(toLeafeon.getByText('Eterna Floresta', { exact: true })).toBeHidden();
   await toLeafeon.getByText('Outras condições (1)', { exact: true }).click();
   await expect(panel.getByText('Pedra de Folha', { exact: true })).toBeVisible();
   await expect(panel.getByText('Eterna Floresta', { exact: true })).toBeVisible();

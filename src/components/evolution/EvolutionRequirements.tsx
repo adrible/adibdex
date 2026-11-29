@@ -94,7 +94,17 @@ function conditionTags(value: EvolutionCondition) {
     );
   if (value.tradeSpecies)
     add(`${localized('Trocar por', 'Trade for')} ${words(value.tradeSpecies)}`, ArrowLeftRight);
-  return tags.filter((tag, index) => tags.findIndex((other) => other.text === tag.text) === index);
+  const unique = tags.filter(
+    (tag, index) => tags.findIndex((other) => other.text === tag.text) === index,
+  );
+  // "Subir de nível" / "Usar item" add nothing next to the level, item or friendship itself.
+  const generic = new Set([triggers['level-up'], triggers['use-item']]);
+  return unique.length > 1 ? unique.filter((tag) => !generic.has(tag.text)) : unique;
+}
+
+/** Older games used places (Moss/Ice Rock) and affection; current games use stones and friendship. */
+function isLegacy(value: EvolutionCondition) {
+  return value.location !== null || value.minAffection !== null;
 }
 
 function Conditions({ tags }: { tags: ReturnType<typeof conditionTags> }) {
@@ -113,7 +123,11 @@ function Conditions({ tags }: { tags: ReturnType<typeof conditionTags> }) {
 export function EvolutionRequirements({ conditions }: { conditions: EvolutionCondition[] }) {
   const options: ReturnType<typeof conditionTags>[] = [];
   const seen = new Set<string>();
-  for (const condition of conditions) {
+  const ordered = [
+    ...conditions.filter((condition) => !isLegacy(condition)),
+    ...conditions.filter(isLegacy),
+  ];
+  for (const condition of ordered) {
     const tags = conditionTags(condition);
     const key = JSON.stringify(tags.map((tag) => tag.text).sort());
     if (!seen.has(key)) {

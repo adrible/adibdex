@@ -30,7 +30,6 @@ for (const [id, showSpecial] of [
   [172, false],
   [25, true],
   [26, false],
-  [pikachuGmax.id, true],
 ] as const) {
   test(`special forms belong only to the viewed species (${id})`, async ({ page }) => {
     await page.route('**/api/v2/evolution-chain/*', (route) =>
@@ -51,16 +50,24 @@ for (const [id, showSpecial] of [
     await expect(panel.locator('.evolution-stage-cards .evolution-card').first()).toContainText(
       'Elétrico',
     );
-    const special = panel.locator(`a[href="/pokemon/${pikachuGmax.id}"]`);
+    // Special forms are listed in the Forms section, not in the evolution chain.
+    await expect(panel.locator(`a[href="/pokemon/${pikachuGmax.id}"]`)).toHaveCount(0);
+    const forms = page.getByRole('region', { name: 'Formas', exact: true });
+    const special = forms.locator(`a[href="/pokemon/${pikachuGmax.id}"]`);
     if (showSpecial) {
+      await expect(forms.getByRole('region', { name: 'Gigantamax', exact: true })).toBeVisible();
       await expect(special).toBeVisible();
-      if (id === pikachuGmax.id) await expect(special).toHaveAttribute('aria-current', 'page');
     } else {
       await expect(special).toHaveCount(0);
-      await expect(panel.getByRole('region', { name: 'Gigantamax', exact: true })).toHaveCount(0);
     }
   });
 }
+
+test('a Gigantamax record lists its species forms without repeating itself', async ({ page }) => {
+  await page.goto(`/pokemon/${pikachuGmax.id}`);
+  const forms = page.getByRole('region', { name: 'Formas', exact: true });
+  await expect(forms.locator(`a[href="/pokemon/${pikachuGmax.id}"]`)).toHaveCount(0);
+});
 
 test('two-way branches keep their descendants in separate paths on mobile', async ({
   page,
