@@ -125,8 +125,95 @@ export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): 
   for (const { id, hits } of [...coverage.values()].sort((a, b) => b.score - a.score)) {
     tips.push({ id, reasons: [[`Cobre ${label(hits, 0)}`, `Covers ${label(hits, 1)}`]] });
   }
-  return tips.slice(0, limit);
+  // Never run out: strong attacks of other types, then useful status moves.
+  tips.splice(limit);
+  const suggested = new Set([...tips.map((tip) => tip.id), ...member.moves]);
+  const types = new Set([...known, ...tips.map((tip) => dex.moves[tip.id].type)]);
+  for (const [id, move] of [...options].sort(
+    (a, b) => strength(pokemon, b[1]) - strength(pokemon, a[1]),
+  )) {
+    if (tips.length >= limit) break;
+    if (suggested.has(id) || types.has(move.type)) continue;
+    tips.push({ id, reasons: [['Dano alto', 'High damage']] });
+    suggested.add(id);
+    types.add(move.type);
+  }
+  const physical = pokemon.stats[1] >= pokemon.stats[3];
+  for (const [ids, reason] of STATUS_TIPS(physical)) {
+    if (tips.length >= limit + 2) break;
+    const id = ids.find(
+      (candidate) => pokemon.moves.includes(candidate) && !suggested.has(candidate),
+    );
+    if (!id) continue;
+    if (ids.some((candidate) => member.moves.includes(candidate))) continue;
+    tips.push({ id, reasons: [reason] });
+    suggested.add(id);
+  }
+  return tips.slice(0, limit + 2);
 }
+
+/** Status moves worth having, best option of each group first. */
+const STATUS_TIPS = (physical: boolean): [string[], Reason][] => [
+  [
+    physical
+      ? ['swordsdance', 'dragondance', 'bulkup', 'shellsmash', 'howl']
+      : ['nastyplot', 'calmmind', 'quiverdance', 'shellsmash', 'growth'],
+    physical
+      ? ['Aumenta o Ataque', 'Raises Attack']
+      : ['Aumenta o Ataque Especial', 'Raises Sp. Atk'],
+  ],
+  [
+    [
+      'recover',
+      'roost',
+      'slackoff',
+      'softboiled',
+      'milkdrink',
+      'synthesis',
+      'moonlight',
+      'morningsun',
+      'shoreup',
+      'rest',
+    ],
+    ['Recupera PS', 'Restores HP'],
+  ],
+  [
+    ['willowisp', 'thunderwave', 'toxic', 'spore', 'sleeppowder', 'yawn'],
+    ['Causa um status', 'Inflicts a status'],
+  ],
+  [
+    ['protect', 'detect', 'substitute'],
+    ['Ganha tempo', 'Buys time'],
+  ],
+];
+
+function mainAttackType(dex: TbDex, member: TeamMember, pokemon: TbPokemon) {
+  const counts = new Map<string, number>();
+  for (const move of member.moves.map((id) => dex.moves[id]).filter(usable))
+    counts.set(move.type, (counts.get(move.type) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? pokemon.types[0];
+}
+
+const Z_CRYSTALS: Record<string, string> = {
+  Normal: 'normaliumz',
+  Fire: 'firiumz',
+  Water: 'wateriumz',
+  Grass: 'grassiumz',
+  Electric: 'electriumz',
+  Ice: 'iciumz',
+  Fighting: 'fightiniumz',
+  Poison: 'poisoniumz',
+  Ground: 'groundiumz',
+  Flying: 'flyiniumz',
+  Psychic: 'psychiumz',
+  Bug: 'buginiumz',
+  Rock: 'rockiumz',
+  Ghost: 'ghostiumz',
+  Dragon: 'dragoniumz',
+  Dark: 'darkiniumz',
+  Steel: 'steeliumz',
+  Fairy: 'fairiumz',
+};
 
 /** A few held items that fit the Pokémon's stats and moves, if the game has them. */
 export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip[] {
@@ -152,6 +239,13 @@ export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip
       'Much more damage, locked into one move',
     ]);
   }
+  // Sun/Moon and Ultra Sun/Ultra Moon: a Z-Crystal of its main attacking type.
+  const zType = mainAttackType(dex, member, pokemon);
+  if (attack >= 90 && Z_CRYSTALS[zType])
+    add(Z_CRYSTALS[zType], [
+      `Golpe Z de ${TYPE_TRANSLATIONS[zType.toLowerCase()] ?? zType}, uma vez por batalha`,
+      `${zType} Z-Move, once per battle`,
+    ]);
   if (attack >= 95) add('lifeorb', ['Mais dano em todos os golpes', 'More damage on every move']);
   if (bulk >= 270 || hp >= 100)
     add('leftovers', ['Recupera PS a cada turno', 'Restores HP every turn']);
@@ -160,9 +254,7 @@ export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip
   if (bulk < 210 && spe >= 90)
     add('focussash', ['Aguenta um golpe que nocautearia', 'Survives one knockout hit']);
   // The type item for the most used attacking type among its moves (or its first type).
-  const counts = new Map<string, number>();
-  for (const move of attacks) counts.set(move.type, (counts.get(move.type) ?? 0) + 1);
-  const mainType = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? pokemon.types[0];
+  const mainType = zType;
   if (TYPE_ITEMS[mainType])
     add(TYPE_ITEMS[mainType], [
       `Fortalece golpes de ${TYPE_TRANSLATIONS[mainType.toLowerCase()] ?? mainType}`,

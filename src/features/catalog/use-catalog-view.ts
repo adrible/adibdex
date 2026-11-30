@@ -8,7 +8,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
+import { HIDDEN_VERSION_GROUPS, VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { writeSessionJson } from '@/lib/session-storage';
 import { applyFilters } from './filtering';
@@ -113,7 +113,7 @@ export function useCatalogView(
       }
     }
     return Object.entries(VERSION_GROUP_NAMES)
-      .filter(([value]) => available.has(value))
+      .filter(([value]) => available.has(value) && !HIDDEN_VERSION_GROUPS.has(value))
       .map(([value, label]) => ({ value, label }));
   }, [data]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
