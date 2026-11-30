@@ -1,5 +1,5 @@
 import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
-import type { TbDex, TbMove, TbPokemon } from './data';
+import { canLearn, type TbDex, type TbMove, type TbPokemon } from './data';
 import { effectiveness, offensiveCoverage } from './analysis';
 import { battleForm, type Team, type TeamMember } from './team';
 
@@ -94,7 +94,7 @@ export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): 
   const member = team.members[index];
   const pokemon = member && battleForm(dex, member);
   if (!pokemon) return [];
-  const options = pokemon.moves
+  const options = [...pokemon.moves, ...Object.keys(pokemon.prevoMoves ?? {})]
     .filter((id) => !AVOID.has(id) && !member.moves.includes(id))
     .map((id) => [id, dex.moves[id]] as const)
     .filter((entry): entry is readonly [string, TbMove] => usable(entry[1]));
@@ -148,13 +148,15 @@ export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): 
   const physical = pokemon.stats[1] >= pokemon.stats[3];
   for (const [ids, reason] of STATUS_TIPS(physical)) {
     if (tips.length >= limit + 2) break;
-    const id = ids.find(
-      (candidate) => pokemon.moves.includes(candidate) && !suggested.has(candidate),
-    );
+    const id = ids.find((candidate) => canLearn(pokemon, candidate) && !suggested.has(candidate));
     if (!id) continue;
     if (ids.some((candidate) => member.moves.includes(candidate))) continue;
     tips.push({ id, reasons: [reason] });
     suggested.add(id);
+  }
+  for (const tip of tips) {
+    const from = pokemon.prevoMoves?.[tip.id];
+    if (from) tip.reasons.push([`Aprendido como ${from}`, `Learned as ${from}`]);
   }
   return tips.slice(0, limit + 2);
 }

@@ -812,3 +812,13 @@ All colors MUST be HSL.
     animation: none;
   }
 }
+
+/* Moves learned by a pre-evolution: who learns it and how, under the move name. */
+.detail-move-from {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: none;
+  color: hsl(var(--muted-foreground));
+}

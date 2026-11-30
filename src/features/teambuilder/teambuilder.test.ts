@@ -268,6 +268,23 @@ describe('casual mode', () => {
     );
   });
 
+  it('offers moves learned before evolving, and keeps them in links', () => {
+    const raichu = sv.byId.get('raichu')!;
+    const fromPikachu = Object.entries(raichu.prevoMoves ?? {});
+    expect(fromPikachu.length).toBeGreaterThan(0);
+    const [move, from] = fromPikachu[0];
+    expect(['Pikachu', 'Pichu']).toContain(from);
+    expect(raichu.moves).not.toContain(move);
+    const member = { ...newMember(raichu), nature: 'timid', moves: [move] };
+    const team: Team = { mode: 'casual', format: 'vgc', game: 'scarlet-violet', members: [member] };
+    const back = textToTeam(teamToText(team), sv)!;
+    expect(back.members[0].moves).toEqual([move]);
+    expect(back.members[0].nature).toBe('timid');
+    // Generation 1 and 2 games have no natures.
+    expect(rb.noNatures).toBe(true);
+    expect(sv.noNatures).toBe(false);
+  });
+
   it('shares casual teams and carries members across modes', () => {
     const member = newMember(sv.byId.get('garchomp')!);
     member.moves = ['earthquake'];

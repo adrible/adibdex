@@ -24,7 +24,7 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
-import { suggestItems, suggestMoves } from '@/features/teambuilder/recommend';
+import { suggestItems, suggestMoves, suggestNature } from '@/features/teambuilder/recommend';
 import {
   decodeText,
   encodeTeam,
@@ -321,6 +321,8 @@ export default function TeamBuilderPage() {
       usage && competitive ? usage.pokemon[pokemon.id] : undefined,
       itemsExcept(team.members.length),
     );
+    // Casual has no ladder sets: start from the nature that fits its stats.
+    if (!competitive && !dex.noNatures) member.nature = suggestNature(pokemon);
     setMembers([...team.members, member]);
     setSelected(team.members.length);
   };
@@ -367,6 +369,16 @@ export default function TeamBuilderPage() {
                     {form.types.map((t) => (
                       <TypeBadge key={t} type={t.toLowerCase()} />
                     ))}
+                  </span>
+                  <span className="tb-slot-facts">
+                    {member.item && dex.items[member.item] && (
+                      <span className="tb-slot-item">{dex.items[member.item].name}</span>
+                    )}
+                    <span className="tb-slot-moves">
+                      {member.moves.length
+                        ? member.moves.map((id) => dex.moves[id]?.name ?? id).join(' · ')
+                        : localized('sem golpes', 'no moves')}
+                    </span>
                   </span>
                 </button>
               </li>

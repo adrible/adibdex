@@ -1,11 +1,11 @@
 import { codeToText, textToCode } from '@/lib/team-code';
-import type { FormatId, StatTuple, TbDex } from './data';
+import { canLearn, type FormatId, type StatTuple, type TbDex } from './data';
 import { NATURES, TEAM_SIZE, newMember, setSp, type Team, type TeamMember } from './team';
 
 /*
  * The whole team travels in the link, so nothing is stored on a server.
  * Competitive: "1~vgc~species,item,ability,nature,move.move.move.move,sp.sp.sp.sp.sp.sp~..."
- * Casual:      "c~scarlet-violet~species,item,ability,,move.move.move.move,~..."
+ * Casual:      "c~scarlet-violet~species,item,ability,nature,move.move.move.move,~..."
  * IDs only use [a-z0-9] (games also "-"), so the separators never collide. The text is
  * compressed with deflate-raw when the browser supports it ("z" prefix) and kept as is
  * otherwise ("t").
@@ -16,14 +16,9 @@ const CASUAL = 'c';
 export function teamToText(team: Team): string {
   const casual = team.mode === 'casual';
   const members = team.members.map((m) =>
-    [
-      m.species,
-      m.item,
-      m.ability,
-      casual ? '' : m.nature,
-      m.moves.join('.'),
-      casual ? '' : m.sp.join('.'),
-    ].join(','),
+    [m.species, m.item, m.ability, m.nature, m.moves.join('.'), casual ? '' : m.sp.join('.')].join(
+      ',',
+    ),
   );
   return casual
     ? [CASUAL, team.game, ...members].join('~')
@@ -56,10 +51,8 @@ export function textToTeam(text: string, dex: TbDex): Team | null {
     const member = newMember(pokemon);
     if (item && dex.items[item]) member.item = item;
     if (pokemon.abilities.includes(ability)) member.ability = ability;
-    if (competitive && NATURES[nature]) member.nature = nature;
-    member.moves = [...new Set(moves.split('.'))]
-      .filter((id) => pokemon.moves.includes(id))
-      .slice(0, 4);
+    if (NATURES[nature]) member.nature = nature;
+    member.moves = [...new Set(moves.split('.'))].filter((id) => canLearn(pokemon, id)).slice(0, 4);
     if (competitive) {
       let points = member.sp;
       sp.split('.')

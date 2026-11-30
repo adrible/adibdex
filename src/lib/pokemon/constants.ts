@@ -276,4 +276,5 @@ export const METHOD_LABELS: Record<string, string> = {
   machine: 'TM / HM',
   egg: localized('Por Ovo', 'Egg moves'),
   tutor: localized('Tutor', 'Move tutor'),
+  previous: localized('Pré-evolução', 'Pre-evolution'),
 };

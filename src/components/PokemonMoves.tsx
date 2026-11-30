@@ -92,6 +92,14 @@ function MoveRow({ move, showLevel }: { move: MoveByGame; showLevel: boolean }) 
           >
             {move.name.replace(/-/g, ' ')}
           </button>
+          {move.from && (
+            <span className="detail-move-from">
+              {localized('como', 'as')} {move.from} ·{' '}
+              {move.method === 'level-up'
+                ? `${localized('Nv.', 'Lv.')} ${move.level || '—'}`
+                : (METHOD_LABELS[move.method] ?? move.method)}
+            </span>
+          )}
         </td>
         <td data-label={localized('Tipo', 'Type')} className="py-3 pr-2">
           <TypeBadge type={move.type} size="sm" />
@@ -240,6 +248,12 @@ function GameMoves({ group }: { group: MovesByVersionGroup }) {
     { key: 'machine', label: METHOD_LABELS['machine'], moves: group.machine, showLevel: false },
     { key: 'egg', label: METHOD_LABELS['egg'], moves: group.egg, showLevel: false },
     { key: 'tutor', label: METHOD_LABELS['tutor'], moves: group.tutor, showLevel: false },
+    {
+      key: 'previous',
+      label: METHOD_LABELS['previous'],
+      moves: group.previous ?? [],
+      showLevel: false,
+    },
   ].filter((s) => s.moves.length > 0);
 
   const activeSection = sections.find((section) => section.key === selectedMethod) || sections[0];
@@ -285,10 +299,15 @@ function GameMoves({ group }: { group: MovesByVersionGroup }) {
         />
       </label>
       <p className="text-xs text-muted-foreground">
-        {localized(
-          'Selecione um ataque para ver sua descrição.',
-          'Select a move to view its description.',
-        )}
+        {activeSection?.key === 'previous'
+          ? localized(
+              'Ataques que este Pokémon não aprende, mas suas pré-evoluções aprendem neste jogo: ensinando antes de evoluir, ele continua com eles. Selecione um ataque para ver sua descrição.',
+              'Moves this Pokémon does not learn, but its pre-evolutions do in this game: taught before evolving, it keeps them. Select a move to view its description.',
+            )
+          : localized(
+              'Selecione um ataque para ver sua descrição.',
+              'Select a move to view its description.',
+            )}
       </p>
       <MoveTable moves={filteredMoves} showLevel={activeSection?.showLevel ?? false} />
     </div>
