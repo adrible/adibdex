@@ -918,3 +918,15 @@
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
+/* Same square back key as the lists. */
+.tb-page .tb-back {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.tb-page .tb-back svg {
+  width: 20px;
+  height: 20px;
+}
