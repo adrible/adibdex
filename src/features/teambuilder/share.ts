@@ -54,7 +54,7 @@ const fromBase64Url = (text: string) =>
   Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const body = new Blob([new Uint8Array(bytes)]).stream().pipeThrough(stream);
+  const body = new Response(new Uint8Array(bytes)).body!.pipeThrough(stream);
   return new Uint8Array(await new Response(body).arrayBuffer());
 }
 
