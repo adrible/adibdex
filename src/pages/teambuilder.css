@@ -846,3 +846,75 @@
     grid-template-columns: 48px 30px minmax(0, 1fr) 54px 38px;
   }
 }
+
+/* Controls use the same Pokédex buttons as the lists (catalog): light blue key, dark red rim,
+   pressed look; the selected option is the navy key. Cards and panels stay outlined. */
+.tb-page {
+  --tb-key-rim: hsl(0 73% 22%);
+  --tb-key-bg: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
+  --tb-key-hover: linear-gradient(hsl(192 75% 92%), hsl(201 66% 84%));
+  --tb-key-ink: hsl(215 65% 13%);
+  --tb-key-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 2px 0 hsl(0 70% 20% / 0.7);
+  --tb-key-on: linear-gradient(hsl(203 80% 38%), hsl(215 65% 20%));
+}
+.dark .tb-page {
+  --tb-key-bg: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
+  --tb-key-hover: linear-gradient(hsl(214 40% 28%), hsl(214 40% 20%));
+  --tb-key-ink: hsl(198 75% 84%);
+  --tb-key-shadow: inset 0 1px 0 hsl(195 90% 80% / 0.12), 0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.tb-page :is(.tb-button, .tb-icon-button, .tb-segmented button) {
+  border: 2px solid var(--tb-key-rim);
+  border-radius: 7px;
+  background: var(--tb-key-bg);
+  color: var(--tb-key-ink);
+  box-shadow: var(--tb-key-shadow);
+}
+.tb-page :is(.tb-button, .tb-icon-button, .tb-segmented button):hover:not(:disabled) {
+  background: var(--tb-key-hover);
+}
+.tb-page :is(.tb-button, .tb-icon-button, .tb-segmented button):active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.4);
+}
+.tb-page .tb-segmented {
+  gap: 6px;
+  border: 0;
+  overflow: visible;
+}
+.tb-page .tb-segmented button + button {
+  border-left: 2px solid var(--tb-key-rim);
+}
+.tb-page .tb-segmented button[aria-checked='true'],
+.tb-page .tb-segmented button[aria-checked='true']:hover {
+  background: var(--tb-key-on);
+  color: white;
+}
+.tb-page .tb-button--quiet {
+  background: var(--tb-key-bg);
+}
+.tb-page select,
+.tb-page .tb-search {
+  border: 2px solid var(--tb-key-rim);
+  border-radius: 7px;
+  background: var(--tb-key-bg);
+  color: var(--tb-key-ink);
+  box-shadow: var(--tb-key-shadow);
+}
+.tb-page .tb-search input {
+  color: var(--tb-key-ink);
+}
+.tb-page .tb-setting select:disabled {
+  background: var(--tb-key-bg);
+  color: var(--tb-key-ink);
+  opacity: 0.85;
+}
+.tb-page .tb-stat-row input[type='number'] {
+  border: 2px solid var(--tb-key-rim);
+  border-radius: 7px;
+}
+.tb-page select option,
+.tb-page select optgroup {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
