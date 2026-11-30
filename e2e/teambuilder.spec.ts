@@ -89,3 +89,23 @@ test('casual mode works for any game and keeps the team when switching modes', a
   await page.getByRole('link', { name: 'Início' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('team builder remembers the last team on this device', async ({ page }) => {
+  await page.goto('/teambuilder');
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('incin');
+  await page.locator('.tb-picker-grid button', { hasText: 'Incineroar' }).click();
+  await expect(page).toHaveURL(/\/teambuilder\/[zt]/);
+  await page
+    .getByRole('list', { name: 'Distribuições sugeridas' })
+    .getByRole('button')
+    .last()
+    .click();
+  await expect(page.getByLabel('Stat Points PS', { exact: true })).toHaveValue('32');
+  await page.getByRole('link', { name: 'Início' }).click();
+  await page.locator('a.home-tool-strip').click();
+  await expect(page.locator('.tb-slot-name').first()).toHaveText('Incineroar');
+  await page.getByRole('button', { name: 'Recomeçar' }).click();
+  await page.getByRole('link', { name: 'Início' }).click();
+  await page.locator('a.home-tool-strip').click();
+  await expect(page.locator('.tb-slot:not(.tb-slot--empty)')).toHaveCount(0);
+});

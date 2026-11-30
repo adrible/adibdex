@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Lock, Plus, RotateCcw } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { localized } from '@/lib/language';
+import { localized, siteLocale } from '@/lib/language';
 import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import {
   ALL_GAMES,
@@ -37,12 +37,32 @@ import { PokemonPicker } from '@/components/teambuilder/PokemonPicker';
 import { MemberEditor } from '@/components/teambuilder/MemberEditor';
 import { TeamAnalysis } from '@/components/teambuilder/TeamAnalysis';
 import { TypeBadge } from '@/components/TypeBadge';
+import { monthLabel } from '@/components/teambuilder/labels';
 import './teambuilder.css';
 
 const START: Team = { mode: 'competitive', format: 'vgc', game: 'champions', members: [] };
 
+/** The last team stays on this device, so opening the builder again brings it back. */
+const LAST_TEAM_KEY = 'adibdex-teambuilder-last-v1';
+function readLastTeam() {
+  try {
+    return localStorage.getItem(LAST_TEAM_KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+function saveLastTeam(code: string | undefined) {
+  try {
+    if (code) localStorage.setItem(LAST_TEAM_KEY, code);
+    else localStorage.removeItem(LAST_TEAM_KEY);
+  } catch {
+    // Storage can be unavailable (private mode); the link still holds the team.
+  }
+}
+
 export default function TeamBuilderPage() {
-  const { code } = useParams();
+  const { code: linkCode } = useParams();
+  const [code] = useState(() => linkCode ?? readLastTeam());
   const navigate = useNavigate();
   const [team, setTeam] = useState<Team>(START);
   /** A shared link, or the team before a mode/game switch, waiting for its data. */
@@ -50,7 +70,7 @@ export default function TeamBuilderPage() {
   const [ready, setReady] = useState(!code);
   const [selected, setSelected] = useState<number | 'new'>('new');
   const [copied, setCopied] = useState(false);
-  const lastCode = useRef<string | undefined>(code);
+  const lastCode = useRef<string | undefined>(linkCode);
 
   const competitive = team.mode === 'competitive';
   const champions = useTeamBuilderData(competitive);
@@ -104,6 +124,7 @@ export default function TeamBuilderPage() {
     if (!ready || pending) return;
     const timer = window.setTimeout(async () => {
       const next = team.members.length ? await encodeTeam(team) : undefined;
+      saveLastTeam(next);
       if (next === lastCode.current) return;
       lastCode.current = next;
       navigate(next ? `/teambuilder/${next}` : '/teambuilder', { replace: true });
@@ -348,6 +369,7 @@ export default function TeamBuilderPage() {
                 key={`${selected}-${current.species}`}
                 dex={dex}
                 mode={team.mode}
+                doubles={competitive && team.format === 'vgc'}
                 moveTips={competitive ? [] : suggestMoves(dex, team, selected as number)}
                 itemTips={competitive ? [] : suggestItems(dex, current)}
                 member={current}
@@ -394,7 +416,7 @@ export default function TeamBuilderPage() {
                 'Pokémon Champions rules and moves: Pokémon Showdown. Ladder usage: Smogon public stats',
               ) +
               (usage
-                ? ` (${usage.month}, ${usage.battles?.toLocaleString()} ${localized('batalhas', 'battles')}).`
+                ? ` (${monthLabel(usage.month)}, ${usage.battles?.toLocaleString(siteLocale())} ${localized('batalhas', 'battles')}).`
                 : '.')
             : localized('Pokémon, golpes e itens: PokeAPI.', 'Pokémon, moves and items: PokeAPI.')}
         </p>

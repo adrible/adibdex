@@ -13,10 +13,10 @@ describe('team link preview', () => {
     );
     const team = readTeamText((await codeToText(code))!)!;
     const members = await teamMembers(team, json);
-    expect(members.map((m) => m.name)).toEqual(['Incineroar', 'Charizard-Mega-Y']);
+    expect(members.map((m) => m.name)).toEqual(['Incineroar', 'Charizard Mega Y']);
     const { title, description } = previewText(team, members);
     expect(title).toBe('Veja meu time no AdibDex');
-    expect(description).toContain('Incineroar, Charizard-Mega-Y');
+    expect(description).toContain('Incineroar, Charizard Mega Y');
     expect(description).toContain('VGC');
   });
 

@@ -26,7 +26,8 @@ export function TypeBadge({ type, size = 'sm' }: { type: string; size?: 'sm' | '
   const cls = TYPE_BG_CLASSES[type] || 'bg-muted';
   const textCls = ['dark', 'ghost', 'dragon', 'fighting', 'poison', 'bug', 'rock'].includes(type)
     ? 'text-white'
-    : 'text-foreground';
+    : // Light badges keep dark ink in night mode too (the screen's foreground turns light).
+      'text-[hsl(215_65%_13%)]';
 
   return (
     <span

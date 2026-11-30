@@ -18,7 +18,7 @@ import {
   validate,
 } from './analysis';
 import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
-import { suggestItems, suggestMoves } from './recommend';
+import { suggestItems, suggestMoves, suggestNature, suggestSpreads } from './recommend';
 import { decodeTeam, encodeTeam, moveTeam, teamToText, textToTeam } from './share';
 
 const dex = indexData(
@@ -65,7 +65,7 @@ describe('team analysis', () => {
     const member = memberFromPick(dex, get('charizardmegay'), usage.pokemon.charizardmegay);
     expect(member.species).toBe('charizard');
     expect(member.item).toBe('charizarditey');
-    expect(speedTiers(dex, { ...COMPETITIVE, members: [member] })[0].name).toBe('Charizard-Mega-Y');
+    expect(speedTiers(dex, { ...COMPETITIVE, members: [member] })[0].name).toBe('Charizard Mega Y');
   });
 
   it('reads types, abilities and roles', () => {
@@ -104,6 +104,31 @@ describe('team analysis', () => {
       suggestions.length,
     );
     expect(commonThreats(dex, team, usage).every((t) => t.hits.includes(0))).toBe(true);
+  });
+});
+
+describe('stat suggestions', () => {
+  it('offers ladder spreads first, then legal spreads from the base stats', () => {
+    const tips = suggestSpreads(get('incineroar'), usage.pokemon.incineroar.spreads, true);
+    expect(tips[0].share).toBeGreaterThan(0);
+    for (const tip of tips) {
+      expect(tip.sp.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(66);
+      expect(Math.max(...tip.sp)).toBeLessThanOrEqual(32);
+    }
+    const chomp = suggestSpreads(get('garchomp'), undefined, false);
+    expect(chomp[0]).toMatchObject({ nature: 'jolly', sp: [2, 32, 0, 0, 0, 32] });
+    expect(chomp.at(-1)?.sp).toEqual([32, 0, 17, 0, 17, 0]);
+  });
+
+  it('suggests a Trick Room spread for slow attackers in doubles only', () => {
+    const slow = get('kingambit');
+    expect(suggestSpreads(slow, undefined, true).some((t) => t.nature === 'brave')).toBe(true);
+    expect(suggestSpreads(slow, undefined, false).some((t) => t.nature === 'brave')).toBe(false);
+  });
+
+  it('picks natures by role', () => {
+    expect(suggestNature(get('garchomp'))).toBe('jolly');
+    expect(suggestNature(get('gholdengo'))).toBe('timid');
   });
 });
 

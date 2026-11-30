@@ -29,7 +29,6 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium webkit
-      - run: npx playwright test e2e/zz-checkup.spec.ts --project=chromium
       - name: TEMP screenshots
         if: always()
         run: for f in $(find test-results -name 'checkup-*.jpg'); do echo "SHOT $f"; base64 -w0 "$f" | fold -w 3000 | sed 's/^/B64 /'; echo; done

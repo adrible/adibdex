@@ -1,7 +1,13 @@
 import { useMemo } from 'react';
 import { Sparkles, Trash2 } from 'lucide-react';
 import { localized } from '@/lib/language';
-import { spriteFor, type TbDex, type TbMove, type TbUsageEntry } from '@/features/teambuilder/data';
+import {
+  spriteFor,
+  type TbDex,
+  type TbMove,
+  type TbPokemon,
+  type TbUsageEntry,
+} from '@/features/teambuilder/data';
 import {
   STAT_KEYS,
   battleForm,
@@ -12,8 +18,22 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { TypeBadge } from '@/components/TypeBadge';
-import type { ItemTip, MoveTip } from '@/features/teambuilder/recommend';
+import {
+  statProfile,
+  suggestNature,
+  suggestSpreads,
+  type ItemTip,
+  type MoveTip,
+} from '@/features/teambuilder/recommend';
 import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, pick, typeLabel } from './labels';
+
+/** Where the effort points go, from the same profile as the nature. */
+function trainingLabel(pokemon: TbPokemon) {
+  const { physical, attacker } = statProfile(pokemon);
+  if (attacker)
+    return `${STAT_LABELS[physical ? 'atk' : 'spa']} ${localized('e', 'and')} ${STAT_LABELS.spe}`;
+  return `${STAT_LABELS.hp} ${localized('e defesas', 'and defenses')}`;
+}
 
 const CATEGORY_LABELS = {
   Physical: localized('Físico', 'Physical'),
@@ -25,11 +45,15 @@ const CATEGORY_LABELS = {
 function moveDetails(move: TbMove) {
   const parts = [CATEGORY_LABELS[move.category]];
   if (move.power) parts.push(`${localized('Poder', 'Power')} ${move.power}`);
-  parts.push(
-    move.accuracy
-      ? `${localized('Precisão', 'Accuracy')} ${move.accuracy}%`
-      : localized('Nunca erra', 'Never misses'),
-  );
+  // Moves on itself or its side (Swords Dance, Roost, Tailwind) never "miss": say nothing.
+  const onSelf =
+    move.category === 'Status' && /^(self|allySide|allyTeam|allies|all)$/.test(move.target);
+  if (!onSelf)
+    parts.push(
+      move.accuracy
+        ? `${localized('Precisão', 'Accuracy')} ${move.accuracy}%`
+        : localized('Nunca erra', 'Never misses'),
+    );
   if (move.priority)
     parts.push(
       `${localized('Prioridade', 'Priority')} ${move.priority > 0 ? '+' : ''}${move.priority}`,
@@ -40,6 +64,8 @@ function moveDetails(move: TbMove) {
 interface Props {
   dex: TbDex;
   mode: TeamMode;
+  /** VGC: offers a Trick Room spread for slow attackers. */
+  doubles?: boolean;
   /** Casual tips: moves and items picked from stats, types and the team's coverage. */
   moveTips?: MoveTip[];
   itemTips?: ItemTip[];
@@ -55,6 +81,7 @@ interface Props {
 export function MemberEditor({
   dex,
   mode,
+  doubles = false,
   moveTips = [],
   itemTips = [],
   member,
@@ -266,6 +293,29 @@ export function MemberEditor({
         </div>
       ) : null}
 
+      {competitive && (
+        <div className="tb-tips">
+          <h4>{localized('Distribuições sugeridas', 'Suggested spreads')}</h4>
+          <ul aria-label={localized('Distribuições sugeridas', 'Suggested spreads')}>
+            {suggestSpreads(form, usage?.spreads, doubles).map((tip) => (
+              <li key={`${tip.nature}${tip.sp.join('.')}`}>
+                <button type="button" onClick={() => update({ nature: tip.nature, sp: tip.sp })}>
+                  <strong>{natureLabel(tip.nature)}</strong>
+                  <small>
+                    {STAT_KEYS.flatMap((key, i) =>
+                      tip.sp[i] ? [`${tip.sp[i]} ${STAT_LABELS[key]}`] : [],
+                    ).join(' / ')}
+                  </small>
+                  <small>
+                    {pick(tip.label)}
+                    {tip.share ? ` · ${percent(tip.share)}` : ''}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {competitive ? (
         <fieldset className="tb-stats">
           <legend>
@@ -306,6 +356,11 @@ export function MemberEditor({
       ) : (
         <div className="tb-stats">
           <h4>{localized('Atributos base', 'Base stats')}</h4>
+          <p className="tb-field-note tb-training">
+            {localized('Natureza sugerida', 'Suggested nature')}:{' '}
+            <strong>{natureLabel(suggestNature(form))}</strong>.{' '}
+            {localized('Treino (EVs)', 'Training (EVs)')}: {trainingLabel(form)}.
+          </p>
           {STAT_KEYS.map((key, i) => (
             <div key={key} className="tb-base-row">
               <span className="tb-stat-name">{STAT_LABELS[key]}</span>

@@ -1,5 +1,5 @@
 import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
-import { localized } from '@/lib/language';
+import { localized, siteLocale } from '@/lib/language';
 import { NATURES, STAT_KEYS, type StatKey } from '@/features/teambuilder/team';
 
 export const STAT_LABELS: Record<StatKey, string> = {
@@ -34,3 +34,14 @@ export const NATURE_OPTIONS = Object.keys(NATURES).sort((a, b) => {
 
 export const percent = (share: number) =>
   `${share >= 0.1 ? Math.round(share * 100) : (share * 100).toFixed(1)}%`;
+
+/** "2026-10" → "outubro de 2026" (or "October 2026"). */
+export function monthLabel(month: string) {
+  const [year, m] = month.split('-').map(Number);
+  if (!year || !m) return month;
+  return new Intl.DateTimeFormat(siteLocale(), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, m - 1, 1)));
+}
