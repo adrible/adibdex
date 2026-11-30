@@ -28,9 +28,8 @@ interface CatalogData {
   entries: { id: number; name: string; category: string }[];
 }
 
-let champions:
-  | Promise<{ byId: Map<string, PreviewMember>; byStone: Map<string, PreviewMember> }>
-  | undefined;
+type ChampionsMaps = { byId: Map<string, PreviewMember>; byStone: Map<string, PreviewMember> };
+let champions: Promise<ChampionsMaps> | undefined;
 let casual: Promise<Map<string, PreviewMember>> | undefined;
 
 /** Names and sprite IDs of the members, in team order; unknown species are skipped. */
