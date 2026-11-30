@@ -110,6 +110,7 @@ describe('typed resource projections and failures', () => {
     // Regional forms never Mega Evolve or Gigantamax, so the filters must leave them out.
     const regional = catalog.entries.filter((p: { category: string }) => p.category === 'regional');
     expect(regional.some((p: { name: string }) => p.name === 'raichu-alola')).toBe(true);
+    expect(regional.some((p: { name: string }) => p.name.endsWith('-cap'))).toBe(false);
     expect(
       regional.filter((p: { hasMega: boolean; hasGmax: boolean }) => p.hasMega || p.hasGmax),
     ).toEqual([]);

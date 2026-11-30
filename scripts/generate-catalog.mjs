@@ -129,7 +129,10 @@ for (const move of pokemonMoves) {
 }
 const isMega = (name) => /-(mega|primal)(-|$)/.test(name);
 const isRegional = (name) =>
-  /-(alola|galar|hisui|paldea)(-|$)/.test(name) && !name.includes('-totem');
+  /-(alola|galar|hisui|paldea)(-|$)/.test(name) &&
+  !name.includes('-totem') &&
+  // Ash's Pikachu in caps ("pikachu-alola-cap") is a costume, not a regional form.
+  !name.endsWith('-cap');
 const megaSpecies = new Set(
   pokemon.filter((p) => isMega(p.identifier)).map((p) => Number(p.species_id)),
 );
