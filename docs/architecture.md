@@ -61,7 +61,7 @@ As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32
 
 - O time fica no próprio endereço (`/teambuilder/<código>`): texto compacto comprimido com deflate-raw e codificado em base64url (`src/lib/team-code.ts`). Não há servidor nem banco.
 - O último time também fica no `localStorage` do aparelho (`adibdex-teambuilder-last-v1`). Abrir `/teambuilder` sem código restaura esse time; "Recomeçar" apaga.
-- Prévia para apps de conversa (Cloudflare Pages Functions, em `functions/`): `teambuilder/[code].js` troca título, descrição e imagem do HTML ("Veja meu time no AdibDex" + nomes); `teambuilder-card/[code].js` desenha um PNG 1200×630 com os seis espaços do time em quadrados (3 × 2) (`src/lib/png.ts`, sem dependências) e guarda em cache para sempre, já que o código é o próprio time. `teambuilder/index.js` dá a `/teambuilder` título e descrição próprios.
+- Prévia para apps de conversa (Cloudflare Pages Functions, em `functions/`): `teambuilder/[code].js` troca título, descrição e imagem do HTML ("Veja meu time no AdibDex" + nomes); `teambuilder-card/[code].js` desenha um PNG 1200×630 com os seis espaços do time como Poké Balls inclinadas (3 × 2) (`src/lib/png.ts`, sem dependências) e guarda em cache para sempre, já que o código é o próprio time. `teambuilder/index.js` dá a `/teambuilder` título e descrição próprios.
 
 ## Limites e manutenção
 

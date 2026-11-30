@@ -85,29 +85,74 @@ const SHELL_DARK: [number, number, number] = [123, 16, 22];
 const SCREEN: [number, number, number] = [164, 209, 231];
 const GRID: [number, number, number] = [180, 220, 238];
 const INK: [number, number, number] = [23, 45, 66];
-const LINE: [number, number, number] = [58, 96, 128];
-const TILE: [number, number, number] = [182, 220, 238];
 
 export const TILE_SIZE = 196;
 export const TILE_GAP = 22;
-const BORDER = 5;
 
-/** Square outline, dashed for an empty slot (like the Team Builder). */
-function drawTile(card: Image, left: number, top: number, empty: boolean) {
-  if (!empty) fillRect(card, left, top, TILE_SIZE, TILE_SIZE, TILE);
-  const dash = (along: number) => !empty || Math.floor(along / 14) % 2 === 0;
-  for (let i = 0; i < TILE_SIZE; i++) {
-    if (!dash(i)) continue;
-    fillRect(card, left + i, top, 1, BORDER, LINE);
-    fillRect(card, left + i, top + TILE_SIZE - BORDER, 1, BORDER, LINE);
-    fillRect(card, left, top + i, BORDER, 1, LINE);
-    fillRect(card, left + TILE_SIZE - BORDER, top + i, BORDER, 1, LINE);
-  }
+const BALL_RED: [number, number, number] = [227, 53, 13];
+const BALL_WHITE: [number, number, number] = [246, 246, 240];
+const BALL_INK: [number, number, number] = [28, 28, 34];
+/** The ball's band rises to the right (positive slope), like a ball tilted in motion. */
+const TILT = (20 * Math.PI) / 180;
+
+function blend(card: Image, x: number, y: number, rgb: [number, number, number], alpha: number) {
+  if (x < 0 || y < 0 || x >= card.width || y >= card.height || alpha <= 0) return;
+  const o = (y * card.width + x) * 4;
+  for (let c = 0; c < 3; c++)
+    card.data[o + c] = Math.round(rgb[c] * alpha + card.data[o + c] * (1 - alpha));
+}
+
+/**
+ * A tilted Poké Ball behind each member: red top, white bottom, the black band and the
+ * button on a line rising to the right. Empty slots get a faded ball. Edges are smoothed
+ * with 4×4 samples per pixel.
+ */
+function drawBall(card: Image, cx: number, cy: number, r: number, faded: boolean) {
+  const band = r * 0.09;
+  const outline = r * 0.06;
+  const button = r * 0.28;
+  const ring = r * 0.12;
+  const sin = Math.sin(TILT);
+  const cos = Math.cos(TILT);
+  // Soft colors: the ball is a background, the Pokémon on it must stand out.
+  const opacity = faded ? 0.15 : 0.45;
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+      const tally = new Map<string, { rgb: [number, number, number]; n: number }>();
+      let inside = 0;
+      for (let sy = 0; sy < 4; sy++)
+        for (let sx = 0; sx < 4; sx++) {
+          const dx = x + (sx + 0.5) / 4 - cx;
+          const dy = y + (sy + 0.5) / 4 - cy;
+          const d = Math.hypot(dx, dy);
+          if (d > r) continue;
+          inside++;
+          // Distance across the band (rotated frame): negative above the line.
+          const across = dx * sin + dy * cos;
+          let rgb: [number, number, number];
+          if (d > r - outline) rgb = BALL_INK;
+          else if (d < button - ring) rgb = BALL_WHITE;
+          else if (d < button) rgb = BALL_INK;
+          else if (Math.abs(across) < band) rgb = BALL_INK;
+          else rgb = across < 0 ? BALL_RED : BALL_WHITE;
+          const key = rgb.join();
+          const entry = tally.get(key) ?? { rgb, n: 0 };
+          entry.n++;
+          tally.set(key, entry);
+        }
+      if (!inside) continue;
+      // Average the samples, then lay them over the screen by how much of the pixel is ball.
+      const mix: [number, number, number] = [0, 0, 0];
+      for (const { rgb, n } of tally.values())
+        for (let c = 0; c < 3; c++) mix[c] += (rgb[c] * n) / inside;
+      blend(card, x, y, mix, (inside / 16) * opacity);
+    }
 }
 
 /**
  * The Pokédex look: red shell top and bottom, blue screen with grid and the six team slots
- * as squares (3 × 2), each Pokémon centered in its own; missing members leave dashed slots.
+ * as tilted Poké Balls (3 × 2), each Pokémon centered on its own; missing members leave
+ * faded balls.
  */
 export function drawTeamCard(sprites: Image[]): Image {
   const card = createImage(CARD_WIDTH, CARD_HEIGHT, SCREEN);
@@ -137,10 +182,10 @@ export function drawTeamCard(sprites: Image[]): Image {
     const left = left0 + (i % columns) * (TILE_SIZE + TILE_GAP);
     const top = top0 + Math.floor(i / columns) * (TILE_SIZE + TILE_GAP);
     const sprite = sprites[i];
-    drawTile(card, left, top, !sprite);
+    drawBall(card, left + TILE_SIZE / 2, top + TILE_SIZE / 2, TILE_SIZE / 2 - 2, !sprite);
     if (!sprite) continue;
     const box = visibleBox(sprite);
-    const room = TILE_SIZE - 2 * BORDER - 16;
+    const room = TILE_SIZE - 24;
     // Whole-number scale keeps the pixel art sharp.
     const scale = Math.max(1, Math.min(Math.floor(room / Math.max(box.width, box.height)), 3));
     drawScaled(
