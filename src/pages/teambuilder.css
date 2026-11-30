@@ -831,3 +831,18 @@
   transform-origin: left center;
   transform: scale(0.85);
 }
+/* The nature names are long ("Jolly (+Vel −AtE) · recomendada"): give them the whole row. */
+.tb-fields .tb-field-wide {
+  grid-column: 1 / -1;
+}
+.tb-stat-row {
+  grid-template-columns: 52px 34px minmax(0, 1fr) 64px 44px;
+}
+.tb-base-row {
+  grid-template-columns: 52px minmax(0, 1fr) 44px;
+}
+@media (max-width: 640px) {
+  .tb-stat-row {
+    grid-template-columns: 48px 30px minmax(0, 1fr) 54px 38px;
+  }
+}

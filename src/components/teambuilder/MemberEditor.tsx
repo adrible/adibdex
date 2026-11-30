@@ -224,7 +224,7 @@ export function MemberEditor({
           </label>
         )}
         {!dex.noNatures && (
-          <label>
+          <label className="tb-field-wide">
             <span>
               {competitive
                 ? localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')

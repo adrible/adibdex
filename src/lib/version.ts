@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     titleEn: 'Team Builder, home search and redesigned records',
     changes: [
       'Team Builder: modo casual para qualquer jogo, só com Pokémon que dá para obter nele (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link e no aparelho, com sugestões de golpes, itens, natureza e Stat Points.',
+      'Ataques de pré-evolução: na ficha da Pokédex (seção própria) e no Team Builder casual, marcados como aprendidos antes de evoluir. Natureza recomendada nos dois modos.',
       'Filtro de jogos sem Red/Green e Blue japoneses, Colosseum e XD, que só repetiam dados de outros jogos.',
       'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
       'Busca por tipo em todas as listas; ataques são buscados a partir de 4 letras ou pelo nome completo.',
@@ -28,6 +29,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
     changesEn: [
       'Team Builder: casual mode for any game, only with Pokémon you can get in it (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
+      'Pre-evolution moves: in the Pokédex record (own section) and in the casual Team Builder, marked as learned before evolving. Recommended nature in both modes.',
       'Game filter without the Japanese Red/Green and Blue, Colosseum and XD, which only repeated data from other games.',
       'Home search with live results and a link to see everything in the National Pokédex.',
       'Search by type in every list; moves are searched from 4 letters or by their full name.',
