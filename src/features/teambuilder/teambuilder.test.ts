@@ -180,6 +180,11 @@ describe('casual mode', () => {
 
   it('limits Pokémon, moves and items to the chosen game', () => {
     expect(rb.byId.has('charmander')).toBe(true);
+    // FireRed/LeafGreen has move data for all 386, but only Kanto's 151 live there.
+    const frlg = casualDex(catalog, casual, 'firered-leafgreen');
+    expect(frlg.byId.has('dragonite')).toBe(true);
+    expect(frlg.byId.has('flygon')).toBe(false);
+    expect(frlg.pickable.length).toBeLessThanOrEqual(151);
     expect(rb.byId.has('garchomp')).toBe(false);
     expect(sv.byId.get('garchomp')?.moves).toContain('earthquake');
     expect(rb.items.leftovers).toBeUndefined();

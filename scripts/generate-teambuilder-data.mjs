@@ -392,18 +392,29 @@ let casual;
 try {
   const table = async (name) =>
     parseCsv(await readFile(join(pokeapi.dir, 'data/v2/csv', `${name}.csv`), 'utf8'));
-  const [apiMoves, moveNames, apiTypes, apiItems, itemNames, itemGens, versionGroups] =
-    await Promise.all(
-      [
-        'moves',
-        'move_names',
-        'types',
-        'items',
-        'item_names',
-        'item_game_indices',
-        'version_groups',
-      ].map(table),
-    );
+  const [
+    apiMoves,
+    moveNames,
+    apiTypes,
+    apiItems,
+    itemNames,
+    itemGens,
+    versionGroups,
+    dexGroups,
+    dexNumbers,
+  ] = await Promise.all(
+    [
+      'moves',
+      'move_names',
+      'types',
+      'items',
+      'item_names',
+      'item_game_indices',
+      'version_groups',
+      'pokedex_version_groups',
+      'pokemon_dex_numbers',
+    ].map(table),
+  );
   const typeName = new Map(apiTypes.map((t) => [t.id, capital(t.identifier)]));
   const englishMove = new Map(
     moveNames.filter((n) => n.local_language_id === ENGLISH).map((n) => [n.move_id, n.name]),
@@ -464,6 +475,22 @@ try {
       return sp?.evos?.length;
     })
     .map((e) => e.id);
+  // Species in each game's regional Pokédex(es): what can be found in that game, which is
+  // narrower than the learnsets (FireRed/LeafGreen has move data for all 386 species).
+  const groupName = new Map(versionGroups.map((g) => [g.id, g.identifier]));
+  const dexSpecies = new Map();
+  for (const row of dexNumbers) {
+    if (!dexSpecies.has(row.pokedex_id)) dexSpecies.set(row.pokedex_id, new Set());
+    dexSpecies.get(row.pokedex_id).add(Number(row.species_id));
+  }
+  const dex = {};
+  for (const row of dexGroups) {
+    const game = groupName.get(row.version_group_id);
+    if (!game || !dexSpecies.has(row.pokedex_id)) continue;
+    dex[game] = [...new Set([...(dex[game] ?? []), ...dexSpecies.get(row.pokedex_id)])].sort(
+      (a, b) => a - b,
+    );
+  }
   casual = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -474,6 +501,7 @@ try {
     moves: casualMoves,
     items: casualItems,
     nfe,
+    dex,
     // What each ability does (Showdown's short English text; PokeAPI has no Portuguese).
     abilities: Object.fromEntries(
       [...new Set(catalog.entries.flatMap((e) => e.abilities.map((a) => toID(a.name))))]
