@@ -564,3 +564,14 @@
     display: none;
   }
 }
+/* Sprites never stretch: a narrow column shrinks the box, the image keeps its proportions. */
+.tb-page img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.tb-defense thead th:not(:first-child, :nth-last-child(-n + 2)) {
+  min-width: 34px;
+}
+.tb-defense thead img {
+  max-width: none;
+}
