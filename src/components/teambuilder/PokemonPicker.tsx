@@ -34,7 +34,7 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
           p.types.some((t) => normalizeSearch(t) === q || normalizeSearch(typeLabel(t)) === q)
         );
       })
-      .sort((a, b) => share(b) - share(a) || a.name.localeCompare(b.name))
+      .sort((a, b) => share(b) - share(a) || a.dexId - b.dexId)
       .slice(0, LIMIT);
   }, [dex, usage, query]);
 

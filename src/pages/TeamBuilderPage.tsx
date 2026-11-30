@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Check, Link2, Plus, RotateCcw } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Check, Link2, Lock, Plus, RotateCcw } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { localized } from '@/lib/language';
+import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import {
+  ALL_GAMES,
+  casualDex,
   spriteFor,
+  useCasualSources,
   useTeamBuilderData,
   useUsage,
-  type FormatId,
+  type TbDex,
   type TbPokemon,
 } from '@/features/teambuilder/data';
 import {
@@ -16,49 +20,86 @@ import {
   memberFromPick,
   type Team,
   type TeamMember,
+  type TeamMode,
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
-import { decodeTeam, encodeTeam } from '@/features/teambuilder/share';
+import {
+  decodeText,
+  encodeTeam,
+  readHeader,
+  teamToText,
+  textToTeam,
+  type TeamHeader,
+} from '@/features/teambuilder/share';
 import { PokemonPicker } from '@/components/teambuilder/PokemonPicker';
 import { MemberEditor } from '@/components/teambuilder/MemberEditor';
 import { TeamAnalysis } from '@/components/teambuilder/TeamAnalysis';
 import { TypeBadge } from '@/components/TypeBadge';
 import './teambuilder.css';
 
-const EMPTY: Team = { format: 'vgc', members: [] };
+const START: Team = { mode: 'competitive', format: 'vgc', game: 'champions', members: [] };
+/** Newest games first; Champions belongs to the competitive mode. */
+const CASUAL_GAMES = Object.keys(VERSION_GROUP_NAMES)
+  .filter((game) => game !== 'champions')
+  .reverse();
 
 export default function TeamBuilderPage() {
   const { code } = useParams();
   const navigate = useNavigate();
-  const { data: dex, isError, refetch } = useTeamBuilderData();
-  const [team, setTeam] = useState<Team>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+  const [team, setTeam] = useState<Team>(START);
+  /** A shared link, or the team before a mode/game switch, waiting for its data. */
+  const [pending, setPending] = useState<string | null>(null);
+  const [ready, setReady] = useState(!code);
   const [selected, setSelected] = useState<number | 'new'>('new');
   const [copied, setCopied] = useState(false);
-  const { data: usage } = useUsage(team.format);
   const lastCode = useRef<string | undefined>(code);
 
-  // Open a shared link once the data is ready.
+  const competitive = team.mode === 'competitive';
+  const champions = useTeamBuilderData(competitive);
+  const sources = useCasualSources(!competitive);
+  const { data: usage } = useUsage(team.format, competitive);
+  const casual = useMemo(
+    () =>
+      sources.catalog && sources.casual
+        ? casualDex(sources.catalog, sources.casual, team.game)
+        : undefined,
+    [sources.catalog, sources.casual, team.game],
+  );
+  const dex: TbDex | undefined = competitive ? champions.data : casual;
+  const isError = competitive ? champions.isError : sources.isError;
+
+  // Open a shared link: read its header first, then the team once that data is ready.
   useEffect(() => {
-    if (!dex || loaded) return;
+    if (!code || ready) return;
     let cancelled = false;
-    (async () => {
-      const shared = code ? await decodeTeam(code, dex) : null;
+    decodeText(code).then((text) => {
       if (cancelled) return;
-      if (shared) {
-        setTeam(shared);
-        setSelected(shared.members.length ? 0 : 'new');
-      }
-      setLoaded(true);
-    })();
+      const header = text && readHeader(text);
+      if (!text || !header) return setReady(true);
+      setTeam({ ...header, members: [] });
+      setPending(text);
+    });
     return () => {
       cancelled = true;
     };
-  }, [dex, code, loaded]);
+    // Only the first address matters; later ones are written by this page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!pending || !dex) return;
+    const loaded = textToTeam(pending, dex);
+    if (loaded) {
+      setTeam(loaded);
+      setSelected(loaded.members.length ? 0 : 'new');
+    }
+    setPending(null);
+    setReady(true);
+  }, [pending, dex]);
 
   // Keep the address in sync, so the current link is always the team.
   useEffect(() => {
-    if (!loaded) return;
+    if (!ready || pending) return;
     const timer = window.setTimeout(async () => {
       const next = team.members.length ? await encodeTeam(team) : undefined;
       if (next === lastCode.current) return;
@@ -66,7 +107,18 @@ export default function TeamBuilderPage() {
       navigate(next ? `/teambuilder/${next}` : '/teambuilder', { replace: true });
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [team, loaded, navigate]);
+  }, [team, ready, pending, navigate]);
+
+  /** Switching mode or game keeps the members that exist in the new data. */
+  const switchTo = (header: Partial<TeamHeader>) => {
+    const next = { ...team, ...header };
+    if (team.members.length) {
+      // Same text form as a link: re-read it once the new data is loaded.
+      setPending(teamToText(next));
+    }
+    setTeam({ ...next, members: [] });
+    setSelected('new');
+  };
 
   const taken = useMemo(
     () =>
@@ -79,43 +131,159 @@ export default function TeamBuilderPage() {
     [dex, team.members],
   );
   const suggestions = useMemo(
-    () => (dex ? suggestPartners(dex, team, usage) : []),
-    [dex, team, usage],
+    () => (dex ? suggestPartners(dex, team, competitive ? usage : null) : []),
+    [dex, team, usage, competitive],
+  );
+
+  const toolbar = (
+    <>
+      <div className="tb-top">
+        <Link to="/" className="tb-button tb-button--quiet tb-back">
+          <ArrowLeft aria-hidden="true" />
+          {localized('Início', 'Home')}
+        </Link>
+        <h2>Team Builder</h2>
+      </div>
+      <div className="tb-toolbar">
+        <div className="tb-settings">
+          <div className="tb-setting">
+            <span id="tb-mode-label">{localized('Modo', 'Mode')}</span>
+            <div className="tb-segmented" role="radiogroup" aria-labelledby="tb-mode-label">
+              {(
+                [
+                  ['competitive', localized('Competitivo', 'Competitive')],
+                  ['casual', 'Casual'],
+                ] as [TeamMode, string][]
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={team.mode === mode}
+                  onClick={() =>
+                    team.mode !== mode &&
+                    switchTo({ mode, game: mode === 'competitive' ? 'champions' : ALL_GAMES })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="tb-setting">
+            <span>
+              {localized('Jogo', 'Game')}
+              {competitive && <Lock className="tb-lock" aria-hidden="true" />}
+            </span>
+            {competitive ? (
+              <select disabled value="champions">
+                <option value="champions">Pokémon Champions</option>
+              </select>
+            ) : (
+              <select value={team.game} onChange={(e) => switchTo({ game: e.target.value })}>
+                <option value={ALL_GAMES}>{localized('Todos os jogos', 'All games')}</option>
+                {CASUAL_GAMES.map((game) => (
+                  <option key={game} value={game}>
+                    {VERSION_GROUP_NAMES[game]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+          {competitive && (
+            <div className="tb-setting">
+              <span id="tb-format-label">{localized('Formato', 'Format')}</span>
+              <div className="tb-segmented" role="radiogroup" aria-labelledby="tb-format-label">
+                {(
+                  [
+                    ['vgc', localized('VGC (duplas)', 'VGC (doubles)')],
+                    ['bss', localized('BSS (simples)', 'BSS (singles)')],
+                  ] as const
+                ).map(([format, label]) => (
+                  <button
+                    key={format}
+                    type="button"
+                    role="radio"
+                    aria-checked={team.format === format}
+                    onClick={() => setTeam({ ...team, format })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="tb-toolbar-actions">
+          <CopyLink team={team} copied={copied} setCopied={setCopied} />
+          <button
+            type="button"
+            className="tb-button tb-button--quiet"
+            onClick={() => {
+              setTeam({ ...team, members: [] });
+              setSelected('new');
+            }}
+            disabled={!team.members.length}
+          >
+            <RotateCcw aria-hidden="true" />
+            {localized('Recomeçar', 'Start over')}
+          </button>
+        </div>
+      </div>
+      <p className="tb-note">
+        {competitive
+          ? localized(
+              `${team.format === 'vgc' ? 'VGC 2026 Reg M-C: duplas, leva 6 e escolhe 4' : 'BSS Reg M-C: simples, leva 6 e escolhe 3'}. Regras, Stat Points e dados de uso do ladder.`,
+              `${team.format === 'vgc' ? 'VGC 2026 Reg M-C: doubles, bring 6 pick 4' : 'BSS Reg M-C: singles, bring 6 pick 3'}. Rules, Stat Points and ladder usage data.`,
+            )
+          : localized(
+              'Qualquer Pokémon, golpe e item do jogo escolhido, com análise de tipos e cobertura.',
+              'Any Pokémon, move and item from the chosen game, with type and coverage analysis.',
+            )}
+      </p>
+    </>
   );
 
   if (isError) {
     return (
       <PokedexFrame>
         <div className="tb-page">
+          {toolbar}
           <p>{localized('Não foi possível carregar os dados.', 'Could not load the data.')}</p>
-          <button type="button" className="tb-button" onClick={() => refetch()}>
+          <button
+            type="button"
+            className="tb-button"
+            onClick={() => (competitive ? champions.refetch() : sources.refetch())}
+          >
             {localized('Tentar de novo', 'Try again')}
           </button>
         </div>
       </PokedexFrame>
     );
   }
-  if (!dex || !loaded) {
+  if (!dex || !ready || pending) {
     return (
       <PokedexFrame>
         <div className="tb-page" aria-busy="true">
+          {toolbar}
           <p className="tb-note">{localized('Carregando…', 'Loading…')}</p>
         </div>
       </PokedexFrame>
     );
   }
 
-  const usageOf = (member: TeamMember) =>
-    usage?.pokemon[battleForm(dex, member)?.id ?? member.species];
+  const usageFor = (member: TeamMember) =>
+    competitive ? usage?.pokemon[battleForm(dex, member)?.id ?? member.species] : undefined;
   const itemsExcept = (index: number) =>
-    new Set(team.members.flatMap((m, i) => (i !== index && m.item ? [m.item] : [])));
-
+    competitive
+      ? new Set(team.members.flatMap((m, i) => (i !== index && m.item ? [m.item] : [])))
+      : new Set<string>();
   const setMembers = (members: TeamMember[]) => setTeam({ ...team, members });
   const add = (pokemon: TbPokemon) => {
     const member = memberFromPick(
       dex,
       pokemon,
-      usage?.pokemon[pokemon.id],
+      usage && competitive ? usage.pokemon[pokemon.id] : undefined,
       itemsExcept(team.members.length),
     );
     setMembers([...team.members, member]);
@@ -124,70 +292,10 @@ export default function TeamBuilderPage() {
   const current = typeof selected === 'number' ? team.members[selected] : undefined;
   const full = team.members.length >= TEAM_SIZE;
 
-  const copyLink = async () => {
-    const link = `${window.location.origin}/teambuilder/${await encodeTeam(team)}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt(localized('Copie o link do time:', 'Copy the team link:'), link);
-    }
-  };
-
   return (
     <PokedexFrame>
       <div className="tb-page">
-        <div className="home-screen-heading">
-          <h2>Team Builder</h2>
-          <span className="tb-subtitle">Pokémon Champions</span>
-        </div>
-
-        <div className="tb-toolbar">
-          <div className="tb-formats" role="radiogroup" aria-label={localized('Formato', 'Format')}>
-            {dex.formats.map((format) => (
-              <button
-                key={format.id}
-                type="button"
-                role="radio"
-                aria-checked={team.format === format.id}
-                onClick={() => setTeam({ ...team, format: format.id as FormatId })}
-              >
-                <strong>{format.label}</strong>
-                <small>
-                  {format.gameType === 'doubles'
-                    ? localized('Duplas · leva 6, escolhe 4', 'Doubles · bring 6, pick 4')
-                    : localized('Simples · leva 6, escolhe 3', 'Singles · bring 6, pick 3')}
-                </small>
-              </button>
-            ))}
-          </div>
-          <div className="tb-toolbar-actions">
-            <button
-              type="button"
-              className="tb-button"
-              onClick={copyLink}
-              disabled={!team.members.length}
-            >
-              {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-              {copied
-                ? localized('Link copiado', 'Link copied')
-                : localized('Copiar link', 'Copy link')}
-            </button>
-            <button
-              type="button"
-              className="tb-button tb-button--quiet"
-              onClick={() => {
-                setTeam({ ...team, members: [] });
-                setSelected('new');
-              }}
-              disabled={!team.members.length}
-            >
-              <RotateCcw aria-hidden="true" />
-              {localized('Recomeçar', 'Start over')}
-            </button>
-          </div>
-        </div>
+        {toolbar}
 
         <ol className="tb-slots" aria-label={localized('Time', 'Team')}>
           {Array.from({ length: TEAM_SIZE }, (_, i) => {
@@ -237,20 +345,20 @@ export default function TeamBuilderPage() {
               <MemberEditor
                 key={`${selected}-${current.species}`}
                 dex={dex}
+                mode={team.mode}
                 member={current}
-                usage={usageOf(current)}
+                usage={usageFor(current)}
                 otherItems={itemsExcept(selected as number)}
                 onChange={(member) =>
                   setMembers(team.members.map((m, i) => (i === selected ? member : m)))
                 }
                 onPopular={() => {
-                  const pokemon = dex.byId.get(current.species);
                   const form = battleForm(dex, current);
-                  if (!pokemon || !form) return;
+                  if (!form) return;
                   const member = memberFromPick(
                     dex,
                     form,
-                    usageOf(current),
+                    usageFor(current),
                     itemsExcept(selected as number),
                   );
                   setMembers(team.members.map((m, i) => (i === selected ? member : m)));
@@ -264,27 +372,56 @@ export default function TeamBuilderPage() {
             ) : full ? null : (
               <PokemonPicker
                 dex={dex}
-                usage={usage}
+                usage={competitive ? usage : null}
                 suggestions={suggestions}
-                taken={taken}
+                taken={competitive ? taken : new Set()}
                 onPick={add}
                 onClose={team.members.length ? () => setSelected(0) : undefined}
               />
             )}
           </div>
-          <TeamAnalysis dex={dex} team={team} usage={usage} />
+          <TeamAnalysis dex={dex} team={team} usage={competitive ? usage : null} />
         </div>
 
         <p className="tb-credits">
-          {localized(
-            'Regras e golpes do Pokémon Champions: Pokémon Showdown. Uso no ladder: estatísticas públicas do Smogon',
-            'Pokémon Champions rules and moves: Pokémon Showdown. Ladder usage: Smogon public stats',
-          )}
-          {usage
-            ? ` (${usage.month}, ${usage.battles?.toLocaleString()} ${localized('batalhas', 'battles')}).`
-            : '.'}
+          {competitive
+            ? localized(
+                'Regras e golpes do Pokémon Champions: Pokémon Showdown. Uso no ladder: estatísticas públicas do Smogon',
+                'Pokémon Champions rules and moves: Pokémon Showdown. Ladder usage: Smogon public stats',
+              ) +
+              (usage
+                ? ` (${usage.month}, ${usage.battles?.toLocaleString()} ${localized('batalhas', 'battles')}).`
+                : '.')
+            : localized('Pokémon, golpes e itens: PokeAPI.', 'Pokémon, moves and items: PokeAPI.')}
         </p>
       </div>
     </PokedexFrame>
+  );
+}
+
+function CopyLink({
+  team,
+  copied,
+  setCopied,
+}: {
+  team: Team;
+  copied: boolean;
+  setCopied: (value: boolean) => void;
+}) {
+  const copy = async () => {
+    const link = `${window.location.origin}/teambuilder/${await encodeTeam(team)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt(localized('Copie o link do time:', 'Copy the team link:'), link);
+    }
+  };
+  return (
+    <button type="button" className="tb-button" onClick={copy} disabled={!team.members.length}>
+      {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+      {copied ? localized('Link copiado', 'Link copied') : localized('Copiar link', 'Copy link')}
+    </button>
   );
 }

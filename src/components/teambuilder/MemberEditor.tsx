@@ -9,12 +9,14 @@ import {
   setSp,
   spTotal,
   type TeamMember,
+  type TeamMode,
 } from '@/features/teambuilder/team';
 import { TypeBadge } from '@/components/TypeBadge';
 import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, typeLabel } from './labels';
 
 interface Props {
   dex: TbDex;
+  mode: TeamMode;
   member: TeamMember;
   usage: TbUsageEntry | undefined;
   /** Items held by the other members (Item Clause). */
@@ -26,6 +28,7 @@ interface Props {
 
 export function MemberEditor({
   dex,
+  mode,
   member,
   usage,
   otherItems,
@@ -64,6 +67,7 @@ export function MemberEditor({
   }, [dex, usage, member.species]);
 
   if (!pokemon || !form) return null;
+  const competitive = mode === 'competitive';
   const stats = calcStats(form.stats, member.sp, member.nature);
   const left = dex.rules.statPoints - spTotal(member.sp);
   const update = (patch: Partial<TeamMember>) => onChange({ ...member, ...patch });
@@ -136,16 +140,18 @@ export function MemberEditor({
             )}
           </select>
         </label>
-        <label>
-          <span>{localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')}</span>
-          <select value={member.nature} onChange={(e) => update({ nature: e.target.value })}>
-            {NATURE_OPTIONS.map((id) => (
-              <option key={id} value={id}>
-                {natureLabel(id)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {competitive && (
+          <label>
+            <span>{localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')}</span>
+            <select value={member.nature} onChange={(e) => update({ nature: e.target.value })}>
+              {NATURE_OPTIONS.map((id) => (
+                <option key={id} value={id}>
+                  {natureLabel(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       <fieldset className="tb-moves">
@@ -184,42 +190,57 @@ export function MemberEditor({
         ))}
       </fieldset>
 
-      <fieldset className="tb-stats">
-        <legend>
-          Stat Points{' '}
-          <span className={left < 0 ? 'tb-bad' : ''}>
-            {localized(
-              `${left} de ${dex.rules.statPoints} livres`,
-              `${left} of ${dex.rules.statPoints} left`,
-            )}
-          </span>
-        </legend>
-        {STAT_KEYS.map((key, i) => (
-          <div key={key} className="tb-stat-row">
-            <span className="tb-stat-name">{STAT_LABELS[key]}</span>
-            <span className="tb-stat-base" title={localized('Base', 'Base')}>
-              {form.stats[i]}
+      {competitive ? (
+        <fieldset className="tb-stats">
+          <legend>
+            Stat Points{' '}
+            <span className={left < 0 ? 'tb-bad' : ''}>
+              {localized(
+                `${left} de ${dex.rules.statPoints} livres`,
+                `${left} of ${dex.rules.statPoints} left`,
+              )}
             </span>
-            <input
-              type="range"
-              min={0}
-              max={dex.rules.maxStatPoints}
-              value={member.sp[i]}
-              aria-label={`Stat Points ${STAT_LABELS[key]}`}
-              onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
-            />
-            <input
-              type="number"
-              min={0}
-              max={dex.rules.maxStatPoints}
-              value={member.sp[i]}
-              aria-label={`Stat Points ${STAT_LABELS[key]} (${localized('número', 'number')})`}
-              onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
-            />
-            <strong className="tb-stat-total">{stats[i]}</strong>
-          </div>
-        ))}
-      </fieldset>
+          </legend>
+          {STAT_KEYS.map((key, i) => (
+            <div key={key} className="tb-stat-row">
+              <span className="tb-stat-name">{STAT_LABELS[key]}</span>
+              <span className="tb-stat-base" title={localized('Base', 'Base')}>
+                {form.stats[i]}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={dex.rules.maxStatPoints}
+                value={member.sp[i]}
+                aria-label={`Stat Points ${STAT_LABELS[key]}`}
+                onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
+              />
+              <input
+                type="number"
+                min={0}
+                max={dex.rules.maxStatPoints}
+                value={member.sp[i]}
+                aria-label={`Stat Points ${STAT_LABELS[key]} (${localized('número', 'number')})`}
+                onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
+              />
+              <strong className="tb-stat-total">{stats[i]}</strong>
+            </div>
+          ))}
+        </fieldset>
+      ) : (
+        <div className="tb-stats">
+          <h4>{localized('Atributos base', 'Base stats')}</h4>
+          {STAT_KEYS.map((key, i) => (
+            <div key={key} className="tb-base-row">
+              <span className="tb-stat-name">{STAT_LABELS[key]}</span>
+              <span className="tb-base-bar" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (form.stats[i] / 200) * 100)}%` }} />
+              </span>
+              <strong className="tb-stat-total">{form.stats[i]}</strong>
+            </div>
+          ))}
+        </div>
+      )}
       {form.id !== pokemon.id && (
         <p className="tb-note">
           {localized(

@@ -41,7 +41,8 @@ export function TeamAnalysis({
   const hasAttacks = coverage.some((row) => row.by.length);
   const speeds = speedTiers(dex, team);
   const threats = commonThreats(dex, team, usage);
-  const doubles = team.format === 'vgc';
+  const competitive = team.mode === 'competitive';
+  const doubles = competitive && team.format === 'vgc';
 
   return (
     <section className="tb-analysis" aria-labelledby="tb-analysis-title">
@@ -63,32 +64,34 @@ export function TeamAnalysis({
         </div>
       )}
 
-      <div className="tb-panel">
-        <h4>
-          {doubles
-            ? localized('Funções em duplas', 'Doubles roles')
-            : localized('Funções em simples', 'Singles roles')}
-        </h4>
-        <ul className="tb-roles">
-          {roles.map((role) => (
-            <li key={role.id} className={role.members.length ? 'is-on' : 'is-off'}>
-              {role.members.length ? (
-                <CheckCircle2 aria-hidden="true" />
-              ) : (
-                <CircleSlash aria-hidden="true" />
-              )}
-              <span>
-                <strong>{pick(role.label)}</strong>
-                <small>
-                  {role.members.length
-                    ? role.members.map((i) => names[i]).join(', ')
-                    : localized('ninguém', 'nobody')}
-                </small>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {roles.length > 0 && (
+        <div className="tb-panel">
+          <h4>
+            {doubles
+              ? localized('Funções em duplas', 'Doubles roles')
+              : localized('Funções em simples', 'Singles roles')}
+          </h4>
+          <ul className="tb-roles">
+            {roles.map((role) => (
+              <li key={role.id} className={role.members.length ? 'is-on' : 'is-off'}>
+                {role.members.length ? (
+                  <CheckCircle2 aria-hidden="true" />
+                ) : (
+                  <CircleSlash aria-hidden="true" />
+                )}
+                <span>
+                  <strong>{pick(role.label)}</strong>
+                  <small>
+                    {role.members.length
+                      ? role.members.map((i) => names[i]).join(', ')
+                      : localized('ninguém', 'nobody')}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="tb-panel">
         <h4>{localized('Defesa por tipo', 'Defense by type')}</h4>
@@ -174,7 +177,11 @@ export function TeamAnalysis({
       </div>
 
       <div className="tb-panel">
-        <h4>{localized('Velocidade (nível 50)', 'Speed (level 50)')}</h4>
+        <h4>
+          {competitive
+            ? localized('Velocidade (nível 50)', 'Speed (level 50)')
+            : localized('Velocidade base', 'Base Speed')}
+        </h4>
         <ol className="tb-speed">
           {speeds.map((entry) => (
             <li key={entry.index}>

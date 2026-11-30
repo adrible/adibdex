@@ -187,6 +187,8 @@ const ROLE_TESTS: Array<Omit<Role, 'members'> & { test: RoleTest }> = [
 ];
 
 export function teamRoles(dex: TbDex, team: Team): Role[] {
+  // Casual move data has no effect details, so roles are a competitive analysis only.
+  if (team.mode === 'casual') return [];
   const doubles = team.format === 'vgc';
   return ROLE_TESTS.filter((role) => (doubles ? !role.singles : !role.doubles)).map(
     ({ test, ...role }) => ({
@@ -203,6 +205,7 @@ export interface Warning {
 
 export function validate(dex: TbDex, team: Team): Warning[] {
   const out: Warning[] = [];
+  const competitive = team.mode === 'competitive';
   const species = new Map<string, number>();
   const items = new Map<string, number>();
   let megas = 0;
@@ -224,12 +227,13 @@ export function validate(dex: TbDex, team: Team): Warning[] {
           `${name} has ${member.moves.length} of 4 moves.`,
         ],
       });
-    if (member.sp.reduce((a, b) => a + b, 0) < dex.rules.statPoints)
+    if (competitive && member.sp.reduce((a, b) => a + b, 0) < dex.rules.statPoints)
       out.push({
         level: 'warn',
         text: [`${name} ainda tem Stat Points livres.`, `${name} has unspent Stat Points.`],
       });
   }
+  if (!competitive) return out;
   for (const [id, n] of species)
     if (n > 1)
       out.push({
@@ -270,7 +274,10 @@ export function speedTiers(dex: TbDex, team: Team): SpeedEntry[] {
     .map((member, index) => {
       const form = battleForm(dex, member);
       if (!form) return null;
-      return { index, name: form.name, speed: calcStats(form.stats, member.sp, member.nature)[5] };
+      // Casual teams have no fixed level or training: compare base Speed.
+      const speed =
+        team.mode === 'casual' ? form.stats[5] : calcStats(form.stats, member.sp, member.nature)[5];
+      return { index, name: form.name, speed };
     })
     .filter((entry): entry is SpeedEntry => !!entry)
     .sort((a, b) => b.speed - a.speed);
@@ -299,7 +306,9 @@ export function suggestPartners(
       return p?.base ?? p?.id;
     }),
   );
-  const holes = defensiveChart(dex, team).filter((row) => row.weak >= 2 && row.weak > row.resist);
+  const holes = defensiveChart(dex, team).filter(
+    (row) => row.weak >= Math.min(2, team.members.length) && row.weak > row.resist,
+  );
   const missing = teamRoles(dex, team).filter(
     (role) =>
       !role.members.length && ['fakeout', 'speed', 'intimidate', 'redirect'].includes(role.id),
@@ -348,6 +357,7 @@ export function suggestPartners(
 
     const roleNames = missing.filter((role) => {
       const popular = new Set(stats?.moves.filter(([, s]) => s >= 0.3).map(([id]) => id));
+      if (team.mode === 'casual') return false;
       const fake = {
         species: pokemon.id,
         item: '',
@@ -356,7 +366,7 @@ export function suggestPartners(
         moves: [...popular],
         sp: [0, 0, 0, 0, 0, 0] as TeamMember['sp'],
       };
-      return teamRoles(dex, { format: team.format, members: [fake] }).some(
+      return teamRoles(dex, { ...team, members: [fake] }).some(
         (r) => r.id === role.id && r.members.length,
       );
     });
@@ -368,6 +378,9 @@ export function suggestPartners(
     }
 
     if (stats) score += Math.min(stats.usage, 0.5);
+    // Without ladder data, prefer sturdier Pokémon among those that fix the same holes.
+    if (team.mode === 'casual' && covered.length)
+      score += (pokemon.stats.reduce((a, b) => a + b, 0) / 600) * 0.8;
     if (reasons.length) results.push({ pokemon, score, reasons });
   }
   // One suggestion per species: keep the best of the base form and its Megas.

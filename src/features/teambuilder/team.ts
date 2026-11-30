@@ -14,8 +14,14 @@ export interface TeamMember {
   sp: StatTuple;
 }
 
+export type TeamMode = 'competitive' | 'casual';
+
 export interface Team {
+  /** Competitive is Pokémon Champions; casual works for any game. */
+  mode: TeamMode;
   format: FormatId;
+  /** Version group for casual teams ("all" for any game). */
+  game: string;
   members: TeamMember[];
 }
 

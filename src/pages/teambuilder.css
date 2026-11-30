@@ -575,3 +575,114 @@
 .tb-defense thead img {
   max-width: none;
 }
+
+/* Top: back to the home screen + title */
+.tb-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.tb-top h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* Mode, game and format */
+.tb-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}
+.tb-setting {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.tb-setting > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tb-setting select {
+  min-width: 200px;
+}
+.tb-setting select:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: transparent;
+  color: inherit;
+}
+.tb-lock {
+  width: 13px;
+  height: 13px;
+  opacity: 0.8;
+}
+.tb-segmented {
+  display: inline-flex;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tb-segmented button {
+  min-height: 34px;
+  padding: 4px 12px;
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.tb-segmented button + button {
+  border-left: 2px solid hsl(var(--home-line) / 0.85);
+}
+.tb-segmented button[aria-checked='true'] {
+  background: hsl(var(--home-line));
+  color: hsl(var(--pokedex-display-blue));
+}
+.tb-segmented button:not([aria-checked='true']):hover {
+  background: var(--tb-fill-strong);
+}
+.tb-toolbar {
+  margin-bottom: 6px;
+}
+.tb-page > .tb-note {
+  margin-bottom: 14px;
+}
+/* Casual: base stats instead of Stat Points */
+.tb-stats > h4 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.tb-base-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.tb-base-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tb-fill-strong);
+  overflow: hidden;
+}
+.tb-base-bar i {
+  display: block;
+  height: 100%;
+  background: hsl(var(--home-line) / 0.75);
+}
+@media (max-width: 640px) {
+  .tb-setting,
+  .tb-setting select {
+    width: 100%;
+    min-width: 0;
+  }
+  .tb-segmented {
+    width: 100%;
+  }
+  .tb-segmented button {
+    flex: 1;
+  }
+}

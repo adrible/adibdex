@@ -54,3 +54,34 @@ test('team builder fits a phone screen', async ({ page }, info) => {
     quality: 55,
   });
 });
+
+test('casual mode works for any game and keeps the team when switching modes', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/teambuilder');
+  await expect(page.getByLabel('Jogo')).toBeDisabled();
+  await page.getByRole('radio', { name: 'Casual' }).click();
+  await page.getByLabel('Jogo').selectOption('scarlet-violet');
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('garchomp');
+  await page.locator('.tb-picker-grid button', { hasText: 'Garchomp' }).click();
+  await expect(page.getByLabel('Natureza (Stat Alignment)')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Atributos base' })).toBeVisible();
+  await page.getByLabel('Golpe 1').selectOption('earthquake');
+  await expect(page).toHaveURL(/\/teambuilder\/[zt][A-Za-z0-9_-]+$/);
+  await page.locator('.tb-slot--empty').first().click();
+  await expect(page.locator('.tb-suggestions li').first()).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath('teambuilder-casual.jpg'),
+    fullPage: true,
+    type: 'jpeg',
+    quality: 55,
+  });
+
+  await page.getByRole('radio', { name: 'Competitivo' }).click();
+  await expect(page.locator('.tb-slot:not(.tb-slot--empty)')).toHaveCount(1);
+  await expect(page.locator('.tb-slot-name').first()).toHaveText('Garchomp');
+
+  await page.getByRole('link', { name: 'Início' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
