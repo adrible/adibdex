@@ -13,6 +13,7 @@ const NationalDexPage = lazy(() => import('./pages/NationalDexPage'));
 const PokemonDetailPage = lazy(() => import('./pages/PokemonDetailPage'));
 const SpecialFormsPage = lazy(() => import('./pages/SpecialFormsPage'));
 const RegionalForms = lazy(() => import('./pages/RegionalForms'));
+const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -53,6 +54,7 @@ const App = () => (
               <Route path="/mega" element={<SpecialFormsPage key="mega" type="mega" />} />
               <Route path="/gmax" element={<SpecialFormsPage key="gmax" type="gmax" />} />
               <Route path="/regional-forms" element={<RegionalForms />} />
+              <Route path="/teambuilder/:code?" element={<TeamBuilderPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

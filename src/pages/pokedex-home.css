@@ -764,3 +764,6 @@ p.home-search-status {
     display: none;
   }
 }
+.home-screen-heading--tools {
+  margin-top: 28px;
+}

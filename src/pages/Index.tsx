@@ -76,6 +76,10 @@ const GMAX_SPRITES = [
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10202.png', // Gengar GMAX
 ];
 
+const TEAMBUILDER_SPRITES = [727, 812, 445].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms',
@@ -144,6 +148,17 @@ export default function Index() {
               <ChevronRight className="home-region-arrow" aria-hidden="true" />
             </Link>
           ))}
+        </div>
+        <div className="home-screen-heading home-screen-heading--tools">
+          <h2>{localized('Monte seu time', 'Build your team')}</h2>
+        </div>
+        <div className="home-region-grid">
+          <Link to="/teambuilder" className="home-region-button">
+            <StarterDisplay sprites={TEAMBUILDER_SPRITES} label="Team Builder" />
+            <h3>Team Builder</h3>
+            <span className="home-region-code">Pokémon Champions</span>
+            <ChevronRight className="home-region-arrow" aria-hidden="true" />
+          </Link>
         </div>
       </HomeSearch>
       <Changelog />

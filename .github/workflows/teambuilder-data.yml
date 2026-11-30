@@ -37,8 +37,6 @@ jobs:
           for f in public/data/teambuilder/*-usage.json; do
             [ -f "$f" ] && node -e "const u=require('./$f');console.log('$f', u.month, u.battles, 'battles,', Object.keys(u.pokemon).length, 'Pokémon; top:', Object.keys(u.pokemon).slice(0,8).join(', '))"
           done
-      - name: TEMP dump usage
-        run: for f in public/data/teambuilder/*-usage.json; do echo "DUMP $f"; gzip -9c "$f" | base64 -w0 | fold -w 3000 | sed 's/^/B64 /'; echo; done
       # Pull requests only check that generation works; scheduled and manual runs open a PR.
       - name: Open pull request
         if: github.event_name != 'pull_request'

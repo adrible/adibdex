@@ -1,0 +1,233 @@
+import { useMemo } from 'react';
+import { Sparkles, Trash2 } from 'lucide-react';
+import { localized } from '@/lib/language';
+import { spriteFor, type TbDex, type TbUsageEntry } from '@/features/teambuilder/data';
+import {
+  STAT_KEYS,
+  battleForm,
+  calcStats,
+  setSp,
+  spTotal,
+  type TeamMember,
+} from '@/features/teambuilder/team';
+import { TypeBadge } from '@/components/TypeBadge';
+import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, typeLabel } from './labels';
+
+interface Props {
+  dex: TbDex;
+  member: TeamMember;
+  usage: TbUsageEntry | undefined;
+  /** Items held by the other members (Item Clause). */
+  otherItems: Set<string>;
+  onChange: (member: TeamMember) => void;
+  onPopular: () => void;
+  onRemove: () => void;
+}
+
+export function MemberEditor({
+  dex,
+  member,
+  usage,
+  otherItems,
+  onChange,
+  onPopular,
+  onRemove,
+}: Props) {
+  const pokemon = dex.byId.get(member.species);
+  const form = battleForm(dex, member) ?? pokemon;
+  const share = (list: [string, number][] | undefined, id: string) =>
+    list?.find(([key]) => key === id)?.[1];
+
+  const moveOptions = useMemo(() => {
+    if (!pokemon) return { popular: [], rest: [] };
+    const popular = (usage?.moves ?? [])
+      .map(([id]) => id)
+      .filter((id) => pokemon.moves.includes(id));
+    const rest = pokemon.moves
+      .filter((id) => !popular.includes(id))
+      .sort((a, b) => dex.moves[a].name.localeCompare(dex.moves[b].name));
+    return { popular, rest };
+  }, [dex, pokemon, usage]);
+
+  const itemOptions = useMemo(() => {
+    const popular = (usage?.items ?? []).map(([id]) => id).filter((id) => dex.items[id]);
+    // Mega Stones only make sense on their own Pokémon.
+    const rest = Object.entries(dex.items)
+      .filter(
+        ([id, item]) =>
+          !popular.includes(id) &&
+          (!item.mega || item.mega.some((m) => dex.byId.get(m)?.base === member.species)),
+      )
+      .sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .map(([id]) => id);
+    return { popular, rest };
+  }, [dex, usage, member.species]);
+
+  if (!pokemon || !form) return null;
+  const stats = calcStats(form.stats, member.sp, member.nature);
+  const left = dex.rules.statPoints - spTotal(member.sp);
+  const update = (patch: Partial<TeamMember>) => onChange({ ...member, ...patch });
+
+  const moveLabel = (id: string) => {
+    const move = dex.moves[id];
+    const used = share(usage?.moves, id);
+    return `${move.name} · ${typeLabel(move.type)}${move.power ? ` · ${move.power}` : ''}${
+      used ? ` · ${percent(used)}` : ''
+    }`;
+  };
+
+  return (
+    <section className="tb-panel tb-editor" aria-labelledby="tb-editor-title">
+      <div className="tb-editor-head">
+        <img src={spriteFor(form.dexId)} alt="" />
+        <div>
+          <h3 id="tb-editor-title">{form.name}</h3>
+          <div className="tb-types">
+            {form.types.map((t) => (
+              <TypeBadge key={t} type={t.toLowerCase()} />
+            ))}
+          </div>
+        </div>
+        <div className="tb-editor-actions">
+          {usage && (
+            <button type="button" className="tb-button" onClick={onPopular}>
+              <Sparkles aria-hidden="true" />
+              {localized('Set mais usado', 'Most used set')}
+            </button>
+          )}
+          <button type="button" className="tb-button tb-button--quiet" onClick={onRemove}>
+            <Trash2 aria-hidden="true" />
+            {localized('Remover', 'Remove')}
+          </button>
+        </div>
+      </div>
+
+      <div className="tb-fields">
+        <label>
+          <span>{localized('Habilidade', 'Ability')}</span>
+          <select value={member.ability} onChange={(e) => update({ ability: e.target.value })}>
+            {pokemon.abilities.map((id) => (
+              <option key={id} value={id}>
+                {dex.abilities[id]?.name ?? id}
+                {share(usage?.abilities, id) ? ` · ${percent(share(usage?.abilities, id)!)}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>{localized('Item', 'Item')}</span>
+          <select value={member.item} onChange={(e) => update({ item: e.target.value })}>
+            <option value="">{localized('Nenhum', 'None')}</option>
+            {[
+              [localized('Mais usados', 'Most used'), itemOptions.popular],
+              [localized('Todos', 'All'), itemOptions.rest],
+            ].map(([label, ids]) =>
+              (ids as string[]).length ? (
+                <optgroup key={label as string} label={label as string}>
+                  {(ids as string[]).map((id) => (
+                    <option key={id} value={id}>
+                      {dex.items[id].name}
+                      {share(usage?.items, id) ? ` · ${percent(share(usage?.items, id)!)}` : ''}
+                      {otherItems.has(id) ? ` (${localized('repetido', 'duplicate')})` : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null,
+            )}
+          </select>
+        </label>
+        <label>
+          <span>{localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')}</span>
+          <select value={member.nature} onChange={(e) => update({ nature: e.target.value })}>
+            {NATURE_OPTIONS.map((id) => (
+              <option key={id} value={id}>
+                {natureLabel(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <fieldset className="tb-moves">
+        <legend>{localized('Golpes', 'Moves')}</legend>
+        {[0, 1, 2, 3].map((slot) => (
+          <select
+            key={slot}
+            aria-label={`${localized('Golpe', 'Move')} ${slot + 1}`}
+            value={member.moves[slot] ?? ''}
+            onChange={(e) => {
+              const moves = [...member.moves];
+              moves[slot] = e.target.value;
+              update({ moves: [...new Set(moves.filter(Boolean))] });
+            }}
+          >
+            <option value="">—</option>
+            {[
+              [localized('Mais usados', 'Most used'), moveOptions.popular],
+              [localized('Todos', 'All'), moveOptions.rest],
+            ].map(([label, ids]) =>
+              (ids as string[]).length ? (
+                <optgroup key={label as string} label={label as string}>
+                  {(ids as string[]).map((id) => (
+                    <option
+                      key={id}
+                      value={id}
+                      disabled={member.moves.includes(id) && member.moves[slot] !== id}
+                    >
+                      {moveLabel(id)}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null,
+            )}
+          </select>
+        ))}
+      </fieldset>
+
+      <fieldset className="tb-stats">
+        <legend>
+          Stat Points{' '}
+          <span className={left < 0 ? 'tb-bad' : ''}>
+            {localized(
+              `${left} de ${dex.rules.statPoints} livres`,
+              `${left} of ${dex.rules.statPoints} left`,
+            )}
+          </span>
+        </legend>
+        {STAT_KEYS.map((key, i) => (
+          <div key={key} className="tb-stat-row">
+            <span className="tb-stat-name">{STAT_LABELS[key]}</span>
+            <span className="tb-stat-base" title={localized('Base', 'Base')}>
+              {form.stats[i]}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={dex.rules.maxStatPoints}
+              value={member.sp[i]}
+              aria-label={`Stat Points ${STAT_LABELS[key]}`}
+              onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
+            />
+            <input
+              type="number"
+              min={0}
+              max={dex.rules.maxStatPoints}
+              value={member.sp[i]}
+              aria-label={`Stat Points ${STAT_LABELS[key]} (${localized('número', 'number')})`}
+              onChange={(e) => update({ sp: setSp(member.sp, i, Number(e.target.value)) })}
+            />
+            <strong className="tb-stat-total">{stats[i]}</strong>
+          </div>
+        ))}
+      </fieldset>
+      {form.id !== pokemon.id && (
+        <p className="tb-note">
+          {localized(
+            `Os atributos mostrados são de ${form.name}, que entra Mega Evoluindo.`,
+            `Stats shown are for ${form.name}, after Mega Evolving.`,
+          )}
+        </p>
+      )}
+    </section>
+  );
+}
