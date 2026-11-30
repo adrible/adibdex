@@ -107,6 +107,12 @@ describe('typed resource projections and failures', () => {
       catalog.entries.filter((p: { category: string }) => p.category === 'regional').length,
     );
     expect((await api.fetchAllMegaForms()).length).toBeGreaterThan(80);
+    // Regional forms never Mega Evolve or Gigantamax, so the filters must leave them out.
+    const regional = catalog.entries.filter((p: { category: string }) => p.category === 'regional');
+    expect(regional.some((p: { name: string }) => p.name === 'raichu-alola')).toBe(true);
+    expect(
+      regional.filter((p: { hasMega: boolean; hasGmax: boolean }) => p.hasMega || p.hasGmax),
+    ).toEqual([]);
     expect((await api.fetchAllGmaxForms()).length).toBeGreaterThan(30);
     expect(await api.fetchAllPokemonNames()).toHaveLength(NATIONAL_POKEDEX_SIZE);
     expect((await api.fetchPokemonListByRange(100, 110)).map((p) => p.id)).toEqual(

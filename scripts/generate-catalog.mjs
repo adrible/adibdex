@@ -190,8 +190,9 @@ for (const p of pokemon) {
     moveGames: [...(moveMap.get(p.id) || [])]
       .sort()
       .map((name) => gameSetId(moveGameMap.get(p.id).get(name))),
-    hasMega: megaSpecies.has(baseId),
-    hasGmax: gmaxSpecies.has(baseId),
+    // Regional forms never Mega Evolve or Gigantamax (Alolan Raichu has no Mega).
+    hasMega: category !== 'regional' && megaSpecies.has(baseId),
+    hasGmax: category !== 'regional' && gmaxSpecies.has(baseId),
     stats: { hp: s[1], attack: s[2], defense: s[3], spAtk: s[4], spDef: s[5], speed: s[6] },
     height: Number(p.height),
     weight: Number(p.weight),
