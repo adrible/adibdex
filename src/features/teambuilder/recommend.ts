@@ -126,6 +126,7 @@ export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): 
     tips.push({ id, reasons: [[`Cobre ${label(hits, 0)}`, `Covers ${label(hits, 1)}`]] });
   }
   // Never run out: strong attacks of other types, then useful status moves.
+  tips.splice(limit);
   const suggested = new Set([...tips.map((tip) => tip.id), ...member.moves]);
   const types = new Set([...known, ...tips.map((tip) => dex.moves[tip.id].type)]);
   for (const [id, move] of [...options].sort(
