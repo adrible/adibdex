@@ -1,6 +1,7 @@
 import { apiRequest } from './client';
 import { moveSchema, abilitySchema } from './schemas';
-import { fetchPokemonRaw } from './pokemon';
+import { fetchPokemonRaw, fetchSpeciesRaw } from './pokemon';
+import { extractIdFromUrl } from './client';
 import { VERSION_GROUP_NAMES } from '../pokemon/constants';
 import type { MoveByGame, MovesByVersionGroup } from '../pokemon/types';
 import { getSiteLanguage } from '@/lib/language';
@@ -101,8 +102,54 @@ export async function fetchPokemonMovesByGame(
     }
   }
 
+  // Pre-evolutions (up to two steps), in the same regional form when there is one: a move
+  // they learn in a game stays with the Pokémon after it evolves.
+  const previousMap = new Map<
+    string,
+    Map<string, { name: string; level: number; method: string; from: string }>
+  >();
+  try {
+    const suffix = /-(alola|galar|hisui|paldea)$/.exec(data.name)?.[0];
+    let speciesId = extractIdFromUrl(data.species.url);
+    for (let depth = 0; depth < 2; depth++) {
+      const species = await fetchSpeciesRaw(speciesId, signal);
+      if (!species.evolves_from_species) break;
+      speciesId = extractIdFromUrl(species.evolves_from_species.url);
+      const prevoSpecies = await fetchSpeciesRaw(speciesId, signal);
+      const variety =
+        (suffix && prevoSpecies.varieties.find((v) => v.pokemon.name.endsWith(suffix))?.pokemon) ||
+        prevoSpecies.varieties.find((v) => v.is_default)?.pokemon;
+      if (!variety) break;
+      const prevo = await fetchPokemonRaw(extractIdFromUrl(variety.url), signal);
+      const from = prevoSpecies.name.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      for (const m of prevo.moves)
+        for (const vg of m.version_group_details) {
+          const vgName = vg.version_group.name;
+          const own = groupMap.get(vgName);
+          if (!own) continue;
+          const learned = [...own.values()].some((list) =>
+            list.some((x) => x.name === m.move.name),
+          );
+          if (learned) continue;
+          if (!previousMap.has(vgName)) previousMap.set(vgName, new Map());
+          const map = previousMap.get(vgName)!;
+          if (!map.has(m.move.name))
+            map.set(m.move.name, {
+              name: m.move.name,
+              level: vg.level_learned_at,
+              method: vg.move_learn_method.name,
+              from,
+            });
+        }
+    }
+  } catch (error) {
+    // The Pokémon's own moves still show if a pre-evolution can't be loaded.
+    if (signal?.aborted) throw error;
+  }
+
   const allMoveNames = new Set<string>();
   for (const m of data.moves) allMoveNames.add(m.move.name);
+  for (const map of previousMap.values()) for (const name of map.keys()) allMoveNames.add(name);
 
   const moveNames = [...allMoveNames];
   const moveInfo = new Map<
@@ -173,6 +220,27 @@ export async function fetchPokemonMovesByGame(
         })
         .sort((a, b) => (method === 'level-up' ? a.level - b.level : a.name.localeCompare(b.name)));
     }
+    const previous = [...(previousMap.get(vgName)?.values() ?? [])]
+      .map((m) => {
+        const info = moveInfo.get(m.name);
+        return {
+          name: m.name,
+          type: info?.type || 'normal',
+          level: m.level,
+          method: m.method,
+          from: m.from,
+          damageClass: info?.damageClass || 'status',
+          power: info?.power ?? null,
+          accuracy: info?.accuracy ?? null,
+          pp: info?.pp ?? null,
+          priority: info?.priority ?? 0,
+          target: info?.target ?? 'selected-pokemon',
+          ailment: info?.ailment ?? null,
+          ailmentChance: info?.ailmentChance ?? null,
+          effectChance: info?.effectChance ?? null,
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
     return {
       versionGroup: vgName,
       versionGroupLabel: VERSION_GROUP_NAMES[vgName] || vgName.replace(/-/g, ' '),
@@ -180,6 +248,7 @@ export async function fetchPokemonMovesByGame(
       machine: buildMoves('machine'),
       egg: buildMoves('egg'),
       tutor: buildMoves('tutor'),
+      previous,
     };
   });
 }

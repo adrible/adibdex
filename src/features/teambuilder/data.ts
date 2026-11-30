@@ -20,6 +20,8 @@ export interface TbPokemon {
   tier: { singles?: string; doubles?: string };
   /** Not fully evolved: left out of the partner suggestions. */
   nfe?: boolean;
+  /** Moves only its pre-evolutions learn in this game: move → pre-evolution name. */
+  prevoMoves?: Record<string, string>;
   weight: number;
 }
 
@@ -67,6 +69,8 @@ export interface TbData {
   /** Games where Pokémon hold no items or have no abilities (Let's Go, Legends: Arceus). */
   noItems?: boolean;
   noAbilities?: boolean;
+  /** Generations 1 and 2 have no natures. */
+  noNatures?: boolean;
 }
 
 export type Share = [string, number];
@@ -188,6 +192,8 @@ export interface CasualData {
   nfe?: number[];
   /** Species obtainable in each game (regional Pokédex, encounters, evolutions, breeding). */
   available?: Record<string, number[]>;
+  /** Species → the species it evolves from. */
+  prevo?: Record<string, number>;
   /** Short English description of each ability. */
   abilities?: Record<string, string>;
 }
@@ -257,14 +263,37 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const nfe = new Set(casual.nfe);
   // Only the game's regional Pokédex, when the data has one for it.
   const regional = !anyGame && casual.available?.[game] ? new Set(casual.available[game]) : null;
+  const movesIn = (entry: CatalogPokemon) =>
+    [
+      ...new Set(
+        entry.moves
+          .filter((move) => anyGame || entry.moveGames[move]?.includes(game))
+          .map(toID)
+          .filter((move) => casual.moves[move]),
+      ),
+    ].sort();
+  const byName = new Map(catalog.map((entry) => [entry.name, entry]));
+  const defaultOf = new Map(
+    catalog.filter((e) => e.category === 'base').map((e) => [e.baseId ?? e.id, e]),
+  );
+  /** The pre-evolution entry, in the same regional form when there is one (Alolan Meowth). */
+  const prevoOf = (entry: CatalogPokemon) => {
+    const parent = casual.prevo?.[entry.baseId ?? entry.id];
+    if (!parent) return undefined;
+    const base = defaultOf.get(parent);
+    const suffix = /-(alola|galar|hisui|paldea)$/.exec(entry.name)?.[0];
+    return (suffix && base && byName.get(`${base.name}${suffix}`)) || base;
+  };
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
     if (regional && !regional.has(entry.baseId ?? entry.id)) continue;
-    const moves = entry.moves
-      .filter((move) => anyGame || entry.moveGames[move]?.includes(game))
-      .map(toID)
-      .filter((move) => casual.moves[move]);
+    const moves = movesIn(entry);
     if (!moves.length) continue;
+    // Moves learned before evolving (a Raichu that learned something as Pikachu keeps it).
+    const prevoMoves: Record<string, string> = {};
+    for (let prevo = prevoOf(entry), depth = 0; prevo && depth < 2; prevo = prevoOf(prevo), depth++)
+      for (const move of movesIn(prevo))
+        if (!moves.includes(move) && !prevoMoves[move]) prevoMoves[move] = capitalWords(prevo.name);
     const ids = entry.abilities.map(({ name }) => {
       const id = toID(name);
       abilities[id] = { name: capitalWords(name), desc: casual.abilities?.[id] };
@@ -278,7 +307,8 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       types: entry.types.map((t) => t[0].toUpperCase() + t.slice(1)),
       stats: [s.hp, s.attack, s.defense, s.spAtk, s.spDef, s.speed],
       abilities: noItems ? [] : ids,
-      moves: [...new Set(moves)].sort(),
+      moves,
+      ...(Object.keys(prevoMoves).length ? { prevoMoves } : {}),
       tier: {},
       ...(nfe.has(entry.id) ? { nfe: true } : {}),
       weight: entry.weight,
@@ -302,8 +332,13 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     items,
     noItems,
     noAbilities: noItems,
+    noNatures: !anyGame && generation < 3,
   });
 }
+
+/** Moves a Pokémon can use: its own, plus what its pre-evolutions learned (casual). */
+export const canLearn = (pokemon: TbPokemon, move: string) =>
+  pokemon.moves.includes(move) || !!pokemon.prevoMoves?.[move];
 
 export function useCasualSources(enabled: boolean) {
   const casual = useQuery({

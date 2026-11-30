@@ -62,6 +62,11 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
                   <img src={spriteFor(pokemon.dexId)} alt="" loading="lazy" />
                   <span>
                     <strong>{pokemon.name}</strong>
+                    <span className="tb-suggestion-types">
+                      {pokemon.types.map((t) => (
+                        <TypeBadge key={t} type={t.toLowerCase()} />
+                      ))}
+                    </span>
                     {reasons.map((reason) => (
                       <small key={reason[1]}>{pick(reason)}</small>
                     ))}
@@ -84,14 +89,17 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
           autoComplete="off"
         />
       </label>
-      {!query && usage && (
-        <p className="tb-note">
-          {localized(
-            `Ordenados pelo uso no ladder do Showdown (${monthLabel(usage.month)}).`,
-            `Sorted by Showdown ladder usage (${monthLabel(usage.month)}).`,
-          )}
-        </p>
-      )}
+      <p className="tb-note">
+        {usage && !query
+          ? localized(
+              `Ordenados pelo uso no ladder do Showdown (${monthLabel(usage.month)}). À esquerda, o total de atributos base; à direita, o uso.`,
+              `Sorted by Showdown ladder usage (${monthLabel(usage.month)}). Left: base stat total; right: usage.`,
+            )
+          : localized(
+              'O número no canto é o total de atributos base.',
+              'The number in the corner is the base stat total.',
+            )}
+      </p>
       <ul className="tb-picker-grid">
         {list.map((p) => (
           <li key={p.id}>
@@ -107,6 +115,12 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
                 {p.types.map((t) => (
                   <TypeBadge key={t} type={t.toLowerCase()} />
                 ))}
+              </span>
+              <span
+                className="tb-picker-total"
+                title={localized('Total de atributos base', 'Base stat total')}
+              >
+                {p.stats.reduce((a, b) => a + b, 0)}
               </span>
               {usage?.pokemon[p.id] && (
                 <span className="tb-picker-usage">{percent(usage.pokemon[p.id].usage)}</span>

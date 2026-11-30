@@ -196,7 +196,57 @@ describe('typed resource projections and failures', () => {
     expect(groups[1].versionGroupLabel).toBe('unknown game');
     expect(groups[1].machine).toHaveLength(1);
     expect(await api.fetchMoveDescription('tackle')).toBe('Chance 0%');
-    expect(fetch).toHaveBeenCalledTimes(2);
+    // The Pokémon, its species (for pre-evolutions) and the move.
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it('lists moves only its pre-evolution learns, in the same game', async () => {
+    const species = (name: string, id: number, from: number | null) => ({
+      name,
+      evolves_from_species: from ? resource('prevo', 'pokemon-species', from) : null,
+      evolution_chain: null,
+      varieties: [{ is_default: true, pokemon: resource(name, 'pokemon', id) }],
+    });
+    const pikachu = {
+      ...pokemon(25, 25, 'pikachu'),
+      moves: [
+        {
+          move: resource('thunder-wave', 'move'),
+          version_group_details: [
+            {
+              version_group: resource('red-blue', 'version-group'),
+              move_learn_method: resource('level-up', 'move-learn-method'),
+              level_learned_at: 9,
+            },
+          ],
+        },
+      ],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const body = url.includes('/pokemon-species/26')
+          ? species('raichu', 26, 25)
+          : url.includes('/pokemon-species/25')
+            ? species('pikachu', 25, null)
+            : url.includes('/pokemon/25')
+              ? pikachu
+              : url.includes('/pokemon/')
+                ? pokemon(26, 26, 'raichu')
+                : move;
+        return new Response(JSON.stringify(body));
+      }),
+    );
+    const api = await import('@/lib/pokeapi/moves');
+    const [redBlue] = await api.fetchPokemonMovesByGame(26);
+    expect(redBlue.previous).toEqual([
+      expect.objectContaining({
+        name: 'thunder-wave',
+        from: 'Pikachu',
+        level: 9,
+        method: 'level-up',
+      }),
+    ]);
+    expect(redBlue.levelUp.map((m) => m.name)).toEqual(['tackle']);
   });
   it('uses localized descriptions and distinguishes genuinely missing descriptions', async () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('pt-BR');

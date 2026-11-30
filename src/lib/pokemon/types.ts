@@ -81,6 +81,8 @@ export interface MoveByGame {
   ailment: string | null;
   ailmentChance: number | null;
   effectChance: number | null;
+  /** Learned only by this pre-evolution (the Pokémon keeps it after evolving). */
+  from?: string;
 }
 
 export interface MovesByVersionGroup {
@@ -90,6 +92,8 @@ export interface MovesByVersionGroup {
   machine: MoveByGame[];
   egg: MoveByGame[];
   tutor: MoveByGame[];
+  /** Moves the Pokémon doesn't learn, but its pre-evolutions do in this game. */
+  previous: MoveByGame[];
 }
 
 export interface EvolutionCondition {

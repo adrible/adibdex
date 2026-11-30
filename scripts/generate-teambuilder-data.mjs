@@ -558,6 +558,8 @@ try {
     items: casualItems,
     nfe,
     available,
+    // Species → the species it evolves from, for moves learned before evolving.
+    prevo: Object.fromEntries([...parent].sort((a, b) => a[0] - b[0])),
     // What each ability does (Showdown's short English text; PokeAPI has no Portuguese).
     abilities: Object.fromEntries(
       [...new Set(catalog.entries.flatMap((e) => e.abilities.map((a) => toID(a.name))))]

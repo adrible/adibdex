@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Sparkles, Trash2 } from 'lucide-react';
 import { localized } from '@/lib/language';
 import {
@@ -9,6 +10,7 @@ import {
   type TbUsageEntry,
 } from '@/features/teambuilder/data';
 import {
+  NATURES,
   STAT_KEYS,
   battleForm,
   calcStats,
@@ -97,14 +99,17 @@ export function MemberEditor({
     list?.find(([key]) => key === id)?.[1];
 
   const moveOptions = useMemo(() => {
-    if (!pokemon) return { popular: [], rest: [] };
+    if (!pokemon) return { popular: [], rest: [], previous: [] };
+    const byName = (a: string, b: string) => dex.moves[a].name.localeCompare(dex.moves[b].name);
     const popular = (usage?.moves ?? [])
       .map(([id]) => id)
       .filter((id) => pokemon.moves.includes(id));
-    const rest = pokemon.moves
-      .filter((id) => !popular.includes(id))
-      .sort((a, b) => dex.moves[a].name.localeCompare(dex.moves[b].name));
-    return { popular, rest };
+    const rest = pokemon.moves.filter((id) => !popular.includes(id)).sort(byName);
+    // Learned by a pre-evolution only: still usable if it learned them before evolving.
+    const previous = Object.keys(pokemon.prevoMoves ?? {})
+      .filter((id) => dex.moves[id])
+      .sort(byName);
+    return { popular, rest, previous };
   }, [dex, pokemon, usage]);
 
   const itemOptions = useMemo(() => {
@@ -123,6 +128,8 @@ export function MemberEditor({
 
   if (!pokemon || !form) return null;
   const competitive = mode === 'competitive';
+  const recommended = suggestNature(form);
+  const [plus, minus] = NATURES[member.nature] ?? [null, null];
   const stats = calcStats(form.stats, member.sp, member.nature);
   const left = dex.rules.statPoints - spTotal(member.sp);
   const update = (patch: Partial<TeamMember>) => onChange({ ...member, ...patch });
@@ -130,9 +137,10 @@ export function MemberEditor({
   const moveLabel = (id: string) => {
     const move = dex.moves[id];
     const used = share(usage?.moves, id);
+    const from = pokemon?.prevoMoves?.[id];
     return `${move.name} · ${typeLabel(move.type)}${move.power ? ` · ${move.power}` : ''}${
       used ? ` · ${percent(used)}` : ''
-    }`;
+    }${from ? ` · ${localized('como', 'as')} ${from}` : ''}`;
   };
 
   return (
@@ -146,6 +154,17 @@ export function MemberEditor({
               <TypeBadge key={t} type={t.toLowerCase()} />
             ))}
           </div>
+          <p className="tb-field-note tb-editor-facts">
+            {localized('Atributos', 'Stats')} {form.stats.reduce((a, b) => a + b, 0)} ·{' '}
+            {localized('Vel. base', 'Base Spe')} {form.stats[5]}
+            {usage
+              ? ` · ${localized('uso no ladder', 'ladder usage')} ${percent(usage.usage)}`
+              : ''}
+            {' · '}
+            <Link to={`/pokemon/${form.dexId}`} className="tb-inline-link">
+              {localized('ver na Pokédex', 'see in the Pokédex')}
+            </Link>
+          </p>
         </div>
         <div className="tb-editor-actions">
           {usage && (
@@ -204,16 +223,31 @@ export function MemberEditor({
             </select>
           </label>
         )}
-        {competitive && (
-          <label>
-            <span>{localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')}</span>
+        {!dex.noNatures && (
+          <label className="tb-field-wide">
+            <span>
+              {competitive
+                ? localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')
+                : localized('Natureza', 'Nature')}
+            </span>
             <select value={member.nature} onChange={(e) => update({ nature: e.target.value })}>
               {NATURE_OPTIONS.map((id) => (
                 <option key={id} value={id}>
                   {natureLabel(id)}
+                  {id === recommended ? ` · ${localized('recomendada', 'recommended')}` : ''}
                 </option>
               ))}
             </select>
+            {member.nature !== recommended && (
+              <button
+                type="button"
+                className="tb-link-button"
+                onClick={() => update({ nature: recommended })}
+              >
+                {localized('Usar a recomendada', 'Use the recommended one')}:{' '}
+                {natureLabel(recommended)}
+              </button>
+            )}
           </label>
         )}
       </div>
@@ -234,7 +268,16 @@ export function MemberEditor({
               <option value="">—</option>
               {[
                 [localized('Mais usados', 'Most used'), moveOptions.popular],
-                [localized('Todos', 'All'), moveOptions.rest],
+                [
+                  moveOptions.popular.length
+                    ? localized('Todos', 'All')
+                    : localized('Aprende', 'Learns'),
+                  moveOptions.rest,
+                ],
+                [
+                  localized('Aprendidos antes de evoluir', 'Learned before evolving'),
+                  moveOptions.previous,
+                ],
               ].map(([label, ids]) =>
                 (ids as string[]).length ? (
                   <optgroup key={label as string} label={label as string}>
@@ -252,7 +295,20 @@ export function MemberEditor({
               )}
             </select>
             {member.moves[slot] && dex.moves[member.moves[slot]] && (
-              <small className="tb-field-note">{moveDetails(dex.moves[member.moves[slot]])}</small>
+              <small className="tb-field-note">
+                {moveDetails(dex.moves[member.moves[slot]])}
+                {pokemon.prevoMoves?.[member.moves[slot]] && (
+                  <>
+                    {' · '}
+                    <em>
+                      {localized(
+                        `aprendido como ${pokemon.prevoMoves[member.moves[slot]]}, antes de evoluir`,
+                        `learned as ${pokemon.prevoMoves[member.moves[slot]]}, before evolving`,
+                      )}
+                    </em>
+                  </>
+                )}
+              </small>
             )}
           </div>
         ))}
@@ -356,15 +412,37 @@ export function MemberEditor({
         </fieldset>
       ) : (
         <div className="tb-stats">
-          <h4>{localized('Atributos base', 'Base stats')}</h4>
+          <h4>
+            {localized('Atributos base', 'Base stats')}{' '}
+            <span className="tb-heading-note">
+              {localized('total', 'total')} {form.stats.reduce((a, b) => a + b, 0)}
+            </span>
+          </h4>
           <p className="tb-field-note tb-training">
-            {localized('Natureza sugerida', 'Suggested nature')}:{' '}
-            <strong>{natureLabel(suggestNature(form))}</strong>.{' '}
+            {!dex.noNatures && (
+              <>
+                {localized('Natureza recomendada', 'Recommended nature')}:{' '}
+                <strong>{natureLabel(recommended)}</strong>.{' '}
+              </>
+            )}
             {localized('Treino (EVs)', 'Training (EVs)')}: {trainingLabel(form)}.
           </p>
           {STAT_KEYS.map((key, i) => (
             <div key={key} className="tb-base-row">
-              <span className="tb-stat-name">{STAT_LABELS[key]}</span>
+              <span
+                className="tb-stat-name"
+                title={
+                  key === plus
+                    ? localized('+10% pela natureza', '+10% from the nature')
+                    : key === minus
+                      ? localized('−10% pela natureza', '−10% from the nature')
+                      : undefined
+                }
+              >
+                {STAT_LABELS[key]}
+                {!dex.noNatures && key === plus && <span className="tb-up"> ↑</span>}
+                {!dex.noNatures && key === minus && <span className="tb-down"> ↓</span>}
+              </span>
               <span className="tb-base-bar" aria-hidden="true">
                 <i style={{ width: `${Math.min(100, (form.stats[i] / 200) * 100)}%` }} />
               </span>
