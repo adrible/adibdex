@@ -114,7 +114,8 @@ function drawBall(card: Image, cx: number, cy: number, r: number, faded: boolean
   const ring = r * 0.12;
   const sin = Math.sin(TILT);
   const cos = Math.cos(TILT);
-  const opacity = faded ? 0.28 : 1;
+  // Soft colors: the ball is a background, the Pokémon on it must stand out.
+  const opacity = faded ? 0.15 : 0.45;
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
     for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
       const tally = new Map<string, { rgb: [number, number, number]; n: number }>();
