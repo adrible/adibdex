@@ -173,9 +173,13 @@ export default function TeamBuilderPage() {
   const toolbar = (
     <>
       <div className="tb-top">
-        <Link to="/" className="tb-button tb-button--quiet tb-back">
+        <Link
+          to="/"
+          className="tb-button tb-back"
+          aria-label={localized('Início', 'Home')}
+          title={localized('Início', 'Home')}
+        >
           <ArrowLeft aria-hidden="true" />
-          {localized('Início', 'Home')}
         </Link>
         <h2>Team Builder</h2>
       </div>
