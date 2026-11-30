@@ -129,7 +129,10 @@ for (const move of pokemonMoves) {
 }
 const isMega = (name) => /-(mega|primal)(-|$)/.test(name);
 const isRegional = (name) =>
-  /-(alola|galar|hisui|paldea)(-|$)/.test(name) && !name.includes('-totem');
+  /-(alola|galar|hisui|paldea)(-|$)/.test(name) &&
+  !name.includes('-totem') &&
+  // Ash's Pikachu in caps ("pikachu-alola-cap") is a costume, not a regional form.
+  !name.endsWith('-cap');
 const megaSpecies = new Set(
   pokemon.filter((p) => isMega(p.identifier)).map((p) => Number(p.species_id)),
 );
@@ -190,8 +193,9 @@ for (const p of pokemon) {
     moveGames: [...(moveMap.get(p.id) || [])]
       .sort()
       .map((name) => gameSetId(moveGameMap.get(p.id).get(name))),
-    hasMega: megaSpecies.has(baseId),
-    hasGmax: gmaxSpecies.has(baseId),
+    // Regional forms never Mega Evolve or Gigantamax (Alolan Raichu has no Mega).
+    hasMega: category !== 'regional' && megaSpecies.has(baseId),
+    hasGmax: category !== 'regional' && gmaxSpecies.has(baseId),
     stats: { hp: s[1], attack: s[2], defense: s[3], spAtk: s[4], spDef: s[5], speed: s[6] },
     height: Number(p.height),
     weight: Number(p.weight),
