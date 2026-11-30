@@ -125,8 +125,66 @@ export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): 
   for (const { id, hits } of [...coverage.values()].sort((a, b) => b.score - a.score)) {
     tips.push({ id, reasons: [[`Cobre ${label(hits, 0)}`, `Covers ${label(hits, 1)}`]] });
   }
-  return tips.slice(0, limit);
+  // Never run out: strong attacks of other types, then useful status moves.
+  const suggested = new Set([...tips.map((tip) => tip.id), ...member.moves]);
+  const types = new Set([...known, ...tips.map((tip) => dex.moves[tip.id].type)]);
+  for (const [id, move] of [...options].sort(
+    (a, b) => strength(pokemon, b[1]) - strength(pokemon, a[1]),
+  )) {
+    if (tips.length >= limit) break;
+    if (suggested.has(id) || types.has(move.type)) continue;
+    tips.push({ id, reasons: [['Dano alto', 'High damage']] });
+    suggested.add(id);
+    types.add(move.type);
+  }
+  const physical = pokemon.stats[1] >= pokemon.stats[3];
+  for (const [ids, reason] of STATUS_TIPS(physical)) {
+    if (tips.length >= limit + 2) break;
+    const id = ids.find(
+      (candidate) => pokemon.moves.includes(candidate) && !suggested.has(candidate),
+    );
+    if (!id) continue;
+    if (ids.some((candidate) => member.moves.includes(candidate))) continue;
+    tips.push({ id, reasons: [reason] });
+    suggested.add(id);
+  }
+  return tips.slice(0, limit + 2);
 }
+
+/** Status moves worth having, best option of each group first. */
+const STATUS_TIPS = (physical: boolean): [string[], Reason][] => [
+  [
+    physical
+      ? ['swordsdance', 'dragondance', 'bulkup', 'shellsmash', 'howl']
+      : ['nastyplot', 'calmmind', 'quiverdance', 'shellsmash', 'growth'],
+    physical
+      ? ['Aumenta o Ataque', 'Raises Attack']
+      : ['Aumenta o Ataque Especial', 'Raises Sp. Atk'],
+  ],
+  [
+    [
+      'recover',
+      'roost',
+      'slackoff',
+      'softboiled',
+      'milkdrink',
+      'synthesis',
+      'moonlight',
+      'morningsun',
+      'shoreup',
+      'rest',
+    ],
+    ['Recupera PS', 'Restores HP'],
+  ],
+  [
+    ['willowisp', 'thunderwave', 'toxic', 'spore', 'sleeppowder', 'yawn'],
+    ['Causa um status', 'Inflicts a status'],
+  ],
+  [
+    ['protect', 'detect', 'substitute'],
+    ['Ganha tempo', 'Buys time'],
+  ],
+];
 
 /** A few held items that fit the Pokémon's stats and moves, if the game has them. */
 export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip[] {

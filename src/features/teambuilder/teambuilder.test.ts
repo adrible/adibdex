@@ -206,6 +206,11 @@ describe('casual mode', () => {
     expect(sv.moves[moves[0].id].type).toBe('Dragon');
     expect(moves.every((tip) => !['earthquake', 'gigaimpact'].includes(tip.id))).toBe(true);
     expect(moves.some((tip) => tip.reasons[0][1].startsWith('Covers'))).toBe(true);
+    // Even with everything covered there are always tips left (strong attacks, status moves).
+    garchomp.moves = ['earthquake', 'dragonclaw', 'stoneedge'];
+    const more = suggestMoves(sv, team, 0);
+    expect(more.length).toBeGreaterThanOrEqual(4);
+    expect(more.some((tip) => tip.id === 'swordsdance')).toBe(true);
     const items = suggestItems(sv, garchomp).map((tip) => tip.id);
     expect(items).toContain('lifeorb');
   });
