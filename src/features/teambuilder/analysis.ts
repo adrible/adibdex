@@ -1,3 +1,4 @@
+import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
 import type { TbDex, TbPokemon, TbUsage } from './data';
 import { battleForm, calcStats, type Team, type TeamMember } from './team';
 
@@ -350,8 +351,11 @@ export function suggestPartners(
     const added = holes.filter((row) => effectiveness(dex, row.type, pokemon.types) > 1);
     if (covered.length) {
       score += covered.length * 0.6;
-      const types = covered.map((row) => row.type).join(', ');
-      reasons.push([`Resiste a ${types}`, `Resists ${types}`]);
+      const en = covered.map((row) => row.type).join(', ');
+      const pt = covered
+        .map((row) => TYPE_TRANSLATIONS[row.type.toLowerCase()] ?? row.type)
+        .join(', ');
+      reasons.push([`Resiste a ${pt}`, `Resists ${en}`]);
     }
     score -= added.length * 0.6;
 
@@ -379,8 +383,12 @@ export function suggestPartners(
 
     if (stats) score += Math.min(stats.usage, 0.5);
     // Without ladder data, prefer sturdier Pokémon among those that fix the same holes.
-    if (team.mode === 'casual' && covered.length)
-      score += (pokemon.stats.reduce((a, b) => a + b, 0) / 600) * 0.8;
+    if (team.mode === 'casual') {
+      const total = pokemon.stats.reduce((a, b) => a + b, 0);
+      // Box legendaries (660+) would win every casual suggestion; leave them to the search.
+      if (total >= 660) continue;
+      if (covered.length) score += (Math.min(total, 600) / 600) * 0.8;
+    }
     if (reasons.length) results.push({ pokemon, score, reasons });
   }
   // One suggestion per species: keep the best of the base form and its Megas.

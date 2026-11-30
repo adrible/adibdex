@@ -123,8 +123,8 @@ export default function Index() {
             <strong>Team Builder</strong>
             <small>
               {localized(
-                'Monte e analise seu time · agora com Pokémon Champions',
-                'Build and analyze your team · now with Pokémon Champions',
+                'Monte seu time para qualquer jogo · destaque: Pokémon Champions',
+                'Build your team for any game · featuring Pokémon Champions',
               )}
             </small>
           </span>
