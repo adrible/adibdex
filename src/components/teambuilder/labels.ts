@@ -1,0 +1,36 @@
+import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
+import { localized } from '@/lib/language';
+import { NATURES, STAT_KEYS, type StatKey } from '@/features/teambuilder/team';
+
+export const STAT_LABELS: Record<StatKey, string> = {
+  hp: localized('PS', 'HP'),
+  atk: localized('Atq', 'Atk'),
+  def: localized('Def', 'Def'),
+  spa: localized('AtE', 'SpA'),
+  spd: localized('DfE', 'SpD'),
+  spe: localized('Vel', 'Spe'),
+};
+
+export const typeLabel = (type: string) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type;
+
+export const pick = (text: [string, string]) => localized(text[0], text[1]);
+
+export function natureLabel(id: string) {
+  const [plus, minus] = NATURES[id] ?? [null, null];
+  const name = id[0].toUpperCase() + id.slice(1);
+  return plus && minus
+    ? `${name} (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})`
+    : `${name} (${localized('neutra', 'neutral')})`;
+}
+
+export const NATURE_OPTIONS = Object.keys(NATURES).sort((a, b) => {
+  // Neutral natures last; the rest grouped by the raised stat.
+  const [pa] = NATURES[a];
+  const [pb] = NATURES[b];
+  const ia = pa ? STAT_KEYS.indexOf(pa) : 9;
+  const ib = pb ? STAT_KEYS.indexOf(pb) : 9;
+  return ia - ib || a.localeCompare(b);
+});
+
+export const percent = (share: number) =>
+  `${share >= 0.1 ? Math.round(share * 100) : (share * 100).toFixed(1)}%`;

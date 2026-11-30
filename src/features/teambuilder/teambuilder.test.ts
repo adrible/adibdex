@@ -1,0 +1,209 @@
+import { readFileSync } from 'node:fs';
+import {
+  casualDex,
+  indexData,
+  type CasualData,
+  type CatalogPokemon,
+  type TbData,
+  type TbUsage,
+} from './data';
+import {
+  commonThreats,
+  defensiveChart,
+  offensiveCoverage,
+  speedTiers,
+  suggestPartners,
+  teamRoles,
+  validate,
+} from './analysis';
+import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
+import { suggestItems, suggestMoves } from './recommend';
+import { decodeTeam, encodeTeam, moveTeam, teamToText, textToTeam } from './share';
+
+const dex = indexData(
+  JSON.parse(readFileSync('public/data/teambuilder/champions.json', 'utf8')) as TbData,
+);
+const usage = JSON.parse(
+  readFileSync('public/data/teambuilder/champions-vgc-usage.json', 'utf8'),
+) as TbUsage;
+const COMPETITIVE = { mode: 'competitive', format: 'vgc', game: 'champions' } as const;
+const get = (id: string) => {
+  const pokemon = dex.byId.get(id);
+  if (!pokemon) throw new Error(id);
+  return pokemon;
+};
+
+describe('Champions stats', () => {
+  it('uses the level 50 formula with Stat Points and no IVs', () => {
+    // Garchomp 108/130/95/80/85/102, Jolly, 32 Atk / 32 Spe / 2 HP.
+    const stats = calcStats(get('garchomp').stats, [2, 32, 0, 0, 0, 32], 'jolly');
+    expect(stats).toEqual([185, 182, 115, 90, 105, 169]);
+  });
+
+  it('keeps Stat Points within 32 per stat and 66 in total', () => {
+    let sp = setSp([0, 0, 0, 0, 0, 0], 0, 50);
+    expect(sp[0]).toBe(32);
+    sp = setSp(sp, 1, 32);
+    sp = setSp(sp, 2, 32);
+    expect(sp[2]).toBe(2);
+  });
+});
+
+describe('team analysis', () => {
+  const incineroar = memberFromPick(dex, get('incineroar'), usage.pokemon.incineroar);
+  const team: Team = { ...COMPETITIVE, members: [incineroar] };
+
+  it('fills the most used legal set from the ladder', () => {
+    expect(incineroar.ability).toBe('intimidate');
+    expect(incineroar.moves).toContain('fakeout');
+    expect(incineroar.moves).toHaveLength(4);
+    expect(incineroar.sp.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(66);
+  });
+
+  it('turns a picked Mega into its base form holding the stone', () => {
+    const member = memberFromPick(dex, get('charizardmegay'), usage.pokemon.charizardmegay);
+    expect(member.species).toBe('charizard');
+    expect(member.item).toBe('charizarditey');
+    expect(speedTiers(dex, { ...COMPETITIVE, members: [member] })[0].name).toBe('Charizard-Mega-Y');
+  });
+
+  it('reads types, abilities and roles', () => {
+    const chart = defensiveChart(dex, team);
+    expect(chart.find((r) => r.type === 'Water')?.values).toEqual([2]);
+    expect(chart.find((r) => r.type === 'Psychic')?.values).toEqual([0]);
+    const roles = teamRoles(dex, team);
+    expect(roles.find((r) => r.id === 'fakeout')?.members).toEqual([0]);
+    expect(roles.find((r) => r.id === 'intimidate')?.members).toEqual([0]);
+    expect(roles.some((r) => r.id === 'hazards')).toBe(false);
+    expect(offensiveCoverage(dex, team).find((r) => r.type === 'Grass')?.by).toContain('Fire');
+  });
+
+  it('applies Levitate and similar immunities', () => {
+    const rotom = newMember(get('rotomwash'));
+    rotom.ability = 'levitate';
+    const chart = defensiveChart(dex, { ...COMPETITIVE, members: [rotom] });
+    expect(chart.find((r) => r.type === 'Ground')?.values).toEqual([0]);
+  });
+
+  it('flags Species Clause, Item Clause and several Megas', () => {
+    const a = { ...newMember(get('garchomp')), item: 'garchompite' };
+    const b = { ...newMember(get('garchomp')), item: 'garchompite' };
+    const c = { ...newMember(get('charizard')), item: 'charizarditey' };
+    const texts = validate(dex, { ...COMPETITIVE, members: [a, b, c] }).map((w) => w.text[1]);
+    expect(texts.some((t) => t.includes('Species Clause'))).toBe(true);
+    expect(texts.some((t) => t.includes('Item Clause'))).toBe(true);
+    expect(texts.some((t) => t.includes('only one can Mega Evolve'))).toBe(true);
+  });
+
+  it('suggests partners and threats from ladder data', () => {
+    const suggestions = suggestPartners(dex, team, usage);
+    expect(suggestions.length).toBeGreaterThan(0);
+    expect(suggestions.every((s) => (s.pokemon.base ?? s.pokemon.id) !== 'incineroar')).toBe(true);
+    expect(new Set(suggestions.map((s) => s.pokemon.base ?? s.pokemon.id)).size).toBe(
+      suggestions.length,
+    );
+    expect(commonThreats(dex, team, usage).every((t) => t.hits.includes(0))).toBe(true);
+  });
+});
+
+describe('share links', () => {
+  const team: Team = {
+    ...COMPETITIVE,
+    format: 'bss',
+    members: [
+      memberFromPick(dex, get('incineroar'), usage.pokemon.incineroar),
+      memberFromPick(dex, get('garchomp'), usage.pokemon.garchomp),
+    ],
+  };
+
+  it('round-trips a team through the text form', () => {
+    expect(textToTeam(teamToText(team), dex)).toEqual(team);
+  });
+
+  it('round-trips through the link code', async () => {
+    const code = await encodeTeam(team);
+    expect(code).toMatch(/^[zt][A-Za-z0-9_-]+$/);
+    expect(await decodeTeam(code, dex)).toEqual(team);
+  });
+
+  it('drops what is not legal and ignores broken codes', async () => {
+    const text = '1~vgc~garchomp,notanitem,levitate,jolly,earthquake.fly.splash,40.40.0.0.0.0';
+    const decoded = textToTeam(text, dex)!;
+    expect(decoded.members[0].item).toBe('');
+    expect(decoded.members[0].ability).toBe('sandveil');
+    expect(decoded.members[0].moves).toEqual(['earthquake']);
+    expect(decoded.members[0].sp.slice(0, 2)).toEqual([32, 32]);
+    expect(await decodeTeam('z!!!', dex)).toBeNull();
+    expect(await decodeTeam('', dex)).toBeNull();
+  });
+});
+
+describe('casual mode', () => {
+  const raw = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
+  const catalog: CatalogPokemon[] = raw.entries.map(
+    (e: CatalogPokemon & { moveGames: number[] }) => ({
+      ...e,
+      moveGames: Object.fromEntries(e.moves.map((m, i) => [m, raw.gameSets[e.moveGames[i]]])),
+    }),
+  );
+  const casual = JSON.parse(
+    readFileSync('public/data/teambuilder/casual.json', 'utf8'),
+  ) as CasualData;
+  const sv = casualDex(catalog, casual, 'scarlet-violet');
+  const rb = casualDex(catalog, casual, 'red-blue');
+
+  it('limits Pokémon, moves and items to the chosen game', () => {
+    expect(rb.byId.has('charmander')).toBe(true);
+    expect(rb.byId.has('garchomp')).toBe(false);
+    expect(sv.byId.get('garchomp')?.moves).toContain('earthquake');
+    expect(rb.items.leftovers).toBeUndefined();
+    expect(sv.items.leftovers?.name).toBe('Leftovers');
+    expect(sv.moves.earthquake).toMatchObject({ type: 'Ground', category: 'Physical' });
+  });
+
+  it('analyses a casual team without competitive rules', () => {
+    const garchomp = newMember(sv.byId.get('garchomp')!);
+    garchomp.moves = ['earthquake', 'dragonclaw'];
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: [garchomp],
+    };
+    expect(teamRoles(sv, team)).toEqual([]);
+    expect(validate(sv, team).every((w) => w.level === 'warn')).toBe(true);
+    expect(speedTiers(sv, team)[0].speed).toBe(102);
+    expect(defensiveChart(sv, team).find((r) => r.type === 'Ice')?.values).toEqual([4]);
+    const suggestions = suggestPartners(sv, team, null);
+    expect(suggestions.length).toBeGreaterThan(0);
+    expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
+  });
+
+  it('recommends same-type and coverage moves and fitting items', () => {
+    const garchomp = newMember(sv.byId.get('garchomp')!);
+    garchomp.moves = ['earthquake'];
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: [garchomp],
+    };
+    const moves = suggestMoves(sv, team, 0);
+    expect(sv.moves[moves[0].id].type).toBe('Dragon');
+    expect(moves.every((tip) => !['earthquake', 'gigaimpact'].includes(tip.id))).toBe(true);
+    expect(moves.some((tip) => tip.reasons[0][1].startsWith('Covers'))).toBe(true);
+    const items = suggestItems(sv, garchomp).map((tip) => tip.id);
+    expect(items).toContain('lifeorb');
+  });
+
+  it('shares casual teams and carries members across modes', () => {
+    const member = newMember(sv.byId.get('garchomp')!);
+    member.moves = ['earthquake'];
+    const team: Team = { mode: 'casual', format: 'vgc', game: 'scarlet-violet', members: [member] };
+    expect(textToTeam(teamToText(team), sv)).toEqual(team);
+    const moved = moveTeam(team, { mode: 'competitive', format: 'vgc', game: 'champions' }, dex);
+    expect(moved.mode).toBe('competitive');
+    expect(moved.members[0].species).toBe('garchomp');
+    expect(moved.members[0].moves).toEqual(['earthquake']);
+  });
+});

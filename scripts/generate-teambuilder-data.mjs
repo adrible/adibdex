@@ -5,7 +5,8 @@
 // Smogon analyses and written sets are copyrighted and are intentionally not used.
 //
 // Usage:
-//   node scripts/generate-teambuilder-data.mjs [--ps-dir <checkout>] [--usage YYYY-MM | --no-usage]
+//   node scripts/generate-teambuilder-data.mjs [--ps-dir <dir>] [--pokeapi-dir <dir>]
+//     [--usage YYYY-MM | --no-usage]
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -235,7 +236,8 @@ const moves = Object.fromEntries(
         ...(m.terrain ? { terrain: m.terrain } : {}),
         ...(m.pseudoWeather ? { field: m.pseudoWeather } : {}),
         ...(m.sideCondition ? { side: m.sideCondition } : {}),
-        ...(m.boosts && m.target !== 'self' ? { boosts: m.boosts } : {}),
+        ...(m.boosts ? { boosts: m.boosts } : {}),
+        ...(m.heal || m.flags?.heal ? { heal: true } : {}),
         ...(m.self?.boosts ? { selfBoosts: m.self.boosts } : {}),
         ...(m.status ? { status: m.status } : {}),
         ...(m.secondary?.chance ? { secondary: m.secondary.chance } : {}),
@@ -328,6 +330,119 @@ async function fetchUsage(format, month) {
   };
 }
 
+// ---------- Casual mode (any game, PokeAPI only) ----------
+// Pokémon, learnsets and games come from catalog.json at runtime; this adds what the catalog
+// lacks: each move's type, power and category, and the held items with the generations
+// where they exist. Same PokeAPI revision as the catalog.
+const pokeapiRevision = /tree\/([a-f0-9]{40})/.exec(catalog.source)?.[1];
+if (!pokeapiRevision) throw new Error('catalog.json has no PokeAPI revision.');
+
+function parseCsv(text) {
+  const [header, ...lines] = text.trim().split(/\r?\n/);
+  const keys = header.split(',');
+  // These tables have no quoted fields with commas in the columns we read.
+  return lines.map((line) => Object.fromEntries(line.split(',').map((v, i) => [keys[i], v])));
+}
+
+async function checkoutPokeApi() {
+  const local = argValue('--pokeapi-dir');
+  if (local) return { dir: local, cleanup: async () => {} };
+  const dir = await mkdtemp(join(tmpdir(), 'adibdex-pokeapi-'));
+  const git = (...gitArgs) => execFileSync('git', gitArgs, { cwd: dir, stdio: 'pipe' });
+  git('init', '-q');
+  git('remote', 'add', 'origin', 'https://github.com/PokeAPI/pokeapi');
+  git('sparse-checkout', 'set', '--no-cone', '/data/v2/csv/*.csv');
+  git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', pokeapiRevision);
+  git('checkout', '-q', 'FETCH_HEAD');
+  return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
+}
+
+const HELD_CATEGORIES = new Set([5, 6, 7, 12, 13, 15, 17, 18, 19, 36, 42, 44, 45, 46]);
+const TARGETS = {
+  7: 'self',
+  9: 'allAdjacent',
+  11: 'allAdjacentFoes',
+  13: 'allies',
+  4: 'allySide',
+  6: 'foeSide',
+  12: 'all',
+};
+const CATEGORIES = { 1: 'Status', 2: 'Physical', 3: 'Special' };
+const ENGLISH = '9';
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+const pokeapi = await checkoutPokeApi();
+let casual;
+try {
+  const table = async (name) =>
+    parseCsv(await readFile(join(pokeapi.dir, 'data/v2/csv', `${name}.csv`), 'utf8'));
+  const [apiMoves, moveNames, apiTypes, apiItems, itemNames, itemGens, versionGroups] =
+    await Promise.all(
+      [
+        'moves',
+        'move_names',
+        'types',
+        'items',
+        'item_names',
+        'item_game_indices',
+        'version_groups',
+      ].map(table),
+    );
+  const typeName = new Map(apiTypes.map((t) => [t.id, capital(t.identifier)]));
+  const englishMove = new Map(
+    moveNames.filter((n) => n.local_language_id === ENGLISH).map((n) => [n.move_id, n.name]),
+  );
+  const englishItem = new Map(
+    itemNames.filter((n) => n.local_language_id === ENGLISH).map((n) => [n.item_id, n.name]),
+  );
+  const learnable = new Set(catalog.entries.flatMap((e) => e.moves.map(toID)));
+  const casualMoves = {};
+  for (const m of apiMoves) {
+    const id = toID(m.identifier);
+    if (!learnable.has(id) || !CATEGORIES[m.damage_class_id]) continue;
+    casualMoves[id] = {
+      name: englishMove.get(m.id) ?? m.identifier,
+      type: typeName.get(m.type_id),
+      category: CATEGORIES[m.damage_class_id],
+      power: Number(m.power) || 0,
+      accuracy: Number(m.accuracy) || 0,
+      pp: Number(m.pp) || 0,
+      priority: Number(m.priority) || 0,
+      target: TARGETS[m.target_id] ?? 'normal',
+    };
+  }
+  const gens = new Map();
+  for (const row of itemGens) {
+    if (!gens.has(row.item_id)) gens.set(row.item_id, new Set());
+    gens.get(row.item_id).add(Number(row.generation_id));
+  }
+  const casualItems = {};
+  for (const item of apiItems) {
+    const held =
+      HELD_CATEGORIES.has(Number(item.category_id)) ||
+      (item.category_id === '3' && item.identifier.endsWith('-berry'));
+    if (!held || !gens.has(item.id)) continue;
+    const id = toID(item.identifier);
+    casualItems[id] = {
+      name: englishItem.get(item.id) ?? item.identifier,
+      gens: [...gens.get(item.id)].sort((a, b) => a - b),
+      ...(item.category_id === '44' ? { mega: true } : {}),
+    };
+  }
+  casual = {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    source: `https://github.com/PokeAPI/pokeapi/tree/${pokeapiRevision}`,
+    games: Object.fromEntries(versionGroups.map((g) => [g.identifier, Number(g.generation_id)])),
+    types: TYPES,
+    chart,
+    moves: casualMoves,
+    items: casualItems,
+  };
+} finally {
+  await pokeapi.cleanup();
+}
+
 // ---------- Write ----------
 const directory = fileURLToPath(new URL('../public/data/teambuilder/', import.meta.url));
 await mkdir(directory, { recursive: true });
@@ -353,6 +468,8 @@ await writeJson(`${MOD}.json`, {
   abilities,
   items,
 });
+
+await writeJson('casual.json', casual);
 
 if (!args.includes('--no-usage')) {
   const month = argValue('--usage') || previousMonth();

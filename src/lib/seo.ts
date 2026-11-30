@@ -112,6 +112,15 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
           `Consulte tipos, atributos, habilidades, ataques por jogo e evoluções do Pokémon #${pokemonMatch[1]} na AdibDex.`,
           `View types, stats, abilities, moves by game, and evolution for Pokémon #${pokemonMatch[1]} in AdibDex.`,
         );
+  } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
+    title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
+    description = localized(
+      'Monte times para qualquer jogo de Pokémon e para Pokémon Champions (VGC e simples): fraquezas, cobertura, Stat Points, funções em duplas, velocidade e sugestões de parceiros.',
+      'Build teams for any Pokémon game and for Pokémon Champions (VGC and singles): weaknesses, coverage, Stat Points, doubles roles, speed and partner suggestions.',
+    );
+    canonicalPath = '/teambuilder';
+    // A shared team is a copy of the builder, not a page of its own.
+    indexable = path === '/teambuilder';
   } else if (path !== '/') indexable = false;
   const imageId = pokemonMatch ? pokemonMatch[1] : path === '/mega' ? '6' : '25';
   const image = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${imageId}.png`;

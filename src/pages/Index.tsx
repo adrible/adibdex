@@ -77,6 +77,10 @@ const GMAX_SPRITES = [
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10202.png', // Gengar GMAX
 ];
 
+const TEAMBUILDER_SPRITES = [727, 812, 445].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms',
@@ -110,6 +114,23 @@ export default function Index() {
             {localized('Novidades', "What's new")} <ChevronRight aria-hidden="true" />
           </a>
         </div>
+        <Link to="/teambuilder" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {TEAMBUILDER_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>Team Builder</strong>
+            <small>
+              {localized(
+                'Monte seu time para qualquer jogo · destaque: Pokémon Champions',
+                'Build your team for any game · featuring Pokémon Champions',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
         <div className="home-region-grid">
           <Link
             to="/national"

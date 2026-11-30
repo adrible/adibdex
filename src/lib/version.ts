@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Busca na tela inicial e fichas redesenhadas',
     titleEn: 'Home search and redesigned records',
     changes: [
+      'Team Builder: modo casual para qualquer jogo (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link.',
       'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
       'Busca por tipo em todas as listas; ataques são buscados a partir de 4 letras ou pelo nome completo.',
       'Linha evolutiva redesenhada, com o método atual de evolução em destaque.',
@@ -25,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
     ],
     changesEn: [
+      'Team Builder: casual mode for any game (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link itself.',
       'Home search with live results and a link to see everything in the National Pokédex.',
       'Search by type in every list; moves are searched from 4 letters or by their full name.',
       'Redesigned evolution chain, highlighting the current evolution method.',
