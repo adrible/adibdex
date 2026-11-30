@@ -27,8 +27,8 @@ export async function decodePng(bytes: Uint8Array): Promise<Image> {
     height = 0,
     depth = 8,
     type = 6;
-  let palette = new Uint8Array(0);
-  let alpha = new Uint8Array(0);
+  let palette: Uint8Array = new Uint8Array(0);
+  let alpha: Uint8Array = new Uint8Array(0);
   const idat: Uint8Array[] = [];
   for (let at = 8; at < bytes.length; ) {
     const length = view.getUint32(at);
