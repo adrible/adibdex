@@ -181,11 +181,14 @@ describe('casual mode', () => {
 
   it('limits Pokémon, moves and items to the chosen game', () => {
     expect(rb.byId.has('charmander')).toBe(true);
-    // FireRed/LeafGreen has move data for all 386, but only Kanto's 151 live there.
+    // FireRed/LeafGreen has move data for all 386, but Flygon can't be found there; the
+    // Sevii Islands bring Johto Pokémon, evolutions and breeding add Crobat and Pichu.
     const frlg = casualDex(catalog, casual, 'firered-leafgreen');
     expect(frlg.byId.has('dragonite')).toBe(true);
-    expect(frlg.byId.has('flygon')).toBe(false);
-    expect(frlg.pickable.length).toBeLessThanOrEqual(151);
+    for (const id of ['heracross', 'crobat', 'pichu', 'espeon'])
+      expect(frlg.byId.has(id)).toBe(true);
+    for (const id of ['flygon', 'aggron', 'togekiss']) expect(frlg.byId.has(id)).toBe(false);
+    expect(frlg.pickable.length).toBeGreaterThan(151);
     expect(rb.byId.has('garchomp')).toBe(false);
     expect(sv.byId.get('garchomp')?.moves).toContain('earthquake');
     expect(rb.items.leftovers).toBeUndefined();

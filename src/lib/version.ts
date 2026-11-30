@@ -14,7 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Team Builder, busca na tela inicial e fichas redesenhadas',
     titleEn: 'Team Builder, home search and redesigned records',
     changes: [
-      'Team Builder: modo casual para qualquer jogo, com a Pokédex regional de cada um (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link e no aparelho, com sugestões de golpes, itens, natureza e Stat Points.',
+      'Team Builder: modo casual para qualquer jogo, só com Pokémon que dá para obter nele (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link e no aparelho, com sugestões de golpes, itens, natureza e Stat Points.',
       'Filtro de jogos sem Red/Green e Blue japoneses, Colosseum e XD, que só repetiam dados de outros jogos.',
       'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
       'Busca por tipo em todas as listas; ataques são buscados a partir de 4 letras ou pelo nome completo.',
@@ -27,7 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
     ],
     changesEn: [
-      'Team Builder: casual mode for any game, using the regional Pokédex of each game (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
+      'Team Builder: casual mode for any game, only with Pokémon you can get in it (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
       'Game filter without the Japanese Red/Green and Blue, Colosseum and XD, which only repeated data from other games.',
       'Home search with live results and a link to see everything in the National Pokédex.',
       'Search by type in every list; moves are searched from 4 letters or by their full name.',
