@@ -27,7 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
     ],
     changesEn: [
-      'Team Builder: casual mode for any game, using each game's regional Pokédex (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
+      'Team Builder: casual mode for any game, using the regional Pokédex of each game (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
       'Game filter without the Japanese Red/Green and Blue, Colosseum and XD, which only repeated data from other games.',
       'Home search with live results and a link to see everything in the National Pokédex.',
       'Search by type in every list; moves are searched from 4 letters or by their full name.',
