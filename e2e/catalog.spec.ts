@@ -243,3 +243,25 @@ test('a shiny list opens the record in shiny and keeps it while browsing', async
   await cards(page).first().click();
   await expect(shiny).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('entering a list from the home grid starts a new search but keeps shiny', async ({ page }) => {
+  await page.goto('/national');
+  const search = page.getByRole('searchbox', {
+    name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque',
+  });
+  await search.fill('char');
+  await page.getByRole('button', { name: 'Shiny', exact: true }).click();
+  // Back from a record: the search is still there.
+  await cards(page).first().click();
+  await page.getByRole('button', { name: 'Voltar à lista' }).click();
+  await expect(search).toHaveValue('char');
+  // Through the home grid: a clean search, shiny kept.
+  await page.goto('/');
+  await page.locator('.home-region-button--national').click();
+  await expect(page).toHaveURL(/\/national$/);
+  await expect(search).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

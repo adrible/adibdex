@@ -1,6 +1,8 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { act, renderHook as baseRenderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCatalogView } from '@/features/catalog/use-catalog-view';
+import { FRESH_SEARCH_STATE, useCatalogView } from '@/features/catalog/use-catalog-view';
 import { DEFAULT_FILTERS } from '@/features/catalog/filter-state';
 import { viewStateKey } from '@/features/catalog/view-state';
 import { writeSessionJson, readSessionJson } from '@/lib/session-storage';
@@ -13,6 +15,17 @@ const pokemon: PokemonBasic[] = Array.from({ length: 151 }, (_, i) => ({
   spriteShiny: '',
   types: [i % 2 ? 'water' : 'fire'],
 }));
+function routerAt(state?: unknown) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <MemoryRouter initialEntries={[{ pathname: '/national', state }]}>{children}</MemoryRouter>
+    );
+  };
+}
+// The hook reads router state (fresh search from the home grid), so it always runs in a router.
+const renderHook = ((callback: never, options?: object) =>
+  baseRenderHook(callback, { wrapper: routerAt(), ...options })) as typeof baseRenderHook;
+
 beforeEach(() => {
   sessionStorage.clear();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
@@ -125,5 +138,25 @@ describe('shared catalog state', () => {
     });
     const { result } = renderHook(() => useCatalogView('gen-1', pokemon, true, false, false));
     expect(result.current.filtered).toHaveLength(151);
+  });
+
+  it('clears only the search when the home grid opens the list', () => {
+    const first = renderHook(() => useCatalogView('national', pokemon, true));
+    act(() => {
+      first.result.current.setSearch('pokemon-2');
+      first.result.current.setIsShiny(true);
+      first.result.current.setFilters({ ...DEFAULT_FILTERS, types: ['water'] });
+    });
+    first.unmount();
+    const fromHome = baseRenderHook(() => useCatalogView('national', pokemon, true), {
+      wrapper: routerAt(FRESH_SEARCH_STATE),
+    });
+    expect(fromHome.result.current.search).toBe('');
+    expect(fromHome.result.current.isShiny).toBe(true);
+    expect(fromHome.result.current.filters.types).toEqual(['water']);
+    fromHome.unmount();
+    // Coming back without the flag (e.g. from a record) restores the list as it was left.
+    const back = renderHook(() => useCatalogView('national', pokemon, true));
+    expect(back.result.current.isShiny).toBe(true);
   });
 });
