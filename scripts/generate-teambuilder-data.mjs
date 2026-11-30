@@ -421,12 +421,17 @@ try {
     const held =
       HELD_CATEGORIES.has(Number(item.category_id)) ||
       (item.category_id === '3' && item.identifier.endsWith('-berry'));
-    if (!held || !gens.has(item.id)) continue;
-    const id = toID(item.identifier);
+    // Z-Crystals have a bag item and a held item ("firium-z--held") without game indices;
+    // they only exist in Sun/Moon and Ultra Sun/Ultra Moon (generation 7).
+    const zCrystal = item.category_id === '46';
+    if (!held || (!gens.has(item.id) && !zCrystal)) continue;
+    const id = toID(item.identifier.replace(/--held$/, ''));
+    if (casualItems[id]) continue;
     casualItems[id] = {
-      name: englishItem.get(item.id) ?? item.identifier,
-      gens: [...gens.get(item.id)].sort((a, b) => a - b),
+      name: (englishItem.get(item.id) ?? item.identifier).replace(/ \(held\)$/i, ''),
+      gens: zCrystal ? [7] : [...gens.get(item.id)].sort((a, b) => a - b),
       ...(item.category_id === '44' ? { mega: true } : {}),
+      ...(zCrystal ? { z: true } : {}),
     };
   }
   casual = {

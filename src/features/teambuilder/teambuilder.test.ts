@@ -213,6 +213,13 @@ describe('casual mode', () => {
     expect(more.some((tip) => tip.id === 'swordsdance')).toBe(true);
     const items = suggestItems(sv, garchomp).map((tip) => tip.id);
     expect(items).toContain('lifeorb');
+    expect(items.some((id) => id.endsWith('iumz'))).toBe(false);
+    // Sun/Moon has Z-Crystals: Garchomp gets the one for its main attacking type.
+    const sm = casualDex(catalog, casual, 'sun-moon');
+    const smChomp = { ...newMember(sm.byId.get('garchomp')!), moves: ['earthquake'] };
+    expect(suggestItems(sm, smChomp)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'groundiumz' })]),
+    );
   });
 
   it('shares casual teams and carries members across modes', () => {

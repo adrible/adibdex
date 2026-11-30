@@ -227,6 +227,18 @@ export const STAT_TRANSLATIONS: Record<string, string> = {
   speed: localized('Velocidade', 'Speed'),
 };
 
+/**
+ * Version groups kept in the data but left out of game selectors and move tags: the
+ * Japanese Red/Green and Blue repeat Red/Blue, and Colosseum/XD only carry learnsets
+ * inherited from Ruby/Sapphire, which would look like each game's own Pokémon list.
+ */
+export const HIDDEN_VERSION_GROUPS: ReadonlySet<string> = new Set([
+  'red-green-japan',
+  'blue-japan',
+  'colosseum',
+  'xd',
+]);
+
 export const VERSION_GROUP_NAMES: Record<string, string> = {
   'red-green-japan': `Red / Green (${localized('Japão', 'Japan')})`,
   'blue-japan': `Blue (${localized('Japão', 'Japan')})`,

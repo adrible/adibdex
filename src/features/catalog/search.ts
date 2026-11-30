@@ -1,5 +1,5 @@
 import type { PokemonBasic } from '@/lib/pokemon/types';
-import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
+import { HIDDEN_VERSION_GROUPS, TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
 import { searchTypeName } from '@/lib/pokemon-search';
 
 /** Shorter queries only match a move by its full name, so "char" style prefixes stay readable. */
@@ -80,7 +80,10 @@ export function getMatchingMoveGames(pokemon: PokemonBasic, search: string, game
   if (!query) return [];
   return (pokemon.moves ?? [])
     .filter((move) => matchesMoveQuery(normalizeSearch(move), query))
-    .map((name) => ({ name, games: pokemon.moveGames?.[name] ?? [] }))
+    .map((name) => ({
+      name,
+      games: (pokemon.moveGames?.[name] ?? []).filter((g) => !HIDDEN_VERSION_GROUPS.has(g)),
+    }))
     .map((move) => ({ ...move, games: game ? move.games.filter((g) => g === game) : move.games }))
     .filter((move) => !game || move.games.length > 0);
 }
