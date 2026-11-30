@@ -57,6 +57,12 @@ O snapshot gerado em 29/11/2026 tem 1.216 registros. A revisão da fonte é de 2
 
 As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32 por atributo). Rode de novo a cada nova regulation e uma vez por mês para atualizar o uso.
 
+## Team Builder: link, aparelho e prévia
+
+- O time fica no próprio endereço (`/teambuilder/<código>`): texto compacto comprimido com deflate-raw e codificado em base64url (`src/lib/team-code.ts`). Não há servidor nem banco.
+- O último time também fica no `localStorage` do aparelho (`adibdex-teambuilder-last-v1`). Abrir `/teambuilder` sem código restaura esse time; "Recomeçar" apaga.
+- Prévia para apps de conversa (Cloudflare Pages Functions, em `functions/`): `teambuilder/[code].js` troca título, descrição e imagem do HTML ("Veja meu time no AdibDex" + nomes); `teambuilder-card/[code].js` desenha um PNG 1200×630 com os sprites em fila (`src/lib/png.ts`, sem dependências) e guarda em cache para sempre, já que o código é o próprio time. `teambuilder/index.js` dá a `/teambuilder` título e descrição próprios.
+
 ## Limites e manutenção
 
 - Cache de transporte: até 100 respostas tipadas/sem campos não utilizados, expiração em cinco minutos. Catálogo: uma resposta, uma hora. React Query mantém dados de tela separadamente, com coleta após inatividade.

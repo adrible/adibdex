@@ -116,7 +116,16 @@ export function CatalogBrowser({
               </p>
             )}
             {view.displayed.map((p) => (
-              <div key={p.id} style={{ contentVisibility: 'auto', containIntrinsicSize: '220px' }}>
+              // With every Pokémon on one page, cards off screen skip rendering. "auto" makes the
+              // browser remember each card's real height, so the page doesn't grow or jump.
+              <div
+                key={p.id}
+                style={
+                  view.showAll
+                    ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 220px' }
+                    : undefined
+                }
+              >
                 <PokemonCard
                   pokemon={p}
                   search={view.resultsSearch}

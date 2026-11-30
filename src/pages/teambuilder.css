@@ -740,3 +740,16 @@
 .tb-fields label {
   align-content: start;
 }
+/* Stat Points: the slider is the main control, the number box stays plain. */
+.tb-stat-row input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.tb-stat-row input[type='number']::-webkit-inner-spin-button,
+.tb-stat-row input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tb-training {
+  margin-bottom: 8px;
+}

@@ -186,3 +186,23 @@
 .dark .pokedex-filter-actions {
   background: hsl(214 40% 18%);
 }
+
+/* from pages/NotFound.tsx: the 404 screen goes dark too, the red shell stays. */
+.dark .dex404-screen {
+  --dex-ink: hsl(198 75% 84%);
+  color: hsl(198 75% 84%);
+  background-color: hsl(214 48% 12%);
+  background-image:
+    linear-gradient(hsl(195 90% 70% / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(195 90% 70% / 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.dark .dex404-screen-copy {
+  color: hsl(205 32% 66%);
+}
+.dark .dex404-face path {
+  stroke: hsl(198 75% 84%);
+}
+.dark .dex404-code {
+  text-shadow: none;
+}

@@ -5,7 +5,7 @@ import { normalizeSearch } from '@/features/catalog/search';
 import { spriteFor, type TbDex, type TbPokemon, type TbUsage } from '@/features/teambuilder/data';
 import type { Suggestion } from '@/features/teambuilder/analysis';
 import { TypeBadge } from '@/components/TypeBadge';
-import { percent, pick, typeLabel } from './labels';
+import { monthLabel, percent, pick, typeLabel } from './labels';
 
 interface Props {
   dex: TbDex;
@@ -87,8 +87,8 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
       {!query && usage && (
         <p className="tb-note">
           {localized(
-            `Ordenados pelo uso no ladder do Showdown (${usage.month}).`,
-            `Sorted by Showdown ladder usage (${usage.month}).`,
+            `Ordenados pelo uso no ladder do Showdown (${monthLabel(usage.month)}).`,
+            `Sorted by Showdown ladder usage (${monthLabel(usage.month)}).`,
           )}
         </p>
       )}

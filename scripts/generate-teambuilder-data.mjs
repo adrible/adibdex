@@ -204,7 +204,8 @@ const pokemon = species
     const b = s.baseStats;
     return {
       id: s.id,
-      name: s.name,
+      // "Charizard Mega Y" like the Pokédex, keeping hyphens that belong to the name (Ho-Oh).
+      name: s.forme ? `${s.baseSpecies} ${s.forme.replace(/-/g, ' ')}` : s.name,
       dexId: entry.id,
       ...(exact ? {} : { approxSprite: true }),
       ...(s.baseSpecies && s.baseSpecies !== s.name ? { base: toID(s.baseSpecies) } : {}),

@@ -21,6 +21,13 @@ export interface ItemTip {
 /** Moves with a heavy drawback that a simple "strongest move" pick should skip. */
 const AVOID = new Set([
   'hyperbeam',
+  'blastburn',
+  'hydrocannon',
+  'frenzyplant',
+  'rockwrecker',
+  'roaroftime',
+  'prismaticlaser',
+  'eternabeam',
   'gigaimpact',
   'explosion',
   'selfdestruct',
@@ -262,4 +269,95 @@ export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip
     ]);
   add('sitrusberry', ['Recupera PS quando fica fraco', 'Restores HP when low']);
   return tips.slice(0, limit);
+}
+
+export interface SpreadTip {
+  nature: string;
+  sp: [number, number, number, number, number, number];
+  label: Reason;
+  share?: number;
+}
+
+const SPREAD_KEY = /^([A-Za-z]+):(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d+)$/;
+
+/** How a Pokémon fights, from its base stats: attacker or wall, physical or special, fast. */
+export function statProfile(pokemon: TbPokemon) {
+  const [hp, atk, def, spa, spd, spe] = pokemon.stats;
+  const physical = atk >= spa;
+  const attack = Math.max(atk, spa);
+  const bulk = (hp + def + spd) / 3;
+  return { physical, attacker: attack >= bulk * 0.95 || attack >= 110, fast: spe >= 80, spe };
+}
+
+/** Keeps the attacking stat it uses and shores up the weaker defense. */
+function bulkyNature(pokemon: TbPokemon) {
+  const { physical } = statProfile(pokemon);
+  const plusDef = pokemon.stats[2] <= pokemon.stats[4];
+  return physical ? (plusDef ? 'impish' : 'careful') : plusDef ? 'bold' : 'calm';
+}
+
+/** Nature for the Pokémon's role: raise attack or Speed, lower the attacking stat it skips. */
+export function suggestNature(pokemon: TbPokemon) {
+  const { physical, attacker, fast } = statProfile(pokemon);
+  if (!attacker) return bulkyNature(pokemon);
+  return physical ? (fast ? 'jolly' : 'adamant') : fast ? 'timid' : 'modest';
+}
+
+/**
+ * Stat Point spreads for Pokémon Champions: the most used on the ladder first (aggregated
+ * numbers), then simple ones from the base stats.
+ */
+export function suggestSpreads(
+  pokemon: TbPokemon,
+  usage: [string, number][] | undefined,
+  doubles: boolean,
+  limit = 4,
+): SpreadTip[] {
+  const tips: SpreadTip[] = [];
+  const seen = new Set<string>();
+  const push = (tip: SpreadTip) => {
+    const key = `${tip.nature}|${tip.sp.join('.')}`;
+    if (seen.has(key) || tips.length >= limit) return;
+    seen.add(key);
+    tips.push(tip);
+  };
+  for (const [key, share] of usage ?? []) {
+    const match = SPREAD_KEY.exec(key);
+    if (!match) continue;
+    const sp = match.slice(2).map(Number) as SpreadTip['sp'];
+    if (sp.some((n) => n > 32) || sp.reduce((a, b) => a + b, 0) > 66) continue;
+    push({
+      nature: match[1].toLowerCase(),
+      sp,
+      share,
+      label: ['Mais usada no ladder', 'Most used on the ladder'],
+    });
+    if (tips.length >= 2) break;
+  }
+  const { physical, attacker, spe } = statProfile(pokemon);
+  const a = physical ? 1 : 3;
+  if (attacker) {
+    const sp: SpreadTip['sp'] = [2, 0, 0, 0, 0, 32];
+    sp[a] = 32;
+    push({
+      nature: suggestNature(pokemon),
+      sp,
+      label: ['Ataque e Velocidade no máximo', 'Max attack and Speed'],
+    });
+    if (doubles && spe <= 60) {
+      const room: SpreadTip['sp'] = [32, 0, 0, 0, 2, 0];
+      room[a] = 32;
+      push({
+        nature: physical ? 'brave' : 'quiet',
+        sp: room,
+        label: ['Para Trick Room (lento)', 'For Trick Room (slow)'],
+      });
+    }
+  }
+  push({
+    nature: bulkyNature(pokemon),
+    sp: [32, 0, 17, 0, 17, 0],
+    label: ['Resistente (PS e defesas)', 'Bulky (HP and defenses)'],
+  });
+  return tips;
 }
