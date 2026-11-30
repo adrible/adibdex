@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FRESH_SEARCH_STATE } from '@/features/catalog/use-catalog-view';
 import { GENERATIONS } from '@/lib/pokeapi';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { ChevronRight } from 'lucide-react';
@@ -131,7 +132,11 @@ export default function Index() {
           <ChevronRight className="home-tool-arrow" aria-hidden="true" />
         </Link>
         <div className="home-region-grid">
-          <Link to="/national" className="home-region-button home-region-button--national">
+          <Link
+            to="/national"
+            state={FRESH_SEARCH_STATE}
+            className="home-region-button home-region-button--national"
+          >
             <div className="home-starters">
               <NationalGlobe />
             </div>
@@ -140,7 +145,12 @@ export default function Index() {
             <ChevronRight className="home-region-arrow" aria-hidden="true" />
           </Link>
           {GENERATIONS.map((gen) => (
-            <Link key={gen.id} to={`/generation/${gen.id}`} className="home-region-button">
+            <Link
+              key={gen.id}
+              to={`/generation/${gen.id}`}
+              state={FRESH_SEARCH_STATE}
+              className="home-region-button"
+            >
               <StarterDisplay
                 sprites={REGION_STARTERS[gen.id === 10 ? 'Desconhecida' : gen.region] ?? []}
                 label={gen.region}
@@ -156,7 +166,7 @@ export default function Index() {
             </Link>
           ))}
           {SPECIAL_CATALOGS.map(({ path, label, sprites }) => (
-            <Link key={path} to={path} className="home-region-button">
+            <Link key={path} to={path} state={FRESH_SEARCH_STATE} className="home-region-button">
               <StarterDisplay sprites={sprites} label={label} />
               <h3>{label}</h3>
               <span className="home-region-code">
