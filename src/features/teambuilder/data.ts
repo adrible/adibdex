@@ -61,6 +61,9 @@ export interface TbData {
   moves: Record<string, TbMove>;
   abilities: Record<string, { name: string }>;
   items: Record<string, { name: string; mega?: string[] }>;
+  /** Games where Pokémon hold no items or have no abilities (Let's Go, Legends: Arceus). */
+  noItems?: boolean;
+  noAbilities?: boolean;
 }
 
 export type Share = [string, number];
@@ -200,6 +203,29 @@ export interface CatalogPokemon {
 }
 
 export const ALL_GAMES = 'all';
+
+/** Games without held items or abilities in battle. */
+const NO_HELD_ITEMS = new Set(['lets-go-pikachu-lets-go-eevee', 'legends-arceus']);
+/**
+ * Games left out of the casual selector: Japanese releases repeat Red/Blue, Colosseum and XD
+ * only carry learnsets inherited from Ruby/Sapphire, and the Scarlet/Violet DLCs keep their
+ * data inside Scarlet/Violet. Games with too few Pokémon in the data are hidden as well.
+ */
+const HIDDEN_GAMES = new Set(['red-green-japan', 'blue-japan', 'colosseum', 'xd', 'champions']);
+const MIN_GAME_POKEMON = 100;
+
+/** Games worth offering in casual mode, newest first, from what the catalog really has. */
+export function casualGames(catalog: CatalogPokemon[], order: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const entry of catalog) {
+    if (entry.category !== 'base' && entry.category !== 'regional') continue;
+    const games = new Set(Object.values(entry.moveGames).flat());
+    for (const game of games) counts.set(game, (counts.get(game) ?? 0) + 1);
+  }
+  return order
+    .filter((game) => !HIDDEN_GAMES.has(game) && (counts.get(game) ?? 0) >= MIN_GAME_POKEMON)
+    .reverse();
+}
 export const toID = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const capitalWords = (text: string) =>
   text
@@ -213,6 +239,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const generation = casual.games[game];
   const abilities: TbData['abilities'] = {};
   const pokemon: TbPokemon[] = [];
+  const noItems = NO_HELD_ITEMS.has(game);
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
     const moves = entry.moves
@@ -232,7 +259,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       dexId: entry.id,
       types: entry.types.map((t) => t[0].toUpperCase() + t.slice(1)),
       stats: [s.hp, s.attack, s.defense, s.spAtk, s.spDef, s.speed],
-      abilities: ids,
+      abilities: noItems ? [] : ids,
       moves: [...new Set(moves)].sort(),
       tier: {},
       weight: entry.weight,
@@ -240,7 +267,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   }
   const items = Object.fromEntries(
     Object.entries(casual.items)
-      .filter(([, item]) => anyGame || item.gens.includes(generation))
+      .filter(([, item]) => !noItems && (anyGame || item.gens.includes(generation)))
       .map(([id, item]) => [id, { name: item.name }]),
   );
   return indexData({
@@ -254,6 +281,8 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     moves: casual.moves,
     abilities,
     items,
+    noItems,
+    noAbilities: noItems,
   });
 }
 

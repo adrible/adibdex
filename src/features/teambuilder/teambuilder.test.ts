@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import {
   casualDex,
+  casualGames,
   indexData,
   type CasualData,
   type CatalogPokemon,
@@ -177,6 +178,19 @@ describe('casual mode', () => {
     const suggestions = suggestPartners(sv, team, null);
     expect(suggestions.length).toBeGreaterThan(0);
     expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
+  });
+
+  it('offers only games with enough data and drops items where there are none', () => {
+    const games = casualGames(catalog, Object.keys(casual.games));
+    expect(games).toContain('scarlet-violet');
+    expect(games).toContain('red-blue');
+    for (const hidden of ['blue-japan', 'colosseum', 'xd', 'the-teal-mask', 'champions'])
+      expect(games).not.toContain(hidden);
+    expect(games.indexOf('scarlet-violet')).toBeLessThan(games.indexOf('red-blue'));
+    const letsGo = casualDex(catalog, casual, 'lets-go-pikachu-lets-go-eevee');
+    expect(letsGo.noItems).toBe(true);
+    expect(Object.keys(letsGo.items)).toHaveLength(0);
+    expect(letsGo.byId.get('pikachu')?.abilities).toEqual([]);
   });
 
   it('recommends same-type and coverage moves and fitting items', () => {

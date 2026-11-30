@@ -7,6 +7,7 @@ import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import {
   ALL_GAMES,
   casualDex,
+  casualGames,
   spriteFor,
   useCasualSources,
   useTeamBuilderData,
@@ -39,10 +40,6 @@ import { TypeBadge } from '@/components/TypeBadge';
 import './teambuilder.css';
 
 const START: Team = { mode: 'competitive', format: 'vgc', game: 'champions', members: [] };
-/** Newest games first; Champions belongs to the competitive mode. */
-const CASUAL_GAMES = Object.keys(VERSION_GROUP_NAMES)
-  .filter((game) => game !== 'champions')
-  .reverse();
 
 export default function TeamBuilderPage() {
   const { code } = useParams();
@@ -67,6 +64,10 @@ export default function TeamBuilderPage() {
     [sources.catalog, sources.casual, team.game],
   );
   const dex: TbDex | undefined = competitive ? champions.data : casual;
+  const games = useMemo(
+    () => (sources.catalog ? casualGames(sources.catalog, Object.keys(VERSION_GROUP_NAMES)) : []),
+    [sources.catalog],
+  );
   const isError = competitive ? champions.isError : sources.isError;
 
   // Open a shared link: read its header first, then the team once that data is ready.
@@ -183,7 +184,7 @@ export default function TeamBuilderPage() {
             ) : (
               <select value={team.game} onChange={(e) => switchTo({ game: e.target.value })}>
                 <option value={ALL_GAMES}>{localized('Todos os jogos', 'All games')}</option>
-                {CASUAL_GAMES.map((game) => (
+                {games.map((game) => (
                   <option key={game} value={game}>
                     {VERSION_GROUP_NAMES[game]}
                   </option>
