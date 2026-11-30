@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { localized } from '@/lib/language';
-import { GENERATIONS, TYPE_TRANSLATIONS, VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
+import {
+  GENERATIONS,
+  HIDDEN_VERSION_GROUPS,
+  TYPE_TRANSLATIONS,
+  VERSION_GROUP_NAMES,
+} from '@/lib/pokemon/constants';
 import {
   STARTER_IDS,
   LEGENDARY_IDS,
@@ -184,7 +189,11 @@ const stringOptions = <T extends string>(values: readonly T[]) =>
 export const filtersSchema = z.object({
   game: z
     .string()
-    .refine((value) => value === '' || Object.hasOwn(VERSION_GROUP_NAMES, value))
+    .refine(
+      (value) =>
+        value === '' ||
+        (Object.hasOwn(VERSION_GROUP_NAMES, value) && !HIDDEN_VERSION_GROUPS.has(value)),
+    )
     .catch(''),
   types: stringOptions(ALL_TYPES).catch([]),
   weakTo: stringOptions(WEAKNESS_FILTER_TYPES).catch([]),

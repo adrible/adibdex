@@ -113,39 +113,43 @@ export function MemberEditor({
       </div>
 
       <div className="tb-fields">
-        <label>
-          <span>{localized('Habilidade', 'Ability')}</span>
-          <select value={member.ability} onChange={(e) => update({ ability: e.target.value })}>
-            {pokemon.abilities.map((id) => (
-              <option key={id} value={id}>
-                {dex.abilities[id]?.name ?? id}
-                {share(usage?.abilities, id) ? ` · ${percent(share(usage?.abilities, id)!)}` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{localized('Item', 'Item')}</span>
-          <select value={member.item} onChange={(e) => update({ item: e.target.value })}>
-            <option value="">{localized('Nenhum', 'None')}</option>
-            {[
-              [localized('Mais usados', 'Most used'), itemOptions.popular],
-              [localized('Todos', 'All'), itemOptions.rest],
-            ].map(([label, ids]) =>
-              (ids as string[]).length ? (
-                <optgroup key={label as string} label={label as string}>
-                  {(ids as string[]).map((id) => (
-                    <option key={id} value={id}>
-                      {dex.items[id].name}
-                      {share(usage?.items, id) ? ` · ${percent(share(usage?.items, id)!)}` : ''}
-                      {otherItems.has(id) ? ` (${localized('repetido', 'duplicate')})` : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null,
-            )}
-          </select>
-        </label>
+        {!dex.noAbilities && (
+          <label>
+            <span>{localized('Habilidade', 'Ability')}</span>
+            <select value={member.ability} onChange={(e) => update({ ability: e.target.value })}>
+              {pokemon.abilities.map((id) => (
+                <option key={id} value={id}>
+                  {dex.abilities[id]?.name ?? id}
+                  {share(usage?.abilities, id) ? ` · ${percent(share(usage?.abilities, id)!)}` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!dex.noItems && (
+          <label>
+            <span>{localized('Item', 'Item')}</span>
+            <select value={member.item} onChange={(e) => update({ item: e.target.value })}>
+              <option value="">{localized('Nenhum', 'None')}</option>
+              {[
+                [localized('Mais usados', 'Most used'), itemOptions.popular],
+                [localized('Todos', 'All'), itemOptions.rest],
+              ].map(([label, ids]) =>
+                (ids as string[]).length ? (
+                  <optgroup key={label as string} label={label as string}>
+                    {(ids as string[]).map((id) => (
+                      <option key={id} value={id}>
+                        {dex.items[id].name}
+                        {share(usage?.items, id) ? ` · ${percent(share(usage?.items, id)!)}` : ''}
+                        {otherItems.has(id) ? ` (${localized('repetido', 'duplicate')})` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null,
+              )}
+            </select>
+          </label>
+        )}
         {competitive && (
           <label>
             <span>{localized('Natureza (Stat Alignment)', 'Nature (Stat Alignment)')}</span>

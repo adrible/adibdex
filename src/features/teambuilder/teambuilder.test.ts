@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import {
   casualDex,
+  casualGames,
   indexData,
   type CasualData,
   type CatalogPokemon,
@@ -179,6 +180,19 @@ describe('casual mode', () => {
     expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
   });
 
+  it('offers only games with enough data and drops items where there are none', () => {
+    const games = casualGames(catalog, Object.keys(casual.games));
+    expect(games).toContain('scarlet-violet');
+    expect(games).toContain('red-blue');
+    for (const hidden of ['blue-japan', 'colosseum', 'xd', 'the-teal-mask', 'champions'])
+      expect(games).not.toContain(hidden);
+    expect(games.indexOf('scarlet-violet')).toBeLessThan(games.indexOf('red-blue'));
+    const letsGo = casualDex(catalog, casual, 'lets-go-pikachu-lets-go-eevee');
+    expect(letsGo.noItems).toBe(true);
+    expect(Object.keys(letsGo.items)).toHaveLength(0);
+    expect(letsGo.byId.get('pikachu')?.abilities).toEqual([]);
+  });
+
   it('recommends same-type and coverage moves and fitting items', () => {
     const garchomp = newMember(sv.byId.get('garchomp')!);
     garchomp.moves = ['earthquake'];
@@ -192,8 +206,20 @@ describe('casual mode', () => {
     expect(sv.moves[moves[0].id].type).toBe('Dragon');
     expect(moves.every((tip) => !['earthquake', 'gigaimpact'].includes(tip.id))).toBe(true);
     expect(moves.some((tip) => tip.reasons[0][1].startsWith('Covers'))).toBe(true);
+    // Even with everything covered there are always tips left (strong attacks, status moves).
+    garchomp.moves = ['earthquake', 'dragonclaw', 'stoneedge'];
+    const more = suggestMoves(sv, team, 0);
+    expect(more.length).toBeGreaterThanOrEqual(4);
+    expect(more.some((tip) => tip.id === 'swordsdance')).toBe(true);
     const items = suggestItems(sv, garchomp).map((tip) => tip.id);
     expect(items).toContain('lifeorb');
+    expect(items.some((id) => id.endsWith('iumz'))).toBe(false);
+    // Sun/Moon has Z-Crystals: Garchomp gets the one for its main attacking type.
+    const sm = casualDex(catalog, casual, 'sun-moon');
+    const smChomp = { ...newMember(sm.byId.get('garchomp')!), moves: ['earthquake'] };
+    expect(suggestItems(sm, smChomp)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'groundiumz' })]),
+    );
   });
 
   it('shares casual teams and carries members across modes', () => {
