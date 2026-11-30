@@ -7,7 +7,7 @@ test('team builder picks a Pokémon, fills the ladder set and keeps the team in 
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/');
-  await page.locator('a.home-region-button[href="/teambuilder"]').click();
+  await page.locator('a.home-tool-strip').click();
   await expect(page).toHaveURL(/\/teambuilder$/);
   await expect(page.getByRole('heading', { name: 'Team Builder' })).toBeVisible();
 

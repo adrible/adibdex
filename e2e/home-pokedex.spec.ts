@@ -9,7 +9,7 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const cards = page.locator('.home-region-button');
-    await expect(cards).toHaveCount(16);
+    await expect(cards).toHaveCount(15);
     const national = page.locator('a.home-region-button[href="/national"]');
     await expect(national.locator('svg.national-globe')).toHaveCount(1);
     await expect(national.locator('img')).toHaveCount(0);
@@ -79,7 +79,7 @@ test('home search swaps the region grid for live results and links to the full l
   await search.fill('fantasma');
   await expect(results.first()).toHaveAttribute('href', '/pokemon/92');
   await search.fill('');
-  await expect(page.locator('.home-region-button')).toHaveCount(16);
+  await expect(page.locator('.home-region-button')).toHaveCount(15);
   await search.fill('surf');
   await expect(results.first()).toBeVisible();
   await page.getByRole('link', { name: 'Ver todos na Pokédex Nacional' }).click();

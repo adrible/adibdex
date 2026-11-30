@@ -113,6 +113,23 @@ export default function Index() {
             {localized('Novidades', "What's new")} <ChevronRight aria-hidden="true" />
           </a>
         </div>
+        <Link to="/teambuilder" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {TEAMBUILDER_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>Team Builder</strong>
+            <small>
+              {localized(
+                'Monte e analise seu time · agora com Pokémon Champions',
+                'Build and analyze your team · now with Pokémon Champions',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
         <div className="home-region-grid">
           <Link to="/national" className="home-region-button home-region-button--national">
             <div className="home-starters">
@@ -148,17 +165,6 @@ export default function Index() {
               <ChevronRight className="home-region-arrow" aria-hidden="true" />
             </Link>
           ))}
-        </div>
-        <div className="home-screen-heading home-screen-heading--tools">
-          <h2>{localized('Monte seu time', 'Build your team')}</h2>
-        </div>
-        <div className="home-region-grid">
-          <Link to="/teambuilder" className="home-region-button">
-            <StarterDisplay sprites={TEAMBUILDER_SPRITES} label="Team Builder" />
-            <h3>Team Builder</h3>
-            <span className="home-region-code">Pokémon Champions</span>
-            <ChevronRight className="home-region-arrow" aria-hidden="true" />
-          </Link>
         </div>
       </HomeSearch>
       <Changelog />
