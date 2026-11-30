@@ -100,8 +100,6 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
               'The number in the corner is the base stat total.',
             )}
       </p>
-        </p>
-      )}
       <ul className="tb-picker-grid">
         {list.map((p) => (
           <li key={p.id}>
