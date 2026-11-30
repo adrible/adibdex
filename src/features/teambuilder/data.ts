@@ -62,7 +62,7 @@ export interface TbData {
   chart: Record<string, number[]>;
   pokemon: TbPokemon[];
   moves: Record<string, TbMove>;
-  abilities: Record<string, { name: string }>;
+  abilities: Record<string, { name: string; desc?: string }>;
   items: Record<string, { name: string; mega?: string[] }>;
   /** Games where Pokémon hold no items or have no abilities (Let's Go, Legends: Arceus). */
   noItems?: boolean;
@@ -186,6 +186,8 @@ export interface CasualData {
   items: Record<string, { name: string; gens: number[]; mega?: boolean }>;
   /** Catalog IDs of Pokémon that can still evolve. */
   nfe?: number[];
+  /** Short English description of each ability. */
+  abilities?: Record<string, string>;
 }
 
 export interface CatalogPokemon {
@@ -259,7 +261,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     if (!moves.length) continue;
     const ids = entry.abilities.map(({ name }) => {
       const id = toID(name);
-      abilities[id] = { name: capitalWords(name) };
+      abilities[id] = { name: capitalWords(name), desc: casual.abilities?.[id] };
       return id;
     });
     const s = entry.stats;
