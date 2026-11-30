@@ -270,7 +270,8 @@ export function MemberEditor({
                   >
                     <strong>+ {dex.moves[tip.id].name}</strong>
                     <small>
-                      {typeLabel(dex.moves[tip.id].type)} · {dex.moves[tip.id].power} ·{' '}
+                      {typeLabel(dex.moves[tip.id].type)} ·{' '}
+                      {dex.moves[tip.id].power ? `${dex.moves[tip.id].power} · ` : ''}
                       {tip.reasons.map(pick).join(' · ')}
                     </small>
                   </button>

@@ -21,6 +21,13 @@ export interface ItemTip {
 /** Moves with a heavy drawback that a simple "strongest move" pick should skip. */
 const AVOID = new Set([
   'hyperbeam',
+  'blastburn',
+  'hydrocannon',
+  'frenzyplant',
+  'rockwrecker',
+  'roaroftime',
+  'prismaticlaser',
+  'eternabeam',
   'gigaimpact',
   'explosion',
   'selfdestruct',

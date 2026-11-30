@@ -30,9 +30,6 @@ jobs:
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium webkit
       - run: npm run test:e2e
-      - name: TEMP screenshots
-        if: always()
-        run: for f in $(find test-results -name 'checkup-*.jpg'); do echo "SHOT $f"; base64 -w0 "$f" | fold -w 3000 | sed 's/^/B64 /'; echo; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

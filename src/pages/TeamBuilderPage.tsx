@@ -119,17 +119,29 @@ export default function TeamBuilderPage() {
     setReady(true);
   }, [pending, dex]);
 
-  // Keep the address in sync, so the current link is always the team.
+  // Keep the address (and this device) in sync, so the current link is always the team.
   useEffect(() => {
     if (!ready || pending) return;
-    const timer = window.setTimeout(async () => {
+    const sync = async () => {
       const next = team.members.length ? await encodeTeam(team) : undefined;
       saveLastTeam(next);
       if (next === lastCode.current) return;
       lastCode.current = next;
       navigate(next ? `/teambuilder/${next}` : '/teambuilder', { replace: true });
+    };
+    let done = false;
+    const timer = window.setTimeout(() => {
+      done = true;
+      void sync();
     }, 300);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      // Leaving right after a change: still remember it on this device.
+      if (!done)
+        void (team.members.length ? encodeTeam(team) : Promise.resolve(undefined)).then(
+          saveLastTeam,
+        );
+    };
   }, [team, ready, pending, navigate]);
 
   /** Switching mode or game keeps the members that exist in the new data. */
