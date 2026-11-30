@@ -89,7 +89,41 @@ export interface TbDex extends TbData {
   megaFor: (species: string, item: string) => TbPokemon | undefined;
 }
 
-export function indexData(data: TbData): TbDex {
+/** The order players know from the games (Showdown lists the types alphabetically). */
+const TYPE_ORDER = [
+  'Normal',
+  'Fire',
+  'Water',
+  'Grass',
+  'Electric',
+  'Ice',
+  'Fighting',
+  'Poison',
+  'Ground',
+  'Flying',
+  'Psychic',
+  'Bug',
+  'Rock',
+  'Ghost',
+  'Dragon',
+  'Dark',
+  'Steel',
+  'Fairy',
+];
+
+export function indexData(raw: TbData): TbDex {
+  const rank = (type: string) => {
+    const i = TYPE_ORDER.indexOf(type);
+    return i === -1 ? TYPE_ORDER.length : i;
+  };
+  const types = [...raw.types].sort((a, b) => rank(a) - rank(b));
+  const chart = Object.fromEntries(
+    Object.entries(raw.chart).map(([attack, row]) => [
+      attack,
+      types.map((defense) => row[raw.types.indexOf(defense)]),
+    ]),
+  );
+  const data = { ...raw, types, chart };
   const byId = new Map(data.pokemon.map((p) => [p.id, p]));
   const megas = new Map(
     data.pokemon.filter((p) => p.mega && p.stone).map((p) => [`${p.base}|${p.stone}`, p]),
