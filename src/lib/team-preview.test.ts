@@ -28,7 +28,7 @@ describe('team link preview', () => {
     ]);
   });
 
-  it('writes and reads PNGs and draws sprites in a row', async () => {
+  it('writes and reads PNGs and draws each member in a square slot', async () => {
     const sprite = createImage(8, 8, [0, 0, 0]);
     sprite.data.fill(0);
     fillRect(sprite, 2, 2, 4, 4, [255, 0, 0]);
@@ -41,7 +41,7 @@ describe('team link preview', () => {
     const reds = [];
     for (let i = 0; i < decoded.data.length; i += 4)
       if (decoded.data[i] === 255 && decoded.data[i + 1] === 0) reds.push(i);
-    // Two sprites, each a 4×4 square scaled ×4.
-    expect(reds.length).toBe(2 * 16 * 16);
+    // Two sprites, each a 4×4 square scaled ×3 inside its own slot.
+    expect(reds.length).toBe(2 * 12 * 12);
   });
 });

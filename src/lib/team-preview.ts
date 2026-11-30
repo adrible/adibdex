@@ -85,17 +85,39 @@ const SHELL_DARK: [number, number, number] = [123, 16, 22];
 const SCREEN: [number, number, number] = [164, 209, 231];
 const GRID: [number, number, number] = [180, 220, 238];
 const INK: [number, number, number] = [23, 45, 66];
+const LINE: [number, number, number] = [58, 96, 128];
+const TILE: [number, number, number] = [182, 220, 238];
 
-/** The Pokédex look: red shell top and bottom, blue screen with grid, sprites in a row. */
+export const TILE_SIZE = 196;
+export const TILE_GAP = 22;
+const BORDER = 5;
+
+/** Square outline, dashed for an empty slot (like the Team Builder). */
+function drawTile(card: Image, left: number, top: number, empty: boolean) {
+  if (!empty) fillRect(card, left, top, TILE_SIZE, TILE_SIZE, TILE);
+  const dash = (along: number) => !empty || Math.floor(along / 14) % 2 === 0;
+  for (let i = 0; i < TILE_SIZE; i++) {
+    if (!dash(i)) continue;
+    fillRect(card, left + i, top, 1, BORDER, LINE);
+    fillRect(card, left + i, top + TILE_SIZE - BORDER, 1, BORDER, LINE);
+    fillRect(card, left, top + i, BORDER, 1, LINE);
+    fillRect(card, left + TILE_SIZE - BORDER, top + i, BORDER, 1, LINE);
+  }
+}
+
+/**
+ * The Pokédex look: red shell top and bottom, blue screen with grid and the six team slots
+ * as squares (3 × 2), each Pokémon centered in its own; missing members leave dashed slots.
+ */
 export function drawTeamCard(sprites: Image[]): Image {
   const card = createImage(CARD_WIDTH, CARD_HEIGHT, SCREEN);
   for (let x = 0; x < CARD_WIDTH; x += 28) fillRect(card, x, 0, 1, CARD_HEIGHT, GRID);
   for (let y = 0; y < CARD_HEIGHT; y += 28) fillRect(card, 0, y, CARD_WIDTH, 1, GRID);
   fillRect(card, 0, 0, CARD_WIDTH, 84, SHELL);
+  fillRect(card, 0, 78, CARD_WIDTH, 6, SHELL_DARK);
   fillRect(card, 0, 84, CARD_WIDTH, 6, INK);
   fillRect(card, 0, CARD_HEIGHT - 84, CARD_WIDTH, 84, SHELL);
   fillRect(card, 0, CARD_HEIGHT - 90, CARD_WIDTH, 6, INK);
-  fillRect(card, 0, 78, CARD_WIDTH, 6, SHELL_DARK);
   // Three lights on the shell, like the device header.
   for (const [i, color] of [
     [0, [64, 214, 118]],
@@ -106,26 +128,28 @@ export function drawTeamCard(sprites: Image[]): Image {
     fillRect(card, CARD_WIDTH - 137 + i * 36, 33, 16, 16, color);
   }
 
-  const n = sprites.length;
-  if (!n) return card;
-  const screenTop = 90;
-  const screenHeight = CARD_HEIGHT - 180;
-  // Whole-number scale keeps the pixel art sharp: bigger when the team is small.
-  const slot = Math.floor((CARD_WIDTH - 48) / n);
-  for (let i = 0; i < n; i++) {
+  const columns = 3;
+  const gridWidth = columns * TILE_SIZE + (columns - 1) * TILE_GAP;
+  const gridHeight = 2 * TILE_SIZE + TILE_GAP;
+  const left0 = Math.floor((CARD_WIDTH - gridWidth) / 2);
+  const top0 = 90 + Math.floor((CARD_HEIGHT - 180 - gridHeight) / 2);
+  for (let i = 0; i < 6; i++) {
+    const left = left0 + (i % columns) * (TILE_SIZE + TILE_GAP);
+    const top = top0 + Math.floor(i / columns) * (TILE_SIZE + TILE_GAP);
     const sprite = sprites[i];
+    drawTile(card, left, top, !sprite);
+    if (!sprite) continue;
     const box = visibleBox(sprite);
-    const scale = Math.max(
-      1,
-      Math.min(
-        Math.floor((slot - 12) / box.width),
-        Math.floor((screenHeight - 60) / box.height),
-        4,
-      ),
+    const room = TILE_SIZE - 2 * BORDER - 16;
+    // Whole-number scale keeps the pixel art sharp.
+    const scale = Math.max(1, Math.min(Math.floor(room / Math.max(box.width, box.height)), 3));
+    drawScaled(
+      card,
+      sprite,
+      left + Math.floor((TILE_SIZE - box.width * scale) / 2) - box.x * scale,
+      top + Math.floor((TILE_SIZE - box.height * scale) / 2) - box.y * scale,
+      scale,
     );
-    const left = 24 + i * slot + Math.floor((slot - box.width * scale) / 2) - box.x * scale;
-    const top = screenTop + Math.floor((screenHeight - box.height * scale) / 2) - box.y * scale;
-    drawScaled(card, sprite, left, top, scale);
   }
   return card;
 }
