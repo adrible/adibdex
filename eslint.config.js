@@ -12,6 +12,16 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 'latest', globals: globals.node },
   },
   {
+    // Cloudflare Pages functions (Workers runtime).
+    ...js.configs.recommended,
+    files: ['functions/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.serviceworker, HTMLRewriter: 'readonly' },
+    },
+  },
+  {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
     languageOptions: {

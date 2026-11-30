@@ -1,3 +1,4 @@
+import { codeToText, textToCode } from '@/lib/team-code';
 import type { FormatId, StatTuple, TbDex } from './data';
 import { NATURES, TEAM_SIZE, newMember, setSp, type Team, type TeamMember } from './team';
 
@@ -77,42 +78,11 @@ export function moveTeam(team: Team, header: TeamHeader, dex: TbDex): Team {
   return textToTeam(text, dex) ?? { ...header, members: [] };
 }
 
-const toBase64Url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-
-const fromBase64Url = (text: string) =>
-  Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const body = new Response(new Uint8Array(bytes)).body!.pipeThrough(stream);
-  return new Uint8Array(await new Response(body).arrayBuffer());
-}
-
-const canCompress = () =>
-  typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
-
-export async function encodeTeam(team: Team): Promise<string> {
-  const bytes = new TextEncoder().encode(teamToText(team));
-  if (!canCompress()) return `t${toBase64Url(bytes)}`;
-  return `z${toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')))}`;
-}
+export const encodeTeam = (team: Team) => textToCode(teamToText(team));
 
 export async function decodeText(code: string): Promise<string | null> {
-  try {
-    const kind = code[0];
-    let bytes = fromBase64Url(code.slice(1));
-    if (kind === 'z') {
-      if (!canCompress()) return null;
-      bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
-    } else if (kind !== 't') return null;
-    const text = new TextDecoder().decode(bytes);
-    return readHeader(text) ? text : null;
-  } catch {
-    return null;
-  }
+  const text = await codeToText(code);
+  return text && readHeader(text) ? text : null;
 }
 
 export async function decodeTeam(code: string, dex: TbDex): Promise<Team | null> {
