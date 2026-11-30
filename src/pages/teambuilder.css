@@ -736,3 +736,7 @@
   line-height: 1.35;
   opacity: 0.85;
 }
+/* A note under one field must not stretch the field beside it. */
+.tb-fields label {
+  align-content: start;
+}
