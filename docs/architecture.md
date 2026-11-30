@@ -47,6 +47,16 @@ Para atualizar, execute `npm run data:update`. O script resolve o HEAD oficial u
 
 O snapshot gerado em 29/11/2026 tem 1.217 registros. A revisão da fonte é de 23/11/2026 e acrescenta os aprendizados de ataques de Legends: Z-A (`legends-za`), as habilidades de Golisopod Mega e Baxcalibur Mega e a correção do peso de Dipplin. Ao incluir um grupo de versões novo, adicione o nome dele em `VERSION_GROUP_NAMES`; o seletor de jogos só lista grupos com nome cadastrado. A descoberta de formas usa os identificadores oficiais de formas regionais, Mega/Primal e Gmax, incluindo `meowstic-male-mega` e `meowstic-female-mega`, sem depender de uma lista manual de slugs. Formas alternativas sem habilidade na fonte mantêm a lista vazia; não recebem habilidades inventadas ou herdadas automaticamente. O catálogo continua limitado às 1.025 espécies nacionais suportadas pelo produto; uma nova geração exige revisar esse limite. Um snapshot não acompanha publicações futuras sem regeneração e publicação.
 
+## Dados do Team Builder (Pokémon Champions)
+
+`npm run data:teambuilder` gera `public/data/teambuilder/champions.json` cruzando três fontes:
+
+- **Pokémon Showdown** (MIT), fixado por SHA em `PS_DATA_REVISION`: Pokémon legais, golpes aprendidos, golpes rebalanceados (PP no máximo 20), itens, habilidades e tabela de tipos do mod `champions`. O script baixa só `data/` por clone esparso e lê os arquivos TypeScript diretamente com o Node.
+- **Catálogo da PokeAPI** (`catalog.json`): cada Pokémon recebe o `dexId` do AdibDex, usado para nome e sprite. Os IDs do Showdown (`charizardmegax`) são comparados sem hífens com os da PokeAPI (`charizard-mega-x`); formas padrão usam o número da espécie, e `ALIASES` cobre as poucas exceções. Formas que não existem no catálogo (Rotom, Lycanroc etc.) recebem `approxSprite`. Diferenças de golpes em relação à PokeAPI aparecem como aviso, porque o Showdown costuma estar mais atualizado.
+- **Estatísticas de uso do Smogon** (números agregados do ladder; análises e sets escritos do Smogon não são usados): `champions-<formato>-usage.json` com uso, golpes, itens, habilidades, parceiros, spreads (natureza e Stat Points) e ameaças do mês anterior, no corte 1630. Use `--usage AAAA-MM` para outro mês ou `--no-usage` para pular. Se o download falhar, o arquivo anterior é mantido.
+
+As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32 por atributo). Rode de novo a cada nova regulation e uma vez por mês para atualizar o uso.
+
 ## Limites e manutenção
 
 - Cache de transporte: até 100 respostas tipadas/sem campos não utilizados, expiração em cinco minutos. Catálogo: uma resposta, uma hora. React Query mantém dados de tela separadamente, com coleta após inatividade.
