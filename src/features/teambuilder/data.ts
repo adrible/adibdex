@@ -18,6 +18,8 @@ export interface TbPokemon {
   abilities: string[];
   moves: string[];
   tier: { singles?: string; doubles?: string };
+  /** Not fully evolved: left out of the partner suggestions. */
+  nfe?: boolean;
   weight: number;
 }
 
@@ -182,6 +184,8 @@ export interface CasualData {
   chart: Record<string, number[]>;
   moves: Record<string, TbMove>;
   items: Record<string, { name: string; gens: number[]; mega?: boolean }>;
+  /** Catalog IDs of Pokémon that can still evolve. */
+  nfe?: number[];
 }
 
 export interface CatalogPokemon {
@@ -245,6 +249,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const abilities: TbData['abilities'] = {};
   const pokemon: TbPokemon[] = [];
   const noItems = NO_HELD_ITEMS.has(game);
+  const nfe = new Set(casual.nfe);
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
     const moves = entry.moves
@@ -267,6 +272,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       abilities: noItems ? [] : ids,
       moves: [...new Set(moves)].sort(),
       tier: {},
+      ...(nfe.has(entry.id) ? { nfe: true } : {}),
       weight: entry.weight,
     });
   }

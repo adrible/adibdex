@@ -298,7 +298,7 @@ export function suggestPartners(
   dex: TbDex,
   team: Team,
   usage: TbUsage | null | undefined,
-  limit = 6,
+  limit = 9,
 ): Suggestion[] {
   if (!team.members.length) return [];
   const taken = new Set(
@@ -329,7 +329,8 @@ export function suggestPartners(
 
   const results: Suggestion[] = [];
   for (const pokemon of candidates) {
-    if (taken.has(pokemon.base ?? pokemon.id)) continue;
+    // Only fully evolved Pokémon: a suggestion should be a finished team member.
+    if (pokemon.nfe || taken.has(pokemon.base ?? pokemon.id)) continue;
     const reasons: [string, string][] = [];
     let score = 0;
     const stats = usage?.pokemon[pokemon.id];

@@ -207,6 +207,7 @@ const pokemon = species
       moves: moves.sort(),
       tier: { singles: s.tier, doubles: s.doublesTier },
       ...(flatLegal(s) ? {} : { flatBanned: true }),
+      ...(s.evos?.length ? { nfe: true } : {}),
       weight: s.weightkg,
     };
   });
@@ -434,6 +435,20 @@ try {
       ...(zCrystal ? { z: true } : {}),
     };
   }
+  // Not fully evolved, per form (Galarian Corsola evolves, the regular one does not).
+  const defaultForm = new Map(
+    Object.entries(data.pokedex)
+      .filter(([, sp]) => !sp.forme && sp.num > 0)
+      .map(([, sp]) => [sp.num, sp]),
+  );
+  const nfe = catalog.entries
+    .filter((e) => e.category === 'base' || e.category === 'regional')
+    .filter((e) => {
+      const sp =
+        data.pokedex[toID(e.name)] ?? (e.category === 'base' ? defaultForm.get(e.id) : undefined);
+      return sp?.evos?.length;
+    })
+    .map((e) => e.id);
   casual = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -443,6 +458,7 @@ try {
     chart,
     moves: casualMoves,
     items: casualItems,
+    nfe,
   };
 } finally {
   await pokeapi.cleanup();
