@@ -6,10 +6,7 @@ test('shots tb casual prevo', async ({ page }, info) => {
   await page.getByRole('radio', { name: 'Casual' }).click();
   await page.getByLabel('Jogo').selectOption('scarlet-violet');
   await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('raichu');
-  await page
-    .locator('.tb-picker-grid button', { hasText: 'Raichu' })
-    .first()
-    .click();
+  await page.locator('.tb-picker-grid button', { hasText: 'Raichu' }).first().click();
   await page.waitForTimeout(500);
   await page.screenshot({
     path: info.outputPath('shot-casual.jpg'),
