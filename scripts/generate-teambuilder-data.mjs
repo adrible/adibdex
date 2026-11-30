@@ -392,18 +392,37 @@ let casual;
 try {
   const table = async (name) =>
     parseCsv(await readFile(join(pokeapi.dir, 'data/v2/csv', `${name}.csv`), 'utf8'));
-  const [apiMoves, moveNames, apiTypes, apiItems, itemNames, itemGens, versionGroups] =
-    await Promise.all(
-      [
-        'moves',
-        'move_names',
-        'types',
-        'items',
-        'item_names',
-        'item_game_indices',
-        'version_groups',
-      ].map(table),
-    );
+  const [
+    apiMoves,
+    moveNames,
+    apiTypes,
+    apiItems,
+    itemNames,
+    itemGens,
+    versionGroups,
+    dexGroups,
+    dexNumbers,
+    encounters,
+    versions,
+    apiPokemon,
+    apiSpecies,
+  ] = await Promise.all(
+    [
+      'moves',
+      'move_names',
+      'types',
+      'items',
+      'item_names',
+      'item_game_indices',
+      'version_groups',
+      'pokedex_version_groups',
+      'pokemon_dex_numbers',
+      'encounters',
+      'versions',
+      'pokemon',
+      'pokemon_species',
+    ].map(table),
+  );
   const typeName = new Map(apiTypes.map((t) => [t.id, capital(t.identifier)]));
   const englishMove = new Map(
     moveNames.filter((n) => n.local_language_id === ENGLISH).map((n) => [n.move_id, n.name]),
@@ -464,6 +483,70 @@ try {
       return sp?.evos?.length;
     })
     .map((e) => e.id);
+  // Species obtainable in each game without trading from another one: its regional
+  // Pokédex(es), every wild/gift/static encounter (FireRed/LeafGreen's Sevii Islands, Johto
+  // in post-game...), then what they evolve into and, from generation 2 on, what hatches from
+  // them, limited to species that existed in that generation.
+  const groupName = new Map(versionGroups.map((g) => [g.id, g.identifier]));
+  const groupGeneration = new Map(
+    versionGroups.map((g) => [g.identifier, Number(g.generation_id)]),
+  );
+  const versionGroup = new Map(versions.map((v) => [v.id, groupName.get(v.version_group_id)]));
+  const speciesOf = new Map(apiPokemon.map((p) => [p.id, Number(p.species_id)]));
+  const speciesGeneration = new Map(apiSpecies.map((s) => [Number(s.id), Number(s.generation_id)]));
+  const parent = new Map(
+    apiSpecies
+      .filter((s) => s.evolves_from_species_id)
+      .map((s) => [Number(s.id), Number(s.evolves_from_species_id)]),
+  );
+  const children = new Map();
+  for (const [child, from] of parent) {
+    if (!children.has(from)) children.set(from, []);
+    children.get(from).push(child);
+  }
+  const found = new Map();
+  const add = (game, species) => {
+    if (!game || !species) return;
+    if (!found.has(game)) found.set(game, new Set());
+    found.get(game).add(species);
+  };
+  const dexSpecies = new Map();
+  for (const row of dexNumbers) {
+    if (!dexSpecies.has(row.pokedex_id)) dexSpecies.set(row.pokedex_id, []);
+    dexSpecies.get(row.pokedex_id).push(Number(row.species_id));
+  }
+  for (const row of dexGroups)
+    for (const species of dexSpecies.get(row.pokedex_id) ?? [])
+      add(groupName.get(row.version_group_id), species);
+  for (const row of encounters)
+    add(versionGroup.get(row.version_id), speciesOf.get(row.pokemon_id));
+  // Their Pokédex already lists everything: no breeding, no evolutions outside of it.
+  const closedDex = new Set([
+    'lets-go-pikachu-lets-go-eevee',
+    'legends-arceus',
+    'legends-za',
+    'mega-dimension',
+    'champions',
+  ]);
+  const available = {};
+  for (const [game, species] of found) {
+    const generation = closedDex.has(game) ? 0 : groupGeneration.get(game);
+    const fits = (id) => (speciesGeneration.get(id) ?? 99) <= generation;
+    const queue = [...species];
+    while (queue.length) {
+      const id = queue.pop();
+      const next = [...(children.get(id) ?? [])];
+      if (generation >= 2 && parent.has(id)) next.push(parent.get(id));
+      for (const other of next)
+        if (fits(other) && !species.has(other)) {
+          species.add(other);
+          queue.push(other);
+        }
+    }
+    available[game] = [...species]
+      .filter((id) => closedDex.has(game) || fits(id))
+      .sort((a, b) => a - b);
+  }
   casual = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -474,6 +557,7 @@ try {
     moves: casualMoves,
     items: casualItems,
     nfe,
+    available,
     // What each ability does (Showdown's short English text; PokeAPI has no Portuguese).
     abilities: Object.fromEntries(
       [...new Set(catalog.entries.flatMap((e) => e.abilities.map((a) => toID(a.name))))]

@@ -753,3 +753,16 @@
 .tb-training {
   margin-bottom: 8px;
 }
+/* Every slot in a row has the same height, whether it shows one type or two. */
+.tb-slots > li {
+  display: flex;
+}
+.tb-slots .tb-slot {
+  height: 100%;
+}
+@media (max-width: 640px) {
+  .tb-slots .tb-types {
+    flex-direction: column;
+    align-items: center;
+  }
+}

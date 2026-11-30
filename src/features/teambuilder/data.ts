@@ -186,12 +186,15 @@ export interface CasualData {
   items: Record<string, { name: string; gens: number[]; mega?: boolean }>;
   /** Catalog IDs of Pokémon that can still evolve. */
   nfe?: number[];
+  /** Species obtainable in each game (regional Pokédex, encounters, evolutions, breeding). */
+  available?: Record<string, number[]>;
   /** Short English description of each ability. */
   abilities?: Record<string, string>;
 }
 
 export interface CatalogPokemon {
   id: number;
+  baseId?: number;
   name: string;
   category: 'base' | 'regional' | 'mega' | 'gmax';
   types: string[];
@@ -252,8 +255,11 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const pokemon: TbPokemon[] = [];
   const noItems = NO_HELD_ITEMS.has(game);
   const nfe = new Set(casual.nfe);
+  // Only the game's regional Pokédex, when the data has one for it.
+  const regional = !anyGame && casual.available?.[game] ? new Set(casual.available[game]) : null;
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
+    if (regional && !regional.has(entry.baseId ?? entry.id)) continue;
     const moves = entry.moves
       .filter((move) => anyGame || entry.moveGames[move]?.includes(game))
       .map(toID)

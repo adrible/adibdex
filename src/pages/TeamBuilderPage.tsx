@@ -272,8 +272,8 @@ export default function TeamBuilderPage() {
               `${team.format === 'vgc' ? 'VGC 2026 Reg M-C: doubles, bring 6 pick 4' : 'BSS Reg M-C: singles, bring 6 pick 3'}. Rules, Stat Points and ladder usage data.`,
             )
           : localized(
-              'Qualquer Pokémon, golpe e item do jogo escolhido, com análise de tipos e cobertura.',
-              'Any Pokémon, move and item from the chosen game, with type and coverage analysis.',
+              'Pokémon que dá para obter no jogo escolhido (sem trocar com outros jogos), com seus golpes e itens, análise de tipos e cobertura.',
+              'Pokémon you can get in the chosen game (without trading from other games), with its moves and items, type and coverage analysis.',
             )}
       </p>
     </>

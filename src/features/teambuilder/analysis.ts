@@ -291,8 +291,13 @@ export interface Suggestion {
 }
 
 /**
- * Partners for the current team: frequent teammates on the ladder, Pokémon that cover the
- * team's shared weaknesses and Pokémon that bring a missing role (by their popular moves).
+ * Partners for the current team, scored on what each one changes:
+ * - defense: resisting the types the team is weak to (weighted by how exposed it is) and not
+ *   piling up on the same weaknesses;
+ * - offense: same-type attacks that hit what the team can't hit yet;
+ * - balance: a new type rather than a repeated one, the attacking side (physical/special) and
+ *   Speed the team lacks, and the doubles roles it misses;
+ * - the ladder (competitive): frequent teammates and usage. Casual leans on base stats instead.
  */
 export function suggestPartners(
   dex: TbDex,
@@ -301,24 +306,39 @@ export function suggestPartners(
   limit = 9,
 ): Suggestion[] {
   if (!team.members.length) return [];
+  const forms = team.members.map((m) => battleForm(dex, m)).filter((f): f is TbPokemon => !!f);
   const taken = new Set(
     team.members.map((m) => {
       const p = dex.byId.get(m.species);
       return p?.base ?? p?.id;
     }),
   );
-  const holes = defensiveChart(dex, team).filter(
-    (row) => row.weak >= Math.min(2, team.members.length) && row.weak > row.resist,
+  const pt = (type: string) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type;
+
+  // How exposed the team is to each attacking type: weak members minus resisting ones.
+  const exposure = new Map(
+    defensiveChart(dex, team).map((row) => [
+      row.type,
+      row.values.reduce((sum, v) => sum + (v > 1 ? (v >= 4 ? 1.5 : 1) : v < 1 ? -1 : 0), 0),
+    ]),
   );
+  // Types the team can't hit super effectively: with its attacks, or its own types if no
+  // attacks were chosen yet.
+  const coverage = offensiveCoverage(dex, team);
+  const attacking = coverage.some((row) => row.by.length)
+    ? new Set(coverage.flatMap((row) => row.by))
+    : new Set(forms.flatMap((f) => f.types));
+  const openTypes = dex.types.filter(
+    (defense) => ![...attacking].some((attack) => effectiveness(dex, attack, [defense]) > 1),
+  );
+  const teamTypes = new Set(forms.flatMap((f) => f.types));
+  const physical = forms.filter((f) => f.stats[1] >= f.stats[3]).length;
+  const special = forms.length - physical;
+  const hasFast = forms.some((f) => f.stats[5] >= 100);
   const missing = teamRoles(dex, team).filter(
     (role) =>
       !role.members.length && ['fakeout', 'speed', 'intimidate', 'redirect'].includes(role.id),
   );
-  // Types no attack on the team hits super effectively (only once there are attacks).
-  const coverage = offensiveCoverage(dex, team);
-  const openTypes = coverage.some((row) => row.by.length)
-    ? coverage.filter((row) => !row.by.length).map((row) => row.type)
-    : [];
   const candidates = usage
     ? Object.keys(usage.pokemon)
         .map((id) => dex.byId.get(id))
@@ -331,10 +351,64 @@ export function suggestPartners(
   for (const pokemon of candidates) {
     // Only fully evolved Pokémon: a suggestion should be a finished team member.
     if (pokemon.nfe || taken.has(pokemon.base ?? pokemon.id)) continue;
+    const total = pokemon.stats.reduce((a, b) => a + b, 0);
+    // Box legendaries (660+) would win every casual suggestion; leave them to the search.
+    if (team.mode === 'casual' && total >= 660) continue;
     const reasons: [string, string][] = [];
     let score = 0;
     const stats = usage?.pokemon[pokemon.id];
 
+    // Defense: the best of its abilities against each attacking type.
+    const takes = (type: string) =>
+      Math.min(...pokemon.abilities.map((a) => defensiveMultiplier(dex, type, pokemon, a)));
+    const covers: string[] = [];
+    const stacks: string[] = [];
+    for (const [type, exposed] of exposure) {
+      const m = pokemon.abilities.length ? takes(type) : effectiveness(dex, type, pokemon.types);
+      if (exposed > 0 && m < 1) {
+        covers.push(type);
+        score += (m === 0 ? 0.8 : 0.6) * Math.min(exposed, 3);
+      }
+      if (m > 1 && exposed > 0) {
+        stacks.push(type);
+        score -= 0.5 * Math.min(exposed, 3) * (m >= 4 ? 1.5 : 1);
+      }
+    }
+    if (covers.length)
+      reasons.push([`Resiste a ${covers.map(pt).join(', ')}`, `Resists ${covers.join(', ')}`]);
+
+    // Offense: its own types hitting what the team can't.
+    const hits = openTypes.filter((defense) =>
+      pokemon.types.some((own) => effectiveness(dex, own, [defense]) > 1),
+    );
+    if (hits.length) {
+      score += hits.length * 0.35;
+      reasons.push([
+        `Seus golpes do mesmo tipo acertam ${hits.map(pt).join(', ')}`,
+        `Its same-type moves hit ${hits.join(', ')}`,
+      ]);
+    }
+
+    // Balance: new types, the attacking side and Speed the team lacks.
+    const repeated = pokemon.types.filter((t) => teamTypes.has(t)).length;
+    score -= repeated * 0.4;
+    const isPhysical = pokemon.stats[1] >= pokemon.stats[3];
+    const attack = Math.max(pokemon.stats[1], pokemon.stats[3]);
+    if (attack >= 100 && forms.length >= 2) {
+      if (!isPhysical && physical >= special + 2) {
+        score += 0.5;
+        reasons.push(['Ataque especial para equilibrar', 'Special attacker for balance']);
+      } else if (isPhysical && special >= physical + 2) {
+        score += 0.5;
+        reasons.push(['Ataque físico para equilibrar', 'Physical attacker for balance']);
+      }
+    }
+    if (!hasFast && pokemon.stats[5] >= 100) {
+      score += 0.4;
+      reasons.push(['Rápido, o time não tem', 'Fast, the team lacks Speed']);
+    }
+
+    // Ladder: frequent teammates (competitive).
     let partner = 0;
     for (const entry of usageOf) {
       const share = entry?.teammates.find(([id]) => id === pokemon.id)?.[1];
@@ -342,32 +416,15 @@ export function suggestPartners(
     }
     if (partner >= 0.1) {
       score += partner * 3;
-      reasons.push([
+      reasons.unshift([
         `Parceiro comum no ladder (${Math.round(partner * 100)}%)`,
         `Common ladder partner (${Math.round(partner * 100)}%)`,
       ]);
     }
 
-    const covered = holes.filter((row) => {
-      const m = Math.min(
-        ...pokemon.abilities.map((a) => defensiveMultiplier(dex, row.type, pokemon, a)),
-      );
-      return m < 1;
-    });
-    const added = holes.filter((row) => effectiveness(dex, row.type, pokemon.types) > 1);
-    if (covered.length) {
-      score += covered.length * 0.6;
-      const en = covered.map((row) => row.type).join(', ');
-      const pt = covered
-        .map((row) => TYPE_TRANSLATIONS[row.type.toLowerCase()] ?? row.type)
-        .join(', ');
-      reasons.push([`Resiste a ${pt}`, `Resists ${en}`]);
-    }
-    score -= added.length * 0.6;
-
     const roleNames = missing.filter((role) => {
-      const popular = new Set(stats?.moves.filter(([, s]) => s >= 0.3).map(([id]) => id));
       if (team.mode === 'casual') return false;
+      const popular = new Set(stats?.moves.filter(([, s]) => s >= 0.3).map(([id]) => id));
       const fake = {
         species: pokemon.id,
         item: '',
@@ -382,32 +439,17 @@ export function suggestPartners(
     });
     if (roleNames.length) {
       score += roleNames.length * 0.5;
-      const pt = roleNames.map((r) => r.label[0]).join(', ');
-      const en = roleNames.map((r) => r.label[1]).join(', ');
-      reasons.push([`Traz ${pt}`, `Brings ${en}`]);
-    }
-
-    const hitsOpen = openTypes.filter((defense) =>
-      pokemon.types.some((own) => effectiveness(dex, own, [defense]) > 1),
-    );
-    if (hitsOpen.length) {
-      score += hitsOpen.length * 0.3;
-      const pt = hitsOpen.map((type) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type).join(', ');
       reasons.push([
-        `Seus golpes do mesmo tipo acertam ${pt}`,
-        `Its same-type moves hit ${hitsOpen.join(', ')}`,
+        `Traz ${roleNames.map((r) => r.label[0]).join(', ')}`,
+        `Brings ${roleNames.map((r) => r.label[1]).join(', ')}`,
       ]);
     }
 
     if (stats) score += Math.min(stats.usage, 0.5);
-    // Without ladder data, prefer sturdier Pokémon among those that fix the same holes.
-    if (team.mode === 'casual') {
-      const total = pokemon.stats.reduce((a, b) => a + b, 0);
-      // Box legendaries (660+) would win every casual suggestion; leave them to the search.
-      if (total >= 660) continue;
-      if (covered.length) score += (Math.min(total, 600) / 600) * 0.8;
-    }
-    if (reasons.length) results.push({ pokemon, score, reasons });
+    // Without ladder data, prefer sturdier Pokémon among those that fit the same way.
+    if (team.mode === 'casual') score += (Math.min(total, 600) / 600) * 0.8;
+    if (stacks.length >= 2) score -= 0.5;
+    if (reasons.length && score > 0) results.push({ pokemon, score, reasons: reasons.slice(0, 3) });
   }
   // One suggestion per species: keep the best of the base form and its Megas.
   const seen = new Set<string>();

@@ -10,6 +10,7 @@ import {
 } from './data';
 import {
   commonThreats,
+  effectiveness,
   defensiveChart,
   offensiveCoverage,
   speedTiers,
@@ -180,6 +181,14 @@ describe('casual mode', () => {
 
   it('limits Pokémon, moves and items to the chosen game', () => {
     expect(rb.byId.has('charmander')).toBe(true);
+    // FireRed/LeafGreen has move data for all 386, but Flygon can't be found there; the
+    // Sevii Islands bring Johto Pokémon, evolutions and breeding add Crobat and Pichu.
+    const frlg = casualDex(catalog, casual, 'firered-leafgreen');
+    expect(frlg.byId.has('dragonite')).toBe(true);
+    for (const id of ['heracross', 'crobat', 'pichu', 'espeon'])
+      expect(frlg.byId.has(id)).toBe(true);
+    for (const id of ['flygon', 'aggron', 'togekiss']) expect(frlg.byId.has(id)).toBe(false);
+    expect(frlg.pickable.length).toBeGreaterThan(151);
     expect(rb.byId.has('garchomp')).toBe(false);
     expect(sv.byId.get('garchomp')?.moves).toContain('earthquake');
     expect(rb.items.leftovers).toBeUndefined();
@@ -206,6 +215,15 @@ describe('casual mode', () => {
     expect(sv.byId.get('charmeleon')?.nfe).toBe(true);
     expect(sv.byId.get('corsola')?.nfe).toBeUndefined();
     expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
+    // Garchomp is weak to Ice (×4), Dragon and Fairy: the best partners cover that, and none
+    // repeats the ×4 Ice weakness.
+    for (const { pokemon } of suggestions.slice(0, 3))
+      expect(['Ice', 'Dragon', 'Fairy'].some((t) => effectiveness(sv, t, pokemon.types) < 1)).toBe(
+        true,
+      );
+    expect(suggestions.every(({ pokemon }) => effectiveness(sv, 'Ice', pokemon.types) < 4)).toBe(
+      true,
+    );
   });
 
   it('offers only games with enough data and drops items where there are none', () => {
