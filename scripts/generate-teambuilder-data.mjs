@@ -46,7 +46,14 @@ async function checkoutShowdown() {
   const git = (...gitArgs) => execFileSync('git', gitArgs, { cwd: dir, stdio: 'pipe' });
   git('init', '-q');
   git('remote', 'add', 'origin', 'https://github.com/smogon/pokemon-showdown');
-  git('sparse-checkout', 'set', '--no-cone', '/data/*.ts', `/data/mods/${MOD}/*.ts`);
+  git(
+    'sparse-checkout',
+    'set',
+    '--no-cone',
+    '/data/*.ts',
+    '/data/text/*.ts',
+    `/data/mods/${MOD}/*.ts`,
+  );
   git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', PS_REVISION);
   git('checkout', '-q', 'FETCH_HEAD');
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
@@ -95,6 +102,7 @@ try {
     typechart,
     formats: merge(formatsData, modFormats),
     learnsets: { ...learnsets, ...modLearnsets },
+    abilityText: await load(psDir, 'text/abilities.ts'),
   };
 } finally {
   await cleanup();
@@ -207,6 +215,7 @@ const pokemon = species
       moves: moves.sort(),
       tier: { singles: s.tier, doubles: s.doublesTier },
       ...(flatLegal(s) ? {} : { flatBanned: true }),
+      ...(s.evos?.length ? { nfe: true } : {}),
       weight: s.weightkg,
     };
   });
@@ -247,7 +256,13 @@ const moves = Object.fromEntries(
 );
 
 const abilities = Object.fromEntries(
-  [...usedAbilities].sort().map((id) => [id, { name: data.abilities[id]?.name ?? id }]),
+  [...usedAbilities].sort().map((id) => [
+    id,
+    {
+      name: data.abilities[id]?.name ?? id,
+      ...(data.abilityText[id]?.shortDesc ? { desc: data.abilityText[id].shortDesc } : {}),
+    },
+  ]),
 );
 
 const items = Object.fromEntries(
@@ -434,6 +449,20 @@ try {
       ...(zCrystal ? { z: true } : {}),
     };
   }
+  // Not fully evolved, per form (Galarian Corsola evolves, the regular one does not).
+  const defaultForm = new Map(
+    Object.entries(data.pokedex)
+      .filter(([, sp]) => !sp.forme && sp.num > 0)
+      .map(([, sp]) => [sp.num, sp]),
+  );
+  const nfe = catalog.entries
+    .filter((e) => e.category === 'base' || e.category === 'regional')
+    .filter((e) => {
+      const sp =
+        data.pokedex[toID(e.name)] ?? (e.category === 'base' ? defaultForm.get(e.id) : undefined);
+      return sp?.evos?.length;
+    })
+    .map((e) => e.id);
   casual = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -443,6 +472,14 @@ try {
     chart,
     moves: casualMoves,
     items: casualItems,
+    nfe,
+    // What each ability does (Showdown's short English text; PokeAPI has no Portuguese).
+    abilities: Object.fromEntries(
+      [...new Set(catalog.entries.flatMap((e) => e.abilities.map((a) => toID(a.name))))]
+        .sort()
+        .filter((id) => data.abilityText[id]?.shortDesc)
+        .map((id) => [id, data.abilityText[id].shortDesc]),
+    ),
   };
 } finally {
   await pokeapi.cleanup();

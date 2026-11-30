@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Sparkles, Trash2 } from 'lucide-react';
 import { localized } from '@/lib/language';
-import { spriteFor, type TbDex, type TbUsageEntry } from '@/features/teambuilder/data';
+import { spriteFor, type TbDex, type TbMove, type TbUsageEntry } from '@/features/teambuilder/data';
 import {
   STAT_KEYS,
   battleForm,
@@ -14,6 +14,28 @@ import {
 import { TypeBadge } from '@/components/TypeBadge';
 import type { ItemTip, MoveTip } from '@/features/teambuilder/recommend';
 import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, pick, typeLabel } from './labels';
+
+const CATEGORY_LABELS = {
+  Physical: localized('Físico', 'Physical'),
+  Special: localized('Especial', 'Special'),
+  Status: 'Status',
+};
+
+/** Category, power and accuracy: what decides the damage, in one line. */
+function moveDetails(move: TbMove) {
+  const parts = [CATEGORY_LABELS[move.category]];
+  if (move.power) parts.push(`${localized('Poder', 'Power')} ${move.power}`);
+  parts.push(
+    move.accuracy
+      ? `${localized('Precisão', 'Accuracy')} ${move.accuracy}%`
+      : localized('Nunca erra', 'Never misses'),
+  );
+  if (move.priority)
+    parts.push(
+      `${localized('Prioridade', 'Priority')} ${move.priority > 0 ? '+' : ''}${move.priority}`,
+    );
+  return parts.join(' · ');
+}
 
 interface Props {
   dex: TbDex;
@@ -124,6 +146,11 @@ export function MemberEditor({
                 </option>
               ))}
             </select>
+            {dex.abilities[member.ability]?.desc && (
+              <small className="tb-field-note" lang="en">
+                {dex.abilities[member.ability].desc}
+              </small>
+            )}
           </label>
         )}
         {!dex.noItems && (
@@ -167,36 +194,40 @@ export function MemberEditor({
       <fieldset className="tb-moves">
         <legend>{localized('Golpes', 'Moves')}</legend>
         {[0, 1, 2, 3].map((slot) => (
-          <select
-            key={slot}
-            aria-label={`${localized('Golpe', 'Move')} ${slot + 1}`}
-            value={member.moves[slot] ?? ''}
-            onChange={(e) => {
-              const moves = [...member.moves];
-              moves[slot] = e.target.value;
-              update({ moves: [...new Set(moves.filter(Boolean))] });
-            }}
-          >
-            <option value="">—</option>
-            {[
-              [localized('Mais usados', 'Most used'), moveOptions.popular],
-              [localized('Todos', 'All'), moveOptions.rest],
-            ].map(([label, ids]) =>
-              (ids as string[]).length ? (
-                <optgroup key={label as string} label={label as string}>
-                  {(ids as string[]).map((id) => (
-                    <option
-                      key={id}
-                      value={id}
-                      disabled={member.moves.includes(id) && member.moves[slot] !== id}
-                    >
-                      {moveLabel(id)}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null,
+          <div key={slot} className="tb-move">
+            <select
+              aria-label={`${localized('Golpe', 'Move')} ${slot + 1}`}
+              value={member.moves[slot] ?? ''}
+              onChange={(e) => {
+                const moves = [...member.moves];
+                moves[slot] = e.target.value;
+                update({ moves: [...new Set(moves.filter(Boolean))] });
+              }}
+            >
+              <option value="">—</option>
+              {[
+                [localized('Mais usados', 'Most used'), moveOptions.popular],
+                [localized('Todos', 'All'), moveOptions.rest],
+              ].map(([label, ids]) =>
+                (ids as string[]).length ? (
+                  <optgroup key={label as string} label={label as string}>
+                    {(ids as string[]).map((id) => (
+                      <option
+                        key={id}
+                        value={id}
+                        disabled={member.moves.includes(id) && member.moves[slot] !== id}
+                      >
+                        {moveLabel(id)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null,
+              )}
+            </select>
+            {member.moves[slot] && dex.moves[member.moves[slot]] && (
+              <small className="tb-field-note">{moveDetails(dex.moves[member.moves[slot]])}</small>
             )}
-          </select>
+          </div>
         ))}
       </fieldset>
       {(moveTips.length > 0 && member.moves.length < 4) || itemTips.length > 0 ? (

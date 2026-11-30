@@ -18,6 +18,8 @@ export interface TbPokemon {
   abilities: string[];
   moves: string[];
   tier: { singles?: string; doubles?: string };
+  /** Not fully evolved: left out of the partner suggestions. */
+  nfe?: boolean;
   weight: number;
 }
 
@@ -60,7 +62,7 @@ export interface TbData {
   chart: Record<string, number[]>;
   pokemon: TbPokemon[];
   moves: Record<string, TbMove>;
-  abilities: Record<string, { name: string }>;
+  abilities: Record<string, { name: string; desc?: string }>;
   items: Record<string, { name: string; mega?: string[] }>;
   /** Games where Pokémon hold no items or have no abilities (Let's Go, Legends: Arceus). */
   noItems?: boolean;
@@ -182,6 +184,10 @@ export interface CasualData {
   chart: Record<string, number[]>;
   moves: Record<string, TbMove>;
   items: Record<string, { name: string; gens: number[]; mega?: boolean }>;
+  /** Catalog IDs of Pokémon that can still evolve. */
+  nfe?: number[];
+  /** Short English description of each ability. */
+  abilities?: Record<string, string>;
 }
 
 export interface CatalogPokemon {
@@ -245,6 +251,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const abilities: TbData['abilities'] = {};
   const pokemon: TbPokemon[] = [];
   const noItems = NO_HELD_ITEMS.has(game);
+  const nfe = new Set(casual.nfe);
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
     const moves = entry.moves
@@ -254,7 +261,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     if (!moves.length) continue;
     const ids = entry.abilities.map(({ name }) => {
       const id = toID(name);
-      abilities[id] = { name: capitalWords(name) };
+      abilities[id] = { name: capitalWords(name), desc: casual.abilities?.[id] };
       return id;
     });
     const s = entry.stats;
@@ -267,6 +274,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       abilities: noItems ? [] : ids,
       moves: [...new Set(moves)].sort(),
       tier: {},
+      ...(nfe.has(entry.id) ? { nfe: true } : {}),
       weight: entry.weight,
     });
   }

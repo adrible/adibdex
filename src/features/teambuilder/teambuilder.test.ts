@@ -176,7 +176,10 @@ describe('casual mode', () => {
     expect(speedTiers(sv, team)[0].speed).toBe(102);
     expect(defensiveChart(sv, team).find((r) => r.type === 'Ice')?.values).toEqual([4]);
     const suggestions = suggestPartners(sv, team, null);
-    expect(suggestions.length).toBeGreaterThan(0);
+    expect(suggestions).toHaveLength(9);
+    expect(suggestions.every((s) => !s.pokemon.nfe)).toBe(true);
+    expect(sv.byId.get('charmeleon')?.nfe).toBe(true);
+    expect(sv.byId.get('corsola')?.nfe).toBeUndefined();
     expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
   });
 

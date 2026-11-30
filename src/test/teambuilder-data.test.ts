@@ -56,6 +56,12 @@ describe('Team Builder data (Pokémon Champions)', () => {
       expect(data.items[mega.stone ?? '']?.mega, mega.id).toContain(mega.id);
   });
 
+  it('describes what each ability does', () => {
+    expect(data.abilities.intimidate.desc).toMatch(/Attack/);
+    const casual = JSON.parse(readFileSync('public/data/teambuilder/casual.json', 'utf8'));
+    expect(casual.abilities.levitate).toMatch(/Ground/);
+  });
+
   it('keeps the Champions rules used by the stat calculator', () => {
     expect(data.rules).toMatchObject({ level: 50, statPoints: 66, maxStatPoints: 32 });
     expect(Object.values(data.moves).every((move) => (move as { pp: number }).pp <= 20)).toBe(true);
