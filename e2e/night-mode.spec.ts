@@ -55,6 +55,12 @@ test('the theme button turns the night display on and off', async ({ page }) => 
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/generation/1');
   const screen = '.home-grid-screen';
+  const shell = () =>
+    page
+      .locator('.home-device-cap')
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundImage);
+  const lightShell = await shell();
   expect(await backgroundLightness(page, screen)).toBeGreaterThan(50);
   await page
     .getByRole('button', { name: /tema|theme|escuro|dark/i })
@@ -62,4 +68,6 @@ test('the theme button turns the night display on and off', async ({ page }) => 
     .click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   expect(await backgroundLightness(page, screen)).toBeLessThan(25);
+  // Only the screen goes dark: the red shell stays the same.
+  expect(await shell()).toBe(lightShell);
 });
