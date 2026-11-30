@@ -686,3 +686,42 @@
     flex: 1;
   }
 }
+/* Casual tips under the moves */
+.tb-tips {
+  margin-bottom: 12px;
+}
+.tb-tips h4 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.tb-tips ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.tb-tips button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 6px 9px;
+  border: 1px dashed hsl(var(--home-line) / 0.8);
+  border-radius: 3px;
+  color: inherit;
+  text-align: left;
+}
+.tb-tips button:hover {
+  background: var(--tb-fill-strong);
+  border-style: solid;
+}
+.tb-tips strong {
+  font-size: 0.9rem;
+}
+.tb-tips small {
+  font-size: 0.76rem;
+  line-height: 1.3;
+  opacity: 0.85;
+}

@@ -68,6 +68,10 @@ test('casual mode works for any game and keeps the team when switching modes', a
   await expect(page.getByLabel('Natureza (Stat Alignment)')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Atributos base' })).toBeVisible();
   await page.getByLabel('Golpe 1').selectOption('earthquake');
+  await page.getByRole('list', { name: 'Golpes sugeridos' }).getByRole('button').first().click();
+  await expect(page.getByLabel('Golpe 2')).not.toHaveValue('');
+  await page.getByRole('list', { name: 'Itens sugeridos' }).getByRole('button').first().click();
+  await expect(page.getByLabel('Item')).not.toHaveValue('');
   await expect(page).toHaveURL(/\/teambuilder\/[zt][A-Za-z0-9_-]+$/);
   await page.locator('.tb-slot--empty').first().click();
   await expect(page.locator('.tb-suggestions li').first()).toBeVisible();

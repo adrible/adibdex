@@ -314,6 +314,11 @@ export function suggestPartners(
     (role) =>
       !role.members.length && ['fakeout', 'speed', 'intimidate', 'redirect'].includes(role.id),
   );
+  // Types no attack on the team hits super effectively (only once there are attacks).
+  const coverage = offensiveCoverage(dex, team);
+  const openTypes = coverage.some((row) => row.by.length)
+    ? coverage.filter((row) => !row.by.length).map((row) => row.type)
+    : [];
   const candidates = usage
     ? Object.keys(usage.pokemon)
         .map((id) => dex.byId.get(id))
@@ -379,6 +384,18 @@ export function suggestPartners(
       const pt = roleNames.map((r) => r.label[0]).join(', ');
       const en = roleNames.map((r) => r.label[1]).join(', ');
       reasons.push([`Traz ${pt}`, `Brings ${en}`]);
+    }
+
+    const hitsOpen = openTypes.filter((defense) =>
+      pokemon.types.some((own) => effectiveness(dex, own, [defense]) > 1),
+    );
+    if (hitsOpen.length) {
+      score += hitsOpen.length * 0.3;
+      const pt = hitsOpen.map((type) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type).join(', ');
+      reasons.push([
+        `Seus golpes do mesmo tipo acertam ${pt}`,
+        `Its same-type moves hit ${hitsOpen.join(', ')}`,
+      ]);
     }
 
     if (stats) score += Math.min(stats.usage, 0.5);

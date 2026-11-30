@@ -12,11 +12,15 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { TypeBadge } from '@/components/TypeBadge';
-import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, typeLabel } from './labels';
+import type { ItemTip, MoveTip } from '@/features/teambuilder/recommend';
+import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, pick, typeLabel } from './labels';
 
 interface Props {
   dex: TbDex;
   mode: TeamMode;
+  /** Casual tips: moves and items picked from stats, types and the team's coverage. */
+  moveTips?: MoveTip[];
+  itemTips?: ItemTip[];
   member: TeamMember;
   usage: TbUsageEntry | undefined;
   /** Items held by the other members (Item Clause). */
@@ -29,6 +33,8 @@ interface Props {
 export function MemberEditor({
   dex,
   mode,
+  moveTips = [],
+  itemTips = [],
   member,
   usage,
   otherItems,
@@ -189,6 +195,41 @@ export function MemberEditor({
           </select>
         ))}
       </fieldset>
+      {(moveTips.length > 0 && member.moves.length < 4) || itemTips.length > 0 ? (
+        <div className="tb-tips">
+          <h4>{localized('Sugestões', 'Suggestions')}</h4>
+          {member.moves.length < 4 && moveTips.length > 0 && (
+            <ul aria-label={localized('Golpes sugeridos', 'Suggested moves')}>
+              {moveTips.map((tip) => (
+                <li key={tip.id}>
+                  <button
+                    type="button"
+                    onClick={() => update({ moves: [...member.moves, tip.id].slice(0, 4) })}
+                  >
+                    <strong>+ {dex.moves[tip.id].name}</strong>
+                    <small>
+                      {typeLabel(dex.moves[tip.id].type)} · {dex.moves[tip.id].power} ·{' '}
+                      {tip.reasons.map(pick).join(' · ')}
+                    </small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {itemTips.length > 0 && (
+            <ul aria-label={localized('Itens sugeridos', 'Suggested items')}>
+              {itemTips.map((tip) => (
+                <li key={tip.id}>
+                  <button type="button" onClick={() => update({ item: tip.id })}>
+                    <strong>{dex.items[tip.id].name}</strong>
+                    <small>{pick(tip.reason)}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       {competitive ? (
         <fieldset className="tb-stats">

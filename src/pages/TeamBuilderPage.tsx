@@ -23,6 +23,7 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
+import { suggestItems, suggestMoves } from '@/features/teambuilder/recommend';
 import {
   decodeText,
   encodeTeam,
@@ -346,6 +347,8 @@ export default function TeamBuilderPage() {
                 key={`${selected}-${current.species}`}
                 dex={dex}
                 mode={team.mode}
+                moveTips={competitive ? [] : suggestMoves(dex, team, selected as number)}
+                itemTips={competitive ? [] : suggestItems(dex, current)}
                 member={current}
                 usage={usageFor(current)}
                 otherItems={itemsExcept(selected as number)}

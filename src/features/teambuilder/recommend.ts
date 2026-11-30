@@ -1,0 +1,173 @@
+import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
+import type { TbDex, TbMove, TbPokemon } from './data';
+import { effectiveness, offensiveCoverage } from './analysis';
+import { battleForm, type Team, type TeamMember } from './team';
+
+/*
+ * Casual recommendations: no ladder data exists for the regular games, so moves and items
+ * are picked from the Pokémon's own stats, types and the team's open coverage.
+ */
+
+export type Reason = [string, string];
+export interface MoveTip {
+  id: string;
+  reasons: Reason[];
+}
+export interface ItemTip {
+  id: string;
+  reason: Reason;
+}
+
+/** Moves with a heavy drawback that a simple "strongest move" pick should skip. */
+const AVOID = new Set([
+  'hyperbeam',
+  'gigaimpact',
+  'explosion',
+  'selfdestruct',
+  'mistyexplosion',
+  'finalgambit',
+  'memento',
+  'solarbeam',
+  'solarblade',
+  'skyattack',
+  'razorwind',
+  'skullbash',
+  'focuspunch',
+  'futuresight',
+  'doomdesire',
+  'dreameater',
+  'lastresort',
+  'belch',
+  'synchronoise',
+  'steelbeam',
+  'mindblown',
+  'chloroblast',
+  'shelltrap',
+  'beakblast',
+  'meteorbeam',
+  'electroshot',
+  'struggle',
+]);
+
+const TYPE_ITEMS: Record<string, string> = {
+  Normal: 'silkscarf',
+  Fire: 'charcoal',
+  Water: 'mysticwater',
+  Grass: 'miracleseed',
+  Electric: 'magnet',
+  Ice: 'nevermeltice',
+  Fighting: 'blackbelt',
+  Poison: 'poisonbarb',
+  Ground: 'softsand',
+  Flying: 'sharpbeak',
+  Psychic: 'twistedspoon',
+  Bug: 'silverpowder',
+  Rock: 'hardstone',
+  Ghost: 'spelltag',
+  Dragon: 'dragonfang',
+  Dark: 'blackglasses',
+  Steel: 'metalcoat',
+  Fairy: 'fairyfeather',
+};
+
+const usable = (move: TbMove | undefined): move is TbMove =>
+  !!move && move.category !== 'Status' && move.power > 0;
+
+function strength(pokemon: TbPokemon, move: TbMove) {
+  const [, atk, , spa] = pokemon.stats;
+  const physical = atk >= spa;
+  const fits = (move.category === 'Physical') === physical;
+  const stab = pokemon.types.includes(move.type) ? 1.5 : 1;
+  const accuracy = move.accuracy ? move.accuracy / 100 : 1;
+  return move.power * accuracy * stab * (fits ? 1 : 0.6);
+}
+
+/** Best attacking moves: strongest of each own type, then types the team can't hit yet. */
+export function suggestMoves(dex: TbDex, team: Team, index: number, limit = 4): MoveTip[] {
+  const member = team.members[index];
+  const pokemon = member && battleForm(dex, member);
+  if (!pokemon) return [];
+  const options = pokemon.moves
+    .filter((id) => !AVOID.has(id) && !member.moves.includes(id))
+    .map((id) => [id, dex.moves[id]] as const)
+    .filter((entry): entry is readonly [string, TbMove] => usable(entry[1]));
+  const best = (type: string) =>
+    options
+      .filter(([, move]) => move.type === type)
+      .sort((a, b) => strength(pokemon, b[1]) - strength(pokemon, a[1]))[0];
+
+  const tips: MoveTip[] = [];
+  const known = new Set(member.moves.map((id) => dex.moves[id]?.type));
+  for (const type of pokemon.types) {
+    const pick = best(type);
+    if (pick && !known.has(type))
+      tips.push({
+        id: pick[0],
+        reasons: [['Golpe do mesmo tipo (STAB)', 'Same-type move (STAB)']],
+      });
+  }
+
+  // Coverage the team still lacks, counted without this member's current moves too.
+  const uncovered = offensiveCoverage(dex, team)
+    .filter((row) => !row.by.length)
+    .map((row) => row.type);
+  const coverage = new Map<string, { id: string; score: number; hits: string[] }>();
+  for (const [id, move] of options) {
+    if (tips.some((tip) => tip.id === id)) continue;
+    const hits = uncovered.filter((defense) => effectiveness(dex, move.type, [defense]) > 1);
+    if (!hits.length) continue;
+    const score = hits.length * 40 + strength(pokemon, move);
+    const current = coverage.get(move.type);
+    if (!current || score > current.score) coverage.set(move.type, { id, score, hits });
+  }
+  const label = (types: string[], lang: 0 | 1) =>
+    types.map((t) => (lang ? t : (TYPE_TRANSLATIONS[t.toLowerCase()] ?? t))).join(', ');
+  for (const { id, hits } of [...coverage.values()].sort((a, b) => b.score - a.score)) {
+    tips.push({ id, reasons: [[`Cobre ${label(hits, 0)}`, `Covers ${label(hits, 1)}`]] });
+  }
+  return tips.slice(0, limit);
+}
+
+/** A few held items that fit the Pokémon's stats and moves, if the game has them. */
+export function suggestItems(dex: TbDex, member: TeamMember, limit = 3): ItemTip[] {
+  const pokemon = battleForm(dex, member);
+  if (!pokemon) return [];
+  const [hp, atk, def, spa, spd, spe] = pokemon.stats;
+  const attack = Math.max(atk, spa);
+  const physical = atk >= spa;
+  const bulk = hp + def + spd;
+  const attacks = member.moves.map((id) => dex.moves[id]).filter(usable);
+  const allAttacks = member.moves.length === 4 && attacks.length === 4;
+  const tips: ItemTip[] = [];
+  const add = (id: string, reason: Reason) => {
+    if (dex.items[id] && id !== member.item && !tips.some((tip) => tip.id === id))
+      tips.push({ id, reason });
+  };
+
+  if (attack >= 100 && allAttacks) {
+    if (spe >= 75 && spe <= 105)
+      add('choicescarf', ['Mais velocidade para quem só ataca', 'More Speed for a pure attacker']);
+    add(physical ? 'choiceband' : 'choicespecs', [
+      'Muito mais dano, preso a um golpe',
+      'Much more damage, locked into one move',
+    ]);
+  }
+  if (attack >= 95) add('lifeorb', ['Mais dano em todos os golpes', 'More damage on every move']);
+  if (bulk >= 270 || hp >= 100)
+    add('leftovers', ['Recupera PS a cada turno', 'Restores HP every turn']);
+  if (spd >= 90 && allAttacks)
+    add('assaultvest', ['Mais Defesa Especial para quem só ataca', 'More Sp. Def for an attacker']);
+  if (bulk < 210 && spe >= 90)
+    add('focussash', ['Aguenta um golpe que nocautearia', 'Survives one knockout hit']);
+  // The type item for the most used attacking type among its moves (or its first type).
+  const counts = new Map<string, number>();
+  for (const move of attacks) counts.set(move.type, (counts.get(move.type) ?? 0) + 1);
+  const mainType = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? pokemon.types[0];
+  if (TYPE_ITEMS[mainType])
+    add(TYPE_ITEMS[mainType], [
+      `Fortalece golpes de ${TYPE_TRANSLATIONS[mainType.toLowerCase()] ?? mainType}`,
+      `Boosts ${mainType} moves`,
+    ]);
+  add('sitrusberry', ['Recupera PS quando fica fraco', 'Restores HP when low']);
+  return tips.slice(0, limit);
+}

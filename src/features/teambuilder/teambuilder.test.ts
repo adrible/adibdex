@@ -17,6 +17,7 @@ import {
   validate,
 } from './analysis';
 import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
+import { suggestItems, suggestMoves } from './recommend';
 import { decodeTeam, encodeTeam, moveTeam, teamToText, textToTeam } from './share';
 
 const dex = indexData(
@@ -176,6 +177,23 @@ describe('casual mode', () => {
     const suggestions = suggestPartners(sv, team, null);
     expect(suggestions.length).toBeGreaterThan(0);
     expect(suggestions[0].reasons[0][1]).toMatch(/^Resists/);
+  });
+
+  it('recommends same-type and coverage moves and fitting items', () => {
+    const garchomp = newMember(sv.byId.get('garchomp')!);
+    garchomp.moves = ['earthquake'];
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: [garchomp],
+    };
+    const moves = suggestMoves(sv, team, 0);
+    expect(sv.moves[moves[0].id].type).toBe('Dragon');
+    expect(moves.every((tip) => !['earthquake', 'gigaimpact'].includes(tip.id))).toBe(true);
+    expect(moves.some((tip) => tip.reasons[0][1].startsWith('Covers'))).toBe(true);
+    const items = suggestItems(sv, garchomp).map((tip) => tip.id);
+    expect(items).toContain('lifeorb');
   });
 
   it('shares casual teams and carries members across modes', () => {
