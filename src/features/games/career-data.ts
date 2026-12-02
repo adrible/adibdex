@@ -78,7 +78,8 @@ const BADGE_SPRITES: Partial<Record<string, number[]>> = {
 };
 export const badgeSpriteUrl = (region: string, index: number, type?: string) => {
   // Magnara's own badges, one per type.
-  if (region === 'nacional' && type) return `${import.meta.env.BASE_URL}games/insignias/${type}.png`;
+  if (region === 'nacional' && type)
+    return `${import.meta.env.BASE_URL}games/insignias/${type}.png`;
   const id = BADGE_SPRITES[region]?.[index];
   return id
     ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/${id}.png`
