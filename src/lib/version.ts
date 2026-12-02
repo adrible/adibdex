@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     titleEn: 'Team Builder, home search and redesigned records',
     changes: [
       'Team Builder: modo casual para qualquer jogo, só com Pokémon que dá para obter nele (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link e no aparelho, com sugestões de golpes, itens, natureza e Stat Points.',
+      'Jogos diários: Sudomon (grade 3 × 3 com raridade, normal e difícil), Pokrillion (seis perguntas em que a resposta rara vale mais) e Quem é esse Pokémon? (silhueta com zoom ou pistas; Nacional ou por região), Mestre Pokémon (monte o time e veja até onde ele chega) e Tic Poke Toe (jogo da velha numa grade do Sudomon, com desempate pela raridade).',
       'Ataques de pré-evolução: na ficha da Pokédex (seção própria) e no Team Builder casual, marcados como aprendidos antes de evoluir. Natureza recomendada nos dois modos.',
       'Filtro de jogos sem Red/Green e Blue japoneses, Colosseum e XD, que só repetiam dados de outros jogos.',
       'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
@@ -29,6 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
     changesEn: [
       'Team Builder: casual mode for any game, only with Pokémon you can get in it (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
+      "Daily games: Sudomon (3 × 3 rarity grid, normal and hard), Pokrillion (six questions where rare answers score more) and Who's that Pokémon? (zooming silhouette or clues; National or by region), Pokémon Master (build a team and see how far it goes) and Tic Poke Toe (tic-tac-toe on a Sudomon grid; rarity breaks ties).",
       'Pre-evolution moves: in the Pokédex record (own section) and in the casual Team Builder, marked as learned before evolving. Recommended nature in both modes.',
       'Game filter without the Japanese Red/Green and Blue, Colosseum and XD, which only repeated data from other games.',
       'Home search with live results and a link to see everything in the National Pokédex.',
