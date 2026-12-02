@@ -13,19 +13,28 @@ export const TEAM_SIZE = 6;
 export const OFFERS = 3;
 export const REROLLS = 2;
 /** Chance of an offered Pokémon coming shiny (cosmetic, like in the games but kinder). */
-export const SHINY_CHANCE = 0.025;
+export const SHINY_CHANCE = 0.0125;
 
-/** Whether an offer is shiny; the same seed, round and reroll always agree. */
-export const isShinyOffer = (seed: string, round: number, reroll: number, id: number) =>
-  seededRandom(`mestre-shiny:${seed}:${round}:${reroll}:${id}`)() < SHINY_CHANCE;
+/** Rolled on every pick, so each player has their own luck (even in the daily challenge). */
+export const rollShiny = (random: () => number = Math.random) => random() < SHINY_CHANCE;
 
-/** Pokémon that can be offered: the region's species (every species for the National mode). */
+/**
+ * Pokémon that can be offered: the region's species (every species for the National mode),
+ * plus the Mega Evolutions of those species.
+ */
 export function careerPool(data: GamesIndex, region: CareerRegion) {
-  return region === 'nacional' ? data.species : data.species.filter((m) => m.region === region);
+  const species =
+    region === 'nacional' ? data.species : data.species.filter((m) => m.region === region);
+  // A Mega keeps its base Pokémon's region.
+  const megas = data.megaForms.filter((m) => region === 'nacional' || m.region === region);
+  return [...species, ...megas];
 }
 
-/** Legendaries (and Paradox, Ultra Beasts) show up rarely; fully evolved ones a bit more. */
+/** Legendaries (and Paradox, Ultra Beasts, Megas) show up rarely; fully evolved ones a bit more. */
 function weight(mon: GameMon) {
+  // Megas are a lucky find: about as rare as a legendary, Primal/legendary Megas rarer still.
+  if (mon.flags.includes('mega-form'))
+    return mon.flags.includes('legendary') || mon.flags.includes('mythical') ? 0.04 : 0.15;
   if (mon.flags.includes('legendary') || mon.flags.includes('mythical')) return 0.12;
   if (mon.flags.includes('paradox') || mon.flags.includes('ultra-beast')) return 0.3;
   if (mon.flags.includes('baby')) return 0.4;
@@ -186,15 +195,33 @@ function battle(
 }
 
 /**
+ * Fine-tuning per region, from simulations (always picking the strongest offer): about 15–25%
+ * of good drafts become Pokémon Master in every region; the mega region is the hard mode.
+ */
+export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
+  kanto: 0.99,
+  johto: 0.96,
+  hoenn: 0.98,
+  sinnoh: 0.99,
+  unova: 1.07,
+  kalos: 1.05,
+  alola: 1.01,
+  galar: 1.02,
+  paldea: 1.03,
+  nacional: 1.06,
+};
+
+/**
  * Regions whose Pokémon are stronger on average (Paldea and its Paradox Pokémon) get tougher
  * opponents, so every region is about as hard; the National "mega region" is harder.
  */
 function regionScale(data: GamesIndex, region: CareerRegion) {
   const finals = careerPool(data, region).filter(
-    (m) => m.final && !m.flags.includes('legendary') && !m.flags.includes('mythical'),
+    (m) =>
+      m.final && !['legendary', 'mythical', 'mega-form'].some((flag) => m.flags.includes(flag)),
   );
   const average = finals.reduce((sum, m) => sum + m.bst, 0) / Math.max(1, finals.length);
-  return ((average || 485) / 485) * (region === 'nacional' ? 1.06 : 1);
+  return ((average || 485) / 485) * (REGION_TUNING[region] ?? 1);
 }
 
 /** The whole journey, until the champion or the first lost battle. */

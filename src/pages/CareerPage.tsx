@@ -36,7 +36,7 @@ import {
 import {
   REROLLS,
   TEAM_SIZE,
-  isShinyOffer,
+  rollShiny,
   careerPool,
   isMaster,
   offers,
@@ -157,6 +157,7 @@ function BattleRow({
   shinies?: number[];
 }) {
   const teamSprite = (id: number) => (shinies.includes(id) ? shinySpriteUrl(id) : spriteUrl(id));
+  const teamName = (mon: GameMon) => `${monName(mon)}${shinies.includes(mon.id) ? ' ✨' : ''}`;
   const [open, setOpen] = useState(false);
   const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
   const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
@@ -200,7 +201,7 @@ function BattleRow({
           {mvp && battle.won && (
             <span className="gm-battle-mvp">
               MVP: <img src={teamSprite(mvp.id)} alt="" />
-              {monName(mvp)}
+              {teamName(mvp)}
             </span>
           )}
         </p>
@@ -233,12 +234,12 @@ function BattleRow({
                   <span>
                     {duel.won
                       ? localized(
-                          `Seu ${monName(winner)} derrotou ${monName(loser)}`,
-                          `Your ${monName(winner)} defeated ${monName(loser)}`,
+                          `Seu ${teamName(winner)} derrotou ${monName(loser)}`,
+                          `Your ${teamName(winner)} defeated ${monName(loser)}`,
                         )
                       : localized(
-                          `${monName(winner)} derrotou seu ${monName(loser)}`,
-                          `${monName(winner)} defeated your ${monName(loser)}`,
+                          `${monName(winner)} derrotou seu ${teamName(loser)}`,
+                          `${monName(winner)} defeated your ${teamName(loser)}`,
                         )}
                     {hit && <small> · {hit}</small>}
                   </span>
@@ -560,12 +561,7 @@ export default function CareerPage() {
                   className="gm-offer"
                   onClick={() => {
                     // Shiny is only rolled once picked, like finding one in the wild.
-                    const shiny = isShinyOffer(
-                      run.seed,
-                      run.picks.length,
-                      REROLLS - run.rerolls,
-                      mon.id,
-                    );
+                    const shiny = rollShiny();
                     if (shiny) setShinyFound(mon.id);
                     setRun({
                       ...run,
