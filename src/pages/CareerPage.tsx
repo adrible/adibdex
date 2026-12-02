@@ -35,6 +35,7 @@ import {
 } from '@/features/games/career-data';
 import {
   REROLLS,
+  rerollsFor,
   TEAM_SIZE,
   rollShiny,
   careerPool,
@@ -356,7 +357,7 @@ export default function CareerPage() {
       seed: daily ? `${day}:${region}` : Math.random().toString(36).slice(2, 10),
       daily,
       picks: [],
-      rerolls: REROLLS,
+      rerolls: rerollsFor(region),
       started: false,
     });
   };
@@ -462,8 +463,8 @@ export default function CareerPage() {
                       <small>
                         {r === 'nacional'
                           ? localized(
-                              'Todos os Pokémon · 18 ginásios · difícil',
-                              'Every Pokémon · 18 gyms · hard',
+                              'Todos os Pokémon · 18 ginásios · HARD MODE',
+                              'Every Pokémon · 18 gyms · HARD MODE',
                             )
                           : localized(
                               `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
@@ -481,14 +482,6 @@ export default function CareerPage() {
                 );
               })}
             </div>
-            {region === 'nacional' && (
-              <p className="tb-note">
-                {localized(
-                  'Mega região: todos os Pokémon, um ginásio por tipo com insígnias próprias e uma liga de campeões históricos. Os adversários são mais fortes.',
-                  'Mega region: every Pokémon, one gym per type with badges of its own and a league of historic champions. Opponents are stronger.',
-                )}
-              </p>
-            )}
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>
                 <Trophy aria-hidden="true" />
@@ -580,15 +573,17 @@ export default function CareerPage() {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="tb-button tb-button--quiet"
-              disabled={run.rerolls === 0}
-              onClick={() => setRun({ ...run, rerolls: run.rerolls - 1 })}
-            >
-              <Shuffle aria-hidden="true" />
-              {localized(`Trocar opções (${run.rerolls})`, `New options (${run.rerolls})`)}
-            </button>
+            {rerollsFor(run.region) > 0 && (
+              <button
+                type="button"
+                className="tb-button tb-button--quiet"
+                disabled={run.rerolls === 0}
+                onClick={() => setRun({ ...run, rerolls: run.rerolls - 1 })}
+              >
+                <Shuffle aria-hidden="true" />
+                {localized(`Trocar opções (${run.rerolls})`, `New options (${run.rerolls})`)}
+              </button>
+            )}
           </section>
         )}
 
