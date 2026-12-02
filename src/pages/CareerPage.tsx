@@ -373,7 +373,9 @@ export default function CareerPage() {
   const share = async () => {
     if (!run || !lastBattle) return;
     const line = master
-      ? localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
+      ? league.master
+        ? localized('virou Campeão! 🏆', 'became Champion! 🏆')
+        : localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
       : localized(
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
@@ -659,7 +661,9 @@ export default function CareerPage() {
                 {master && <Crown className="gm-crown" aria-hidden="true" />}
                 <h3>
                   {master
-                    ? localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
+                    ? league.master
+                      ? localized('Você virou Campeão!', 'You became Champion!')
+                      : localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
                     : localized(
                         `A jornada parou em ${lastBattle.trainer.name}`,
                         `The journey stopped at ${lastBattle.trainer.name}`,
