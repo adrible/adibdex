@@ -2103,36 +2103,184 @@ a.gm-hub-card:hover {
   }
 }
 
-/* Mestre Pokémon: the journey's MVP, on the result */
-.gm-journey-mvp {
+/* Mestre Pokémon: the player's name and avatar, then the journey card at the end */
+.gm-player {
   display: grid;
-  justify-items: center;
-  gap: 0;
-  margin: 8px auto 4px;
-  padding: 8px 18px 10px;
-  border: 2px solid hsl(43 85% 50% / 0.7);
-  border-radius: 12px;
-  background: hsl(45 95% 60% / 0.15);
+  gap: 10px;
+  margin: 12px 0;
 }
-.gm-journey-mvp span {
-  font-size: 0.7rem;
+.gm-player-name {
+  display: grid;
+  gap: 4px;
+  max-width: 280px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.gm-player-name input {
+  padding: 8px 10px;
+  border: 2px solid var(--tb-line);
+  border-radius: 8px;
+  background: hsl(0 0% 100% / 0.6);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.dark .gm-player-name input {
+  background: hsl(218 35% 12% / 0.6);
+}
+.gm-player-sprites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.gm-player-sprites button {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: hsl(var(--home-line) / 0.06);
+  cursor: pointer;
+}
+.gm-player-sprites button[aria-checked='true'] {
+  border-color: hsl(var(--home-line) / 0.8);
+  background: hsl(45 95% 60% / 0.35);
+}
+.gm-player-sprites img,
+.gm-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.gm-card {
+  max-width: 680px;
+  margin: 12px auto;
+  border-width: 3px;
+  background:
+    linear-gradient(135deg, hsl(0 75% 55% / 0.14), transparent 40%),
+    linear-gradient(315deg, hsl(215 70% 50% / 0.12), transparent 45%);
+}
+.gm-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--tb-line);
+}
+.gm-card-avatar {
+  display: grid;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  border: 3px solid hsl(var(--home-line) / 0.7);
+  border-radius: 12px;
+  background: hsl(199 60% 88%);
+}
+.dark .gm-card-avatar {
+  background: hsl(218 35% 18%);
+}
+.gm-card-head h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.gm-card-head p {
+  margin: 0;
+}
+.gm-card-kicker {
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.8;
+  opacity: 0.7;
 }
-.gm-journey-mvp img {
-  width: 88px;
-  height: 88px;
-  margin: -4px 0 -8px;
-  image-rendering: pixelated;
-  animation: gm-pop 0.4s ease-out;
+.gm-card-title {
+  font-weight: 800;
 }
-.gm-journey-mvp strong {
-  font-size: 1.05rem;
-}
-.gm-journey-mvp small {
+.gm-card-sub {
   font-size: 0.8rem;
-  font-weight: 700;
   opacity: 0.75;
+}
+.gm-card-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.gm-card-totals div {
+  display: grid;
+  align-content: space-between;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: hsl(var(--home-line) / 0.07);
+  text-align: center;
+}
+.gm-card-totals dt {
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.75;
+}
+.gm-card-totals dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.gm-card-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.gm-card-table thead th {
+  padding: 2px 4px 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.gm-card-table thead th:first-child {
+  text-align: left;
+}
+.gm-card-table tbody th {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  font-weight: 700;
+  text-align: left;
+}
+.gm-card-table tbody th img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.gm-card-table td {
+  width: 3.2em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.gm-card-table tbody tr + tr {
+  border-top: 1px solid var(--tb-line);
+}
+.gm-card-table tr.is-mvp {
+  background: hsl(45 95% 60% / 0.25);
+}
+.gm-card-mvp {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: hsl(43 85% 50%);
+  color: hsl(30 60% 12%);
+  font-size: 0.65rem;
+  font-weight: 800;
+  vertical-align: middle;
 }

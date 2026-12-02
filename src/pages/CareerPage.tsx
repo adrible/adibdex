@@ -31,6 +31,8 @@ import { loadState, saveState, shortDate, todayKey } from '@/features/games/dail
 import { REGION_COLORS } from '@/features/games/colors';
 import {
   LEAGUES,
+  PLAYER_SPRITES,
+  playerSpriteUrl,
   trainerSpriteUrl,
   type CareerRegion,
   type Trainer,
@@ -44,6 +46,7 @@ import {
   careerPool,
   isMaster,
   journeyMvp,
+  journeyStats,
   offers,
   rateTeam,
   simulate,
@@ -263,10 +266,172 @@ function BattleRow({
   );
 }
 
+interface Player {
+  name: string;
+  sprite: string;
+}
+const PLAYER_KEY = 'mestre:treinador';
+const DEFAULT_PLAYER: Player = { name: '', sprite: PLAYER_SPRITES[0] };
+const playerName = (player: Player) => player.name.trim() || localized('Treinador', 'Trainer');
+
+/** Name and look of the player, shown on the trainer card at the end. */
+function PlayerPicker({ player, onChange }: { player: Player; onChange: (p: Player) => void }) {
+  /** Avatars that could not load are left out. */
+  const [broken, setBroken] = useState<string[]>([]);
+  return (
+    <div className="tb-panel gm-player">
+      <label className="gm-player-name">
+        <span>{localized('Seu nome', 'Your name')}</span>
+        <input
+          type="text"
+          value={player.name}
+          maxLength={14}
+          placeholder={localized('Treinador', 'Trainer')}
+          onChange={(e) => onChange({ ...player, name: e.target.value })}
+        />
+      </label>
+      <div
+        className="gm-player-sprites"
+        role="radiogroup"
+        aria-label={localized('Seu treinador', 'Your trainer')}
+      >
+        {PLAYER_SPRITES.filter((sprite) => !broken.includes(sprite)).map((sprite) => (
+          <button
+            key={sprite}
+            type="button"
+            role="radio"
+            aria-checked={player.sprite === sprite}
+            aria-label={sprite}
+            onClick={() => onChange({ ...player, sprite })}
+          >
+            <img
+              src={playerSpriteUrl(sprite)}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setBroken((list) => [...list, sprite])}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The trainer card at the end: who played, how far they went and each Pokémon's numbers. */
+function JourneyCard({
+  player,
+  title,
+  subtitle,
+  team,
+  battles,
+  shinies = [],
+  mvp,
+}: {
+  player: Player;
+  title: string;
+  subtitle: string;
+  team: GameMon[];
+  battles: Battle[];
+  shinies?: number[];
+  mvp?: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  const stats = journeyStats(team, battles);
+  const byId = new Map(team.map((m) => [m.id, m]));
+  const total = (key: 'knockouts' | 'faints' | 'superEffective') =>
+    stats.reduce((sum, row) => sum + row[key], 0);
+  return (
+    <section
+      className="tb-panel gm-card"
+      aria-label={localized('Ficha da jornada', 'Journey card')}
+    >
+      <header className="gm-card-head">
+        <span className="gm-card-avatar" aria-hidden="true">
+          <img
+            src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+          />
+        </span>
+        <div>
+          <p className="gm-card-kicker">{localized('Ficha da jornada', 'Journey card')}</p>
+          <h3>{playerName(player)}</h3>
+          <p className="gm-card-title">{title}</p>
+          <p className="gm-card-sub">{subtitle}</p>
+        </div>
+      </header>
+      <dl className="gm-card-totals">
+        <div>
+          <dt>{localized('Batalhas vencidas', 'Battles won')}</dt>
+          <dd>{battles.filter((b) => b.won).length}</dd>
+        </div>
+        <div>
+          <dt>{localized('Nocautes', 'KOs')}</dt>
+          <dd>{total('knockouts')}</dd>
+        </div>
+        <div>
+          <dt>{localized('Desmaios', 'Faints')}</dt>
+          <dd>{total('faints')}</dd>
+        </div>
+        <div>
+          <dt>{localized('Super efetivos', 'Super effective')}</dt>
+          <dd>{total('superEffective')}</dd>
+        </div>
+      </dl>
+      <table className="gm-card-table">
+        <thead>
+          <tr>
+            <th scope="col">Pokémon</th>
+            <th scope="col" title={localized('Nocautes', 'Knockouts')}>
+              KO
+            </th>
+            <th scope="col" title={localized('Desmaios', 'Faints')}>
+              {localized('Desm.', 'Fnt.')}
+            </th>
+            <th scope="col" title={localized('Vitórias super efetivas', 'Super effective wins')}>
+              {localized('S.E.', 'S.E.')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {stats.map((row) => {
+            const mon = byId.get(row.id)!;
+            const shiny = shinies.includes(row.id);
+            return (
+              <tr key={row.id} className={row.id === mvp ? 'is-mvp' : undefined}>
+                <th scope="row">
+                  <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt="" />
+                  <span>
+                    {monName(mon)}
+                    {shiny ? ' ✨' : ''}
+                    {row.id === mvp && <b className="gm-card-mvp">MVP</b>}
+                  </span>
+                </th>
+                <td>{row.knockouts}</td>
+                <td>{row.faints}</td>
+                <td>{row.superEffective}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export default function CareerPage() {
   const { data, isError } = useGamesData();
   const day = todayKey();
   const [region, setRegion] = useState<CareerRegion>('kanto');
+  const [player, setPlayer] = useState<Player>(() => ({
+    ...DEFAULT_PLAYER,
+    ...loadState<Player>(PLAYER_KEY),
+  }));
+  useEffect(() => {
+    saveState(PLAYER_KEY, player);
+  }, [player]);
   const [run, setRun] = useState<Run | null>(null);
   /** How many battles of the journey are on screen (they appear one by one). */
   const [shown, setShown] = useState(0);
@@ -498,6 +663,7 @@ export default function CareerPage() {
                 );
               })}
             </div>
+            <PlayerPicker player={player} onChange={setPlayer} />
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>
                 <Trophy aria-hidden="true" />
@@ -684,26 +850,6 @@ export default function CareerPage() {
                     `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the ${league.eliteTitle}` : ''}.`,
                   )}
                 </p>
-                {mvp && mvpMon && (
-                  <p className="gm-journey-mvp">
-                    <span>{localized('MVP da jornada', 'Journey MVP')}</span>
-                    <img
-                      src={
-                        run.shinies?.includes(mvpMon.id)
-                          ? shinySpriteUrl(mvpMon.id)
-                          : spriteUrl(mvpMon.id)
-                      }
-                      alt=""
-                    />
-                    <strong>{mvpName}</strong>
-                    <small>
-                      {mvp.knockouts}{' '}
-                      {mvp.knockouts === 1
-                        ? localized('nocaute', 'KO')
-                        : localized('nocautes', 'KOs')}
-                    </small>
-                  </p>
-                )}
                 <div className="gm-actions gm-actions--row gm-actions--center">
                   <button type="button" className="tb-button" onClick={share}>
                     {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
@@ -744,6 +890,33 @@ export default function CareerPage() {
                   </button>
                 )}
               </section>
+            )}
+            {finished && lastBattle && (
+              <JourneyCard
+                player={player}
+                title={
+                  master
+                    ? league.master
+                      ? localized('Campeão', 'Champion')
+                      : localized('Mestre Pokémon', 'Pokémon Master')
+                    : localized(
+                        `Parou em ${lastBattle.trainer.name}`,
+                        `Stopped at ${lastBattle.trainer.name}`,
+                      )
+                }
+                subtitle={`${regionName(run.region)} · ${localized(
+                  `${badges}/${league.gyms.length} insígnias`,
+                  `${badges}/${league.gyms.length} badges`,
+                )} · ${
+                  run.daily
+                    ? `${localized('desafio do dia', 'daily challenge')} ${shortDate(day)}`
+                    : localized('jogo livre', 'free play')
+                }`}
+                team={team}
+                battles={battles}
+                shinies={run.shinies}
+                mvp={mvp?.id}
+              />
             )}
             {leaving && <div className="gm-blackout" aria-hidden="true" />}
           </>

@@ -37,6 +37,30 @@ export const trainerSpriteUrl = (trainer: Trainer) =>
     SPRITE_NAMES[trainer.name] ?? trainer.name.toLowerCase().replace(/[^a-z]/g, '')
   }.png`;
 
+/** Sprites the player can pick for their trainer card (Pokémon Showdown avatars). */
+export const PLAYER_SPRITES = [
+  'ethan',
+  'lyra',
+  'brendan',
+  'may',
+  'lucas',
+  'dawn',
+  'hilbert',
+  'hilda',
+  'nate',
+  'rosa',
+  'calem',
+  'serena',
+  'elio',
+  'selene',
+  'victor',
+  'gloria',
+  'florian',
+  'juliana',
+];
+export const playerSpriteUrl = (sprite: string) =>
+  `https://play.pokemonshowdown.com/sprites/trainers/${sprite}.png`;
+
 export type CareerRegion = Exclude<Region, 'hisui'> | 'nacional';
 
 const badge = (pt: string, en: string) => localized(`Insígnia ${pt}`, `${en} Badge`);
