@@ -463,8 +463,8 @@ export default function CareerPage() {
                       <small>
                         {r === 'nacional'
                           ? localized(
-                              'Todos os Pokémon · 18 ginásios · HARD MODE',
-                              'Every Pokémon · 18 gyms · HARD MODE',
+                              '18 ginásios · HARD MODE',
+                              '18 gyms · HARD MODE',
                             )
                           : localized(
                               `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
