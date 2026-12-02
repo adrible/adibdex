@@ -367,6 +367,7 @@ function CaseBadge({
 function JourneyCard({
   player,
   title,
+  progress,
   crowned,
   mode,
   region,
@@ -378,6 +379,8 @@ function JourneyCard({
 }: {
   player: Player;
   title: string;
+  /** How far into the league, when the journey got there. */
+  progress?: string;
   crowned: boolean;
   mode: string;
   region: CareerRegion;
@@ -405,7 +408,8 @@ function JourneyCard({
           {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
           <strong>{title}</strong>
           <span>
-            {regionName(region)} · {localized('ID nº', 'IDNo.')}
+            {regionName(region)}
+            {progress && ` · ${progress}`} · {localized('ID nº', 'IDNo.')}
             {trainerId(seed)}
           </span>
         </p>
@@ -887,12 +891,18 @@ export default function CareerPage() {
                 title={
                   master
                     ? league.master
-                      ? localized('Campeão', 'Champion')
-                      : localized('Mestre Pokémon', 'Pokémon Master')
+                      ? localized('Virou Campeão!', 'Became Champion!')
+                      : localized('Virou Mestre Pokémon!', 'Became a Pokémon Master!')
                     : localized(
                         `Parou em ${lastBattle.trainer.name}`,
                         `Stopped at ${lastBattle.trainer.name}`,
                       )
+                }
+                progress={
+                  // How far into the league it went (the badges are on the card already).
+                  !master && badges === league.gyms.length
+                    ? `${league.eliteTitle} ${battles.filter((b) => b.stage === 'elite' && b.won).length}/${league.elite.length}`
+                    : undefined
                 }
                 crowned={master}
                 mode={
@@ -910,23 +920,6 @@ export default function CareerPage() {
             )}
             {finished && lastBattle && (
               <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
-                {master && <Crown className="gm-crown" aria-hidden="true" />}
-                <h3>
-                  {master
-                    ? league.master
-                      ? localized('Você virou Campeão!', 'You became Champion!')
-                      : localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
-                    : localized(
-                        `A jornada parou em ${lastBattle.trainer.name}`,
-                        `The journey stopped at ${lastBattle.trainer.name}`,
-                      )}
-                </h3>
-                <p>
-                  {localized(
-                    `${badges} de ${league.gyms.length} insígnias${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} de ${league.elite.length} na ${league.eliteTitle}` : ''}.`,
-                    `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the ${league.eliteTitle}` : ''}.`,
-                  )}
-                </p>
                 <div className="gm-actions gm-actions--row gm-actions--center">
                   <button type="button" className="tb-button" onClick={share}>
                     {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
