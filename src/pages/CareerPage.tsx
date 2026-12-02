@@ -27,7 +27,7 @@ import {
   useGamesData,
   type GameMon,
 } from '@/features/games/data';
-import { loadState, saveState, shortDate, todayKey } from '@/features/games/daily';
+import { loadState, saveState, seededRandom, shortDate, todayKey } from '@/features/games/daily';
 import { REGION_COLORS } from '@/features/games/colors';
 import {
   LEAGUES,
@@ -318,11 +318,21 @@ function PlayerPicker({ player, onChange }: { player: Player; onChange: (p: Play
   );
 }
 
-/** The trainer card at the end: who played, how far they went and each Pokémon's numbers. */
+/** A trainer ID, as on the games' trainer cards: five digits from the journey's seed. */
+const trainerId = (seed: string) =>
+  String(Math.floor(seededRandom(`id:${seed}`)() * 100000)).padStart(5, '0');
+
+/**
+ * The trainer card at the end, like the games' ones: name, avatar and ID; the badges won; the
+ * journey's totals; and each Pokémon of the team with its knockouts and faints (MVP crowned).
+ */
 function JourneyCard({
   player,
   title,
   subtitle,
+  crowned,
+  seed,
+  gyms,
   team,
   battles,
   shinies = [],
@@ -331,6 +341,9 @@ function JourneyCard({
   player: Player;
   title: string;
   subtitle: string;
+  crowned: boolean;
+  seed: string;
+  gyms: Trainer[];
   team: GameMon[];
   battles: Battle[];
   shinies?: number[];
@@ -339,14 +352,32 @@ function JourneyCard({
   const [failed, setFailed] = useState(false);
   const stats = journeyStats(team, battles);
   const byId = new Map(team.map((m) => [m.id, m]));
+  const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const total = (key: 'knockouts' | 'faints' | 'superEffective') =>
     stats.reduce((sum, row) => sum + row[key], 0);
+  const totals: [string, number][] = [
+    [localized('Vitórias', 'Wins'), battles.filter((b) => b.won).length],
+    [localized('Nocautes', 'KOs'), total('knockouts')],
+    [localized('Desmaios', 'Faints'), total('faints')],
+    [localized('Super efetivos', 'Super eff.'), total('superEffective')],
+  ];
   return (
-    <section
-      className="tb-panel gm-card"
-      aria-label={localized('Ficha da jornada', 'Journey card')}
-    >
-      <header className="gm-card-head">
+    <section className="gm-card" aria-label={localized('Ficha de treinador', 'Trainer card')}>
+      <header className="gm-card-band">
+        <span>{localized('Ficha de treinador', 'Trainer card')}</span>
+        <span>
+          {localized('ID nº', 'ID No.')} {trainerId(seed)}
+        </span>
+      </header>
+      <div className="gm-card-main">
+        <div className="gm-card-who">
+          <h3>{playerName(player)}</h3>
+          <p className="gm-card-title">
+            {crowned && <Crown aria-hidden="true" />}
+            {title}
+          </p>
+          <p className="gm-card-sub">{subtitle}</p>
+        </div>
         <span className="gm-card-avatar" aria-hidden="true">
           <img
             src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
@@ -355,68 +386,53 @@ function JourneyCard({
             onError={() => setFailed(true)}
           />
         </span>
-        <div>
-          <p className="gm-card-kicker">{localized('Ficha da jornada', 'Journey card')}</p>
-          <h3>{playerName(player)}</h3>
-          <p className="gm-card-title">{title}</p>
-          <p className="gm-card-sub">{subtitle}</p>
-        </div>
-      </header>
+      </div>
+      <ol
+        className={`gm-card-badges${gyms.length > 9 ? ' is-many' : ''}`}
+        aria-label={localized(
+          `${badges} de ${gyms.length} insígnias`,
+          `${badges} of ${gyms.length} badges`,
+        )}
+      >
+        {gyms.map((gym, i) => (
+          <li
+            key={gym.name + i}
+            className={i < badges ? 'is-won' : undefined}
+            style={{ '--cond': `var(--type-${gym.type})` } as CSSProperties}
+            title={gym.badge}
+          />
+        ))}
+      </ol>
       <dl className="gm-card-totals">
-        <div>
-          <dt>{localized('Batalhas vencidas', 'Battles won')}</dt>
-          <dd>{battles.filter((b) => b.won).length}</dd>
-        </div>
-        <div>
-          <dt>{localized('Nocautes', 'KOs')}</dt>
-          <dd>{total('knockouts')}</dd>
-        </div>
-        <div>
-          <dt>{localized('Desmaios', 'Faints')}</dt>
-          <dd>{total('faints')}</dd>
-        </div>
-        <div>
-          <dt>{localized('Super efetivos', 'Super effective')}</dt>
-          <dd>{total('superEffective')}</dd>
-        </div>
+        {totals.map(([label, value]) => (
+          <div key={label}>
+            <dd>{value}</dd>
+            <dt>{label}</dt>
+          </div>
+        ))}
       </dl>
-      <table className="gm-card-table">
-        <thead>
-          <tr>
-            <th scope="col">Pokémon</th>
-            <th scope="col" title={localized('Nocautes', 'Knockouts')}>
-              KO
-            </th>
-            <th scope="col" title={localized('Desmaios', 'Faints')}>
-              {localized('Desm.', 'Fnt.')}
-            </th>
-            <th scope="col" title={localized('Vitórias super efetivas', 'Super effective wins')}>
-              {localized('S.E.', 'S.E.')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.map((row) => {
-            const mon = byId.get(row.id)!;
-            const shiny = shinies.includes(row.id);
-            return (
-              <tr key={row.id} className={row.id === mvp ? 'is-mvp' : undefined}>
-                <th scope="row">
-                  <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt="" />
-                  <span>
-                    {monName(mon)}
-                    {shiny ? ' ✨' : ''}
-                    {row.id === mvp && <b className="gm-card-mvp">MVP</b>}
-                  </span>
-                </th>
-                <td>{row.knockouts}</td>
-                <td>{row.faints}</td>
-                <td>{row.superEffective}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <ol className="gm-card-team" aria-label={localized('Time', 'Team')}>
+        {stats.map((row) => {
+          const mon = byId.get(row.id)!;
+          const shiny = shinies.includes(row.id);
+          return (
+            <li key={row.id} className={row.id === mvp ? 'is-mvp' : undefined}>
+              {row.id === mvp && <span className="gm-card-mvp">MVP</span>}
+              <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt="" />
+              <strong>
+                {monName(mon)}
+                {shiny ? ' ✨' : ''}
+              </strong>
+              <small>
+                {localized(
+                  `${row.knockouts} KO · ${row.faints} desm.`,
+                  `${row.knockouts} KO · ${row.faints} fnt.`,
+                )}
+              </small>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -904,10 +920,10 @@ export default function CareerPage() {
                         `Stopped at ${lastBattle.trainer.name}`,
                       )
                 }
-                subtitle={`${regionName(run.region)} · ${localized(
-                  `${badges}/${league.gyms.length} insígnias`,
-                  `${badges}/${league.gyms.length} badges`,
-                )} · ${
+                crowned={master}
+                seed={run.seed}
+                gyms={league.gyms}
+                subtitle={`${regionName(run.region)} · ${
                   run.daily
                     ? `${localized('desafio do dia', 'daily challenge')} ${shortDate(day)}`
                     : localized('jogo livre', 'free play')

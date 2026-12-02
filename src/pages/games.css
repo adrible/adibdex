@@ -2156,131 +2156,201 @@ a.gm-hub-card:hover {
   image-rendering: pixelated;
 }
 .gm-card {
-  max-width: 680px;
-  margin: 12px auto;
-  border-width: 3px;
+  max-width: 520px;
+  margin: 14px auto;
+  overflow: hidden;
+  border: 3px solid hsl(var(--home-line) / 0.85);
+  border-radius: 18px;
   background:
-    linear-gradient(135deg, hsl(0 75% 55% / 0.14), transparent 40%),
-    linear-gradient(315deg, hsl(215 70% 50% / 0.12), transparent 45%);
+    radial-gradient(circle at 100% 30%, hsl(199 80% 88%), transparent 55%),
+    linear-gradient(hsl(200 60% 94%), hsl(200 45% 86%));
+  box-shadow: 0 8px 22px hsl(215 65% 13% / 0.22);
+  color: hsl(215 65% 13%);
+  animation: gm-pop 0.45s ease-out;
 }
-.gm-card-head {
+.dark .gm-card {
+  background:
+    radial-gradient(circle at 100% 30%, hsl(215 45% 26%), transparent 55%),
+    linear-gradient(hsl(218 35% 16%), hsl(218 35% 11%));
+  color: hsl(210 30% 94%);
+}
+.gm-card-band {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 3px solid hsl(var(--home-line) / 0.85);
+  background: linear-gradient(90deg, hsl(8 85% 47%), hsl(352 70% 40%));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gm-card-main {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 10px;
-  border-bottom: 2px dashed var(--tb-line);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 6px;
 }
-.gm-card-avatar {
-  display: grid;
-  flex: none;
-  width: 92px;
-  height: 92px;
-  place-items: center;
-  border: 3px solid hsl(var(--home-line) / 0.7);
-  border-radius: 12px;
-  background: hsl(199 60% 88%);
+.gm-card-who {
+  min-width: 0;
 }
-.dark .gm-card-avatar {
-  background: hsl(218 35% 18%);
-}
-.gm-card-head h3 {
+.gm-card-who h3 {
   margin: 0;
-  font-size: 1.4rem;
+  overflow: hidden;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.gm-card-head p {
+.gm-card-who p {
   margin: 0;
-}
-.gm-card-kicker {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.7;
 }
 .gm-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px !important;
+  font-size: 1.05rem;
   font-weight: 800;
+}
+.gm-card-title svg {
+  width: 20px;
+  height: 20px;
+  color: hsl(43 90% 42%);
+  fill: hsl(48 100% 60%);
 }
 .gm-card-sub {
   font-size: 0.8rem;
   opacity: 0.75;
 }
+.gm-card-avatar {
+  display: grid;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  place-items: end center;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 60% 22% at 50% 88%,
+    hsl(var(--home-line) / 0.18),
+    transparent 70%
+  );
+}
+.gm-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 16px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: hsl(var(--home-line) / 0.08);
+}
+.gm-card-badges li {
+  width: 22px;
+  height: 22px;
+  border: 2px solid hsl(var(--home-line) / 0.25);
+  border-radius: 50%;
+  background: hsl(var(--home-line) / 0.08);
+}
+.gm-card-badges {
+  justify-content: center;
+}
+.gm-card-badges.is-many {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  justify-items: center;
+}
+.gm-card-badges.is-many li {
+  width: 17px;
+  height: 17px;
+}
+.gm-card-badges li.is-won {
+  border-color: hsl(var(--cond));
+  background:
+    radial-gradient(circle at 35% 30%, hsl(0 0% 100% / 0.85), transparent 35%), hsl(var(--cond));
+  box-shadow: 0 1px 3px hsl(var(--cond) / 0.6);
+}
 .gm-card-totals {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 10px 0;
+  margin: 10px 16px 0;
 }
 .gm-card-totals div {
   display: grid;
-  align-content: space-between;
-  gap: 2px;
-  padding: 6px 4px;
-  border-radius: 8px;
-  background: hsl(var(--home-line) / 0.07);
-  text-align: center;
+  justify-items: center;
 }
-.gm-card-totals dt {
-  font-size: 0.66rem;
-  font-weight: 700;
-  line-height: 1.2;
-  opacity: 0.75;
+.gm-card-totals div + div {
+  border-left: 2px solid hsl(var(--home-line) / 0.12);
 }
 .gm-card-totals dd {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.45rem;
   font-weight: 800;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-.gm-card-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.gm-card-table thead th {
-  padding: 2px 4px 6px;
-  font-size: 0.7rem;
-  font-weight: 800;
+.gm-card-totals dt {
+  font-size: 0.66rem;
+  line-height: 1.2;
   text-align: center;
+  font-weight: 700;
   text-transform: uppercase;
   opacity: 0.7;
 }
-.gm-card-table thead th:first-child {
-  text-align: left;
+.gm-card-team {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 16px 16px;
 }
-.gm-card-table tbody th {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.gm-card-team li {
+  position: relative;
+  display: grid;
+  justify-items: center;
   min-width: 0;
-  padding: 2px 0;
-  font-weight: 700;
-  text-align: left;
-}
-.gm-card-table tbody th img {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  image-rendering: pixelated;
-}
-.gm-card-table td {
-  width: 3.2em;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  padding: 4px 4px 8px;
+  border: 2px solid hsl(var(--home-line) / 0.15);
+  border-radius: 12px;
+  background: hsl(0 0% 100% / 0.45);
   text-align: center;
 }
-.gm-card-table tbody tr + tr {
-  border-top: 1px solid var(--tb-line);
+.dark .gm-card-team li {
+  background: hsl(0 0% 100% / 0.05);
 }
-.gm-card-table tr.is-mvp {
-  background: hsl(45 95% 60% / 0.25);
+.gm-card-team li.is-mvp {
+  border-color: hsl(43 85% 50%);
+  background: hsl(45 95% 60% / 0.3);
+}
+.gm-card-team img {
+  width: 64px;
+  height: 64px;
+  margin-bottom: -4px;
+  image-rendering: pixelated;
+}
+.gm-card-team strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-card-team small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.75;
 }
 .gm-card-mvp {
-  margin-left: 6px;
-  padding: 1px 6px;
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  padding: 1px 7px;
   border-radius: 99px;
   background: hsl(43 85% 50%);
   color: hsl(30 60% 12%);
   font-size: 0.65rem;
   font-weight: 800;
-  vertical-align: middle;
+  transform: rotate(6deg);
 }
