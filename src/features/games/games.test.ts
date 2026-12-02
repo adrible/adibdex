@@ -286,8 +286,9 @@ describe('Mestre Pokémon rarity and Mt. Silver', () => {
       const pool = careerPool(data, region);
       let legendary = 0;
       let mega = 0;
-      const total = 3000 * 3;
-      for (let i = 0; i < 3000; i++)
+      // Few rounds: enough to catch a broken weight, fast in the coverage run.
+      const total = 800 * 3;
+      for (let i = 0; i < 800; i++)
         for (const m of offers(pool, `rare-${i}`, 0, 0, [])) {
           if (m.flags.includes('mega-form')) mega++;
           else if (m.flags.includes('legendary') || m.flags.includes('mythical')) legendary++;
