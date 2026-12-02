@@ -20,6 +20,7 @@ import {
 } from './analysis';
 import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
 import { suggestItems, suggestMoves, suggestNature, suggestSpreads } from './recommend';
+import { teamVerdict } from './verdict';
 import { decodeTeam, encodeTeam, moveTeam, teamToText, textToTeam } from './share';
 
 const dex = indexData(
@@ -194,6 +195,32 @@ describe('casual mode', () => {
     expect(rb.items.leftovers).toBeUndefined();
     expect(sv.items.leftovers?.name).toBe('Leftovers');
     expect(sv.moves.earthquake).toMatchObject({ type: 'Ground', category: 'Physical' });
+  });
+
+  it('says what it thinks of a casual team', () => {
+    const casualTeam = (ids: string[]): Team => ({
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: ids.map((id) => newMember(sv.byId.get(id)!)),
+    });
+    // Three Ice-weak Pokémon with no answer and two Grass types: a clear hole.
+    const weak = teamVerdict(sv, casualTeam(['garchomp', 'dragonite', 'meowscarada', 'gogoat']))!;
+    expect(weak.weaknesses.some((w) => w[1].startsWith('Ice is a problem'))).toBe(true);
+    expect(weak.tips.some((t) => t[1].includes('slots are open'))).toBe(true);
+    const strong = teamVerdict(
+      sv,
+      casualTeam(['garchomp', 'gholdengo', 'kingambit', 'rotom', 'corviknight', 'primarina']),
+    )!;
+    expect(strong.total).toBeGreaterThan(weak.total);
+    expect(strong.coverage).toBeGreaterThanOrEqual(weak.coverage);
+    for (const v of [weak, strong])
+      for (const key of ['total', 'power', 'coverage', 'defense', 'balance'] as const) {
+        expect(v[key]).toBeGreaterThanOrEqual(0);
+        expect(v[key]).toBeLessThanOrEqual(100);
+      }
+    const caterpie = teamVerdict(sv, casualTeam(['charmander']))!;
+    expect(caterpie.weaknesses.some((w) => w[1].includes('not fully evolved'))).toBe(true);
   });
 
   it('analyses a casual team without competitive rules', () => {
