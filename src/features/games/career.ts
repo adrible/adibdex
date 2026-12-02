@@ -21,12 +21,15 @@ export const SHINY_CHANCE = 0.0125;
 export const rollShiny = (random: () => number = Math.random) => random() < SHINY_CHANCE;
 
 /**
- * Pokémon that can be offered: the region's species (every species for the National mode),
- * plus the Mega Evolutions of those species.
+ * Pokémon that can be offered: the region's species (every fully evolved one in the mega
+ * region), plus the Mega Evolutions of those species.
  */
 export function careerPool(data: GamesIndex, region: CareerRegion) {
+  // The mega region (HARD MODE) only offers fully evolved Pokémon: every pick gives some hope.
   const species =
-    region === 'nacional' ? data.species : data.species.filter((m) => m.region === region);
+    region === 'nacional'
+      ? data.species.filter((m) => m.final)
+      : data.species.filter((m) => m.region === region);
   // A Mega keeps its base Pokémon's region.
   const megas = data.megaForms.filter((m) => region === 'nacional' || m.region === region);
   return [...species, ...megas];
@@ -235,7 +238,8 @@ function battle(
 
 /**
  * Fine-tuning per region, from simulations (always picking the strongest offer): about 20% of
- * good drafts become Pokémon Master in every region; the mega region (HARD MODE) about 2%.
+ * good drafts become Pokémon Master in every region; in the mega region (HARD MODE) about 10%
+ * beat Blue, and about a third of those beat Red.
  */
 export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
   kanto: 0.98,
@@ -247,7 +251,7 @@ export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
   alola: 0.95,
   galar: 1.03,
   paldea: 1.01,
-  nacional: 1.06,
+  nacional: 1.0,
 };
 
 /**
@@ -311,7 +315,7 @@ export interface SilverTrip {
 }
 
 /** How strong the secret last trainer plays, above the champion. */
-export const MASTER_STRENGTH = 1.45;
+export const MASTER_STRENGTH = 1.55;
 
 /** The secret battle after the champion (Red on Mt. Silver); null where there is none. */
 export function simulateMaster(
