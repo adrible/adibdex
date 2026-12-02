@@ -61,6 +61,28 @@ export const PLAYER_SPRITES = [
 export const playerSpriteUrl = (sprite: string) =>
   `https://play.pokemonshowdown.com/sprites/trainers/${sprite}.png`;
 
+/**
+ * Badge images from PokéAPI's sprites (badges/<n>.png), by region in gym order. Alola (trials)
+ * and the mega region (badges of its own) have none: their badges are drawn in CSS.
+ */
+const range = (from: number) => Array.from({ length: 8 }, (_, i) => from + i);
+const BADGE_SPRITES: Partial<Record<string, number[]>> = {
+  kanto: range(1),
+  johto: range(9),
+  hoenn: range(17),
+  sinnoh: range(25),
+  unova: range(33),
+  kalos: range(43),
+  galar: [51, 52, 53, 54, 56, 57, 59, 60],
+  paldea: range(70),
+};
+export const badgeSpriteUrl = (region: string, index: number) => {
+  const id = BADGE_SPRITES[region]?.[index];
+  return id
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/${id}.png`
+    : null;
+};
+
 export type CareerRegion = Exclude<Region, 'hisui'> | 'nacional';
 
 const badge = (pt: string, en: string) => localized(`Insígnia ${pt}`, `${en} Badge`);

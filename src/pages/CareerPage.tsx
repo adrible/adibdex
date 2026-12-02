@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Check,
@@ -32,6 +32,7 @@ import { REGION_COLORS } from '@/features/games/colors';
 import {
   LEAGUES,
   PLAYER_SPRITES,
+  badgeSpriteUrl,
   playerSpriteUrl,
   trainerSpriteUrl,
   type CareerRegion,
@@ -322,17 +323,47 @@ function PlayerPicker({ player, onChange }: { player: Player; onChange: (p: Play
 const trainerId = (seed: string) =>
   String(Math.floor(seededRandom(`id:${seed}`)() * 100000)).padStart(5, '0');
 
+/** One badge of the case: the real one (PokéAPI) or, where there is none, one drawn in CSS. */
+function CaseBadge({
+  region,
+  index,
+  gym,
+  won,
+}: {
+  region: CareerRegion;
+  index: number;
+  gym: Trainer;
+  won: boolean;
+}) {
+  const url = badgeSpriteUrl(region, index);
+  const [failed, setFailed] = useState(false);
+  const label = `${gym.badge ?? gym.name}${won ? '' : localized(' (faltou)', ' (missing)')}`;
+  return (
+    <li className={won ? 'is-won' : undefined} title={label} aria-label={label}>
+      {url && !failed ? (
+        <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
+      ) : (
+        <span
+          className={`gm-tc-gem gm-tc-gem--${index % 6}`}
+          style={{ '--cond': `var(--type-${gym.type})` } as CSSProperties}
+          aria-hidden="true"
+        />
+      )}
+    </li>
+  );
+}
+
 /**
- * The trainer card at the end, like the games' ones: name, avatar and ID; the badges won; the
- * journey's totals; and each Pokémon of the team with its knockouts and faints (MVP crowned).
+ * The trainer card at the end, after the classic trainer cards: info rows on the left, the
+ * avatar on the right, the badge case and the team in panels with each one's knockouts.
  */
 function JourneyCard({
   player,
   title,
-  subtitle,
   crowned,
+  mode,
+  region,
   seed,
-  gyms,
   team,
   battles,
   shinies = [],
@@ -340,10 +371,10 @@ function JourneyCard({
 }: {
   player: Player;
   title: string;
-  subtitle: string;
   crowned: boolean;
+  mode: string;
+  region: CareerRegion;
   seed: string;
-  gyms: Trainer[];
   team: GameMon[];
   battles: Battle[];
   shinies?: number[];
@@ -352,33 +383,46 @@ function JourneyCard({
   const [failed, setFailed] = useState(false);
   const stats = journeyStats(team, battles);
   const byId = new Map(team.map((m) => [m.id, m]));
+  const gyms = LEAGUES[region].gyms;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
-  const total = (key: 'knockouts' | 'faints' | 'superEffective') =>
-    stats.reduce((sum, row) => sum + row[key], 0);
-  const totals: [string, number][] = [
+  const sum = (key: 'knockouts' | 'faints') => stats.reduce((total, row) => total + row[key], 0);
+  const rows: [string, ReactNode][] = [
+    [localized('Nome', 'Name'), playerName(player)],
+    [
+      localized('Título', 'Title'),
+      <>
+        {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
+        {title}
+      </>,
+    ],
+    [localized('Região', 'Region'), regionName(region)],
+    [localized('Insígnias', 'Badges'), `${badges}/${gyms.length}`],
     [localized('Vitórias', 'Wins'), battles.filter((b) => b.won).length],
-    [localized('Nocautes', 'KOs'), total('knockouts')],
-    [localized('Desmaios', 'Faints'), total('faints')],
-    [localized('Super efetivos', 'Super eff.'), total('superEffective')],
+    [
+      localized('Nocautes', 'KOs'),
+      `${sum('knockouts')} · ${sum('faints')} ${localized('desm.', 'fnt.')}`,
+    ],
+    [localized('Nota do time', 'Team rating'), `${rateTeam(team).total}/100`],
   ];
   return (
-    <section className="gm-card" aria-label={localized('Ficha de treinador', 'Trainer card')}>
-      <header className="gm-card-band">
+    <section className="gm-tc" aria-label={localized('Ficha de treinador', 'Trainer card')}>
+      <header className="gm-tc-head">
         <span>{localized('Ficha de treinador', 'Trainer card')}</span>
         <span>
-          {localized('ID nº', 'ID No.')} {trainerId(seed)}
+          {localized('ID nº', 'IDNo.')}
+          {trainerId(seed)}
         </span>
       </header>
-      <div className="gm-card-main">
-        <div className="gm-card-who">
-          <h3>{playerName(player)}</h3>
-          <p className="gm-card-title">
-            {crowned && <Crown aria-hidden="true" />}
-            {title}
-          </p>
-          <p className="gm-card-sub">{subtitle}</p>
-        </div>
-        <span className="gm-card-avatar" aria-hidden="true">
+      <div className="gm-tc-body">
+        <dl className="gm-tc-info">
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <span className="gm-tc-avatar" aria-hidden="true">
           <img
             src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
             alt=""
@@ -388,51 +432,35 @@ function JourneyCard({
         </span>
       </div>
       <ol
-        className={`gm-card-badges${gyms.length > 9 ? ' is-many' : ''}`}
-        aria-label={localized(
-          `${badges} de ${gyms.length} insígnias`,
-          `${badges} of ${gyms.length} badges`,
-        )}
+        className={`gm-tc-case${gyms.length > 9 ? ' is-many' : ''}`}
+        aria-label={localized('Insígnias', 'Badges')}
       >
         {gyms.map((gym, i) => (
-          <li
-            key={gym.name + i}
-            className={i < badges ? 'is-won' : undefined}
-            style={{ '--cond': `var(--type-${gym.type})` } as CSSProperties}
-            title={gym.badge}
-          />
+          <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
         ))}
       </ol>
-      <dl className="gm-card-totals">
-        {totals.map(([label, value]) => (
-          <div key={label}>
-            <dd>{value}</dd>
-            <dt>{label}</dt>
-          </div>
-        ))}
-      </dl>
-      <ol className="gm-card-team" aria-label={localized('Time', 'Team')}>
+      <ol className="gm-tc-team" aria-label={localized('Time', 'Team')}>
         {stats.map((row) => {
           const mon = byId.get(row.id)!;
           const shiny = shinies.includes(row.id);
+          const name = `${monName(mon)}${shiny ? ' ✨' : ''}`;
           return (
-            <li key={row.id} className={row.id === mvp ? 'is-mvp' : undefined}>
-              {row.id === mvp && <span className="gm-card-mvp">MVP</span>}
-              <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt="" />
-              <strong>
-                {monName(mon)}
-                {shiny ? ' ✨' : ''}
-              </strong>
-              <small>
-                {localized(
-                  `${row.knockouts} KO · ${row.faints} desm.`,
-                  `${row.knockouts} KO · ${row.faints} fnt.`,
-                )}
-              </small>
+            <li
+              key={row.id}
+              className={row.id === mvp ? 'is-mvp' : undefined}
+              title={`${name}: ${row.knockouts} KO, ${row.faints} ${localized('desmaios', 'faints')}`}
+            >
+              {row.id === mvp && <span className="gm-tc-mvp">MVP</span>}
+              <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt={name} />
+              <small>{row.knockouts} KO</small>
             </li>
           );
         })}
       </ol>
+      <footer className="gm-tc-foot">
+        <span>{mode}</span>
+        <span>adibdex.com</span>
+      </footer>
     </section>
   );
 }
@@ -921,13 +949,13 @@ export default function CareerPage() {
                       )
                 }
                 crowned={master}
-                seed={run.seed}
-                gyms={league.gyms}
-                subtitle={`${regionName(run.region)} · ${
+                mode={
                   run.daily
-                    ? `${localized('desafio do dia', 'daily challenge')} ${shortDate(day)}`
-                    : localized('jogo livre', 'free play')
-                }`}
+                    ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
+                    : localized('Jogo livre', 'Free play')
+                }
+                region={run.region}
+                seed={run.seed}
                 team={team}
                 battles={battles}
                 shinies={run.shinies}

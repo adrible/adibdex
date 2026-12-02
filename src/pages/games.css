@@ -2149,208 +2149,306 @@ a.gm-hub-card:hover {
   background: hsl(45 95% 60% / 0.35);
 }
 .gm-player-sprites img,
-.gm-card-avatar img {
+.gm-tc-avatar img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.gm-card {
-  max-width: 520px;
+/*
+ * The trainer card, after the classic ones (and the site): Pokédex red frame, light-blue
+ * striped screen, pixel title, info rows, the avatar on a platform, a badge case and the team.
+ */
+.gm-tc {
+  --tc-red: 4 78% 48%;
+  max-width: 560px;
   margin: 14px auto;
   overflow: hidden;
-  border: 3px solid hsl(var(--home-line) / 0.85);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 100% 30%, hsl(199 80% 88%), transparent 55%),
-    linear-gradient(hsl(200 60% 94%), hsl(200 45% 86%));
-  box-shadow: 0 8px 22px hsl(215 65% 13% / 0.22);
+  border: 4px solid hsl(var(--tc-red));
+  border-radius: 16px;
+  background: hsl(var(--tc-red));
+  box-shadow:
+    0 0 0 2px hsl(var(--home-line) / 0.85),
+    0 10px 24px hsl(215 65% 13% / 0.25);
   color: hsl(215 65% 13%);
   animation: gm-pop 0.45s ease-out;
 }
-.dark .gm-card {
-  background:
-    radial-gradient(circle at 100% 30%, hsl(215 45% 26%), transparent 55%),
-    linear-gradient(hsl(218 35% 16%), hsl(218 35% 11%));
-  color: hsl(210 30% 94%);
-}
-.gm-card-band {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 16px;
-  border-bottom: 3px solid hsl(var(--home-line) / 0.85);
-  background: linear-gradient(90deg, hsl(8 85% 47%), hsl(352 70% 40%));
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.gm-card-main {
+.gm-tc-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 6px;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  color: #fff;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  text-shadow: 1px 1px 0 hsl(0 60% 22%);
+  text-transform: uppercase;
 }
-.gm-card-who {
+.gm-tc-head span:last-child {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: hsl(0 0% 0% / 0.18);
+}
+.gm-tc-body,
+.gm-tc-case,
+.gm-tc-team,
+.gm-tc-foot {
+  background:
+    repeating-linear-gradient(-45deg, hsl(0 0% 100% / 0.22) 0 6px, transparent 6px 12px),
+    hsl(199 70% 84%);
+}
+.gm-tc-body {
+  display: flex;
+  gap: 8px;
+  margin: 0 6px;
+  padding: 10px 10px 6px;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+.gm-tc-info {
+  display: grid;
+  flex: 1;
+  align-content: start;
   min-width: 0;
 }
-.gm-card-who h3 {
+.gm-tc-info div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 2px;
+  border-bottom: 2px dotted hsl(var(--home-line) / 0.3);
+}
+.gm-tc-info dt {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.gm-tc-info dd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 1.7rem;
-  line-height: 1.1;
+  font-weight: 700;
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.gm-card-who p {
-  margin: 0;
-}
-.gm-card-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px !important;
-  font-size: 1.05rem;
+.gm-tc-info div:first-child dd {
+  font-size: 1.15rem;
   font-weight: 800;
 }
-.gm-card-title svg {
-  width: 20px;
-  height: 20px;
-  color: hsl(43 90% 42%);
-  fill: hsl(48 100% 60%);
+.gm-tc-crown {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: hsl(40 90% 38%);
+  fill: hsl(48 100% 58%);
 }
-.gm-card-sub {
-  font-size: 0.8rem;
-  opacity: 0.75;
-}
-.gm-card-avatar {
+.gm-tc-avatar {
   display: grid;
   flex: none;
-  width: 104px;
-  height: 104px;
+  align-self: center;
+  width: 112px;
+  height: 128px;
   place-items: end center;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse 60% 22% at 50% 88%,
-    hsl(var(--home-line) / 0.18),
-    transparent 70%
-  );
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 42% 9% at 50% 90%, hsl(var(--home-line) / 0.3), transparent 70%),
+    linear-gradient(hsl(199 80% 93%), hsl(199 55% 76%));
 }
-.gm-card-badges {
+.gm-tc-case {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 16px 0;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: hsl(var(--home-line) / 0.08);
+  justify-content: space-around;
+  gap: 4px;
+  margin: 0 6px;
+  padding: 8px;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  background: linear-gradient(hsl(215 30% 26%), hsl(215 35% 18%));
+  box-shadow: inset 0 2px 6px hsl(0 0% 0% / 0.45);
 }
-.gm-card-badges li {
-  width: 22px;
-  height: 22px;
-  border: 2px solid hsl(var(--home-line) / 0.25);
-  border-radius: 50%;
-  background: hsl(var(--home-line) / 0.08);
-}
-.gm-card-badges {
-  justify-content: center;
-}
-.gm-card-badges.is-many {
+.gm-tc-case.is-many {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   justify-items: center;
 }
-.gm-card-badges.is-many li {
-  width: 17px;
-  height: 17px;
+.gm-tc-case li {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(0 0% 100% / 0.07);
 }
-.gm-card-badges li.is-won {
-  border-color: hsl(var(--cond));
+.gm-tc-case.is-many li {
+  width: 28px;
+  height: 28px;
+}
+.gm-tc-case img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.16;
+}
+.gm-tc-case li.is-won img {
+  filter: drop-shadow(0 1px 2px hsl(0 0% 0% / 0.6));
+  opacity: 1;
+}
+/* The mega region's badges: a metal rim around a gem of the gym's type, in six shapes */
+.gm-tc-gem {
+  position: relative;
+  display: block;
+  width: 80%;
+  height: 80%;
+  background: hsl(0 0% 100% / 0.2);
+  clip-path: var(--gem);
+}
+.gm-tc-gem::after {
+  position: absolute;
+  inset: 3px;
+  background: hsl(0 0% 100% / 0.08);
+  clip-path: var(--gem);
+  content: '';
+}
+.gm-tc-case li.is-won .gm-tc-gem {
+  background: conic-gradient(from 30deg, #fff6c8, #c9962c, #fff1a8, #a8741d, #fff6c8);
+}
+.gm-tc-case li.is-won .gm-tc-gem::after {
   background:
-    radial-gradient(circle at 35% 30%, hsl(0 0% 100% / 0.85), transparent 35%), hsl(var(--cond));
-  box-shadow: 0 1px 3px hsl(var(--cond) / 0.6);
+    radial-gradient(circle at 32% 28%, hsl(0 0% 100% / 0.9) 0 12%, transparent 30%),
+    radial-gradient(circle at 60% 70%, hsl(var(--cond)), hsl(var(--cond) / 0.75) 70%);
 }
-.gm-card-totals {
+.gm-tc-gem--0 {
+  --gem: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.gm-tc-gem--1 {
+  --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.gm-tc-gem--2 {
+  --gem: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.gm-tc-gem--3 {
+  --gem: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.gm-tc-gem--4 {
+  --gem: polygon(
+    50% 0,
+    62% 35%,
+    100% 38%,
+    70% 60%,
+    80% 100%,
+    50% 76%,
+    20% 100%,
+    30% 60%,
+    0 38%,
+    38% 35%
+  );
+}
+.gm-tc-gem--5 {
+  --gem: polygon(50% 0, 85% 45%, 85% 70%, 70% 92%, 50% 100%, 30% 92%, 15% 70%, 15% 45%);
+}
+.gm-tc-team {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 10px 16px 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 6px;
+  padding: 8px;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-top: 0;
 }
-.gm-card-totals div {
-  display: grid;
-  justify-items: center;
-}
-.gm-card-totals div + div {
-  border-left: 2px solid hsl(var(--home-line) / 0.12);
-}
-.gm-card-totals dd {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 800;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.gm-card-totals dt {
-  font-size: 0.66rem;
-  line-height: 1.2;
-  text-align: center;
-  font-weight: 700;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-.gm-card-team {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 12px 16px 16px;
-}
-.gm-card-team li {
+.gm-tc-team li {
   position: relative;
   display: grid;
   justify-items: center;
   min-width: 0;
-  padding: 4px 4px 8px;
-  border: 2px solid hsl(var(--home-line) / 0.15);
-  border-radius: 12px;
-  background: hsl(0 0% 100% / 0.45);
-  text-align: center;
+  padding: 2px 0 4px;
+  border: 2px solid hsl(var(--tc-red) / 0.75);
+  border-radius: 8px;
+  background: hsl(199 80% 94%);
 }
-.dark .gm-card-team li {
-  background: hsl(0 0% 100% / 0.05);
+.gm-tc-team li.is-mvp {
+  border-color: hsl(43 85% 48%);
+  background: linear-gradient(hsl(48 100% 88%), hsl(45 95% 72%));
 }
-.gm-card-team li.is-mvp {
-  border-color: hsl(43 85% 50%);
-  background: hsl(45 95% 60% / 0.3);
-}
-.gm-card-team img {
-  width: 64px;
-  height: 64px;
-  margin-bottom: -4px;
+.gm-tc-team img {
+  width: 100%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  margin: -4px 0 -6px;
   image-rendering: pixelated;
 }
-.gm-card-team strong {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 0.85rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.gm-tc-team small {
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.gm-card-team small {
-  font-size: 0.72rem;
-  font-weight: 700;
-  opacity: 0.75;
-}
-.gm-card-mvp {
+.gm-tc-mvp {
   position: absolute;
-  top: -8px;
-  right: -4px;
-  padding: 1px 7px;
+  z-index: 1;
+  top: -7px;
+  right: -5px;
+  padding: 1px 5px;
   border-radius: 99px;
   background: hsl(43 85% 50%);
   color: hsl(30 60% 12%);
-  font-size: 0.65rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  transform: rotate(6deg);
+  transform: rotate(8deg);
+}
+.gm-tc-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 6px 6px;
+  padding: 4px 10px 5px;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.gm-tc-foot span:last-child {
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  font-size: 0.5rem;
+  opacity: 0.6;
+}
+.dark .gm-tc {
+  color: hsl(210 30% 94%);
+}
+.dark .gm-tc-body,
+.dark .gm-tc-team,
+.dark .gm-tc-foot {
+  background:
+    repeating-linear-gradient(-45deg, hsl(0 0% 100% / 0.04) 0 6px, transparent 6px 12px),
+    hsl(218 35% 16%);
+}
+.dark .gm-tc-avatar {
+  background:
+    radial-gradient(ellipse 42% 9% at 50% 90%, hsl(0 0% 0% / 0.4), transparent 70%),
+    linear-gradient(hsl(215 40% 28%), hsl(218 35% 18%));
+}
+.dark .gm-tc-team li {
+  background: hsl(218 35% 22%);
+}
+.dark .gm-tc-team li.is-mvp {
+  color: hsl(215 65% 13%);
+}
+@media (max-width: 420px) {
+  .gm-tc-team {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gm-tc-avatar {
+    width: 92px;
+    height: 112px;
+  }
 }
