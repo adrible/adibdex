@@ -175,7 +175,10 @@ function BattleRow({
       className={`gm-battle${battle.won ? ' is-won' : ' is-lost'} gm-battle--${battle.stage}`}
       style={{ '--cond': color } as CSSProperties}
     >
-      <TrainerPortrait trainer={battle.trainer} ace={ace} />
+      <span className="gm-battle-portrait">
+        <TrainerPortrait trainer={battle.trainer} ace={ace} />
+        {battle.stage === 'champion' && <Crown className="gm-battle-crown" aria-hidden="true" />}
+      </span>
       <div className="gm-battle-body">
         <p className="gm-battle-stage">{stageLabel(battle, gyms, eliteTitle)}</p>
         <p className="gm-battle-name">
