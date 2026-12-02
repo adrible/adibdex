@@ -882,6 +882,33 @@ export default function CareerPage() {
               ))}
             </ol>
             {finished && lastBattle && (
+              <JourneyCard
+                player={player}
+                title={
+                  master
+                    ? league.master
+                      ? localized('Campeão', 'Champion')
+                      : localized('Mestre Pokémon', 'Pokémon Master')
+                    : localized(
+                        `Parou em ${lastBattle.trainer.name}`,
+                        `Stopped at ${lastBattle.trainer.name}`,
+                      )
+                }
+                crowned={master}
+                mode={
+                  run.daily
+                    ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
+                    : localized('Jogo livre', 'Free play')
+                }
+                region={run.region}
+                seed={run.seed}
+                team={team}
+                battles={battles}
+                shinies={run.shinies}
+                mvp={mvp?.id}
+              />
+            )}
+            {finished && lastBattle && (
               <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
                 {master && <Crown className="gm-crown" aria-hidden="true" />}
                 <h3>
@@ -940,33 +967,6 @@ export default function CareerPage() {
                   </button>
                 )}
               </section>
-            )}
-            {finished && lastBattle && (
-              <JourneyCard
-                player={player}
-                title={
-                  master
-                    ? league.master
-                      ? localized('Campeão', 'Champion')
-                      : localized('Mestre Pokémon', 'Pokémon Master')
-                    : localized(
-                        `Parou em ${lastBattle.trainer.name}`,
-                        `Stopped at ${lastBattle.trainer.name}`,
-                      )
-                }
-                crowned={master}
-                mode={
-                  run.daily
-                    ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
-                    : localized('Jogo livre', 'Free play')
-                }
-                region={run.region}
-                seed={run.seed}
-                team={team}
-                battles={battles}
-                shinies={run.shinies}
-                mvp={mvp?.id}
-              />
             )}
             {leaving && <div className="gm-blackout" aria-hidden="true" />}
           </>
