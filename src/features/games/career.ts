@@ -12,6 +12,8 @@ import { LEAGUES, type CareerRegion, type Trainer } from './career-data';
 export const TEAM_SIZE = 6;
 export const OFFERS = 3;
 export const REROLLS = 2;
+/** The mega region is the HARD MODE: no new options, you keep one of the 3 shown. */
+export const rerollsFor = (region: CareerRegion) => (region === 'nacional' ? 0 : REROLLS);
 /** Chance of an offered Pokémon coming shiny (cosmetic, like in the games but kinder). */
 export const SHINY_CHANCE = 0.0125;
 
@@ -30,15 +32,47 @@ export function careerPool(data: GamesIndex, region: CareerRegion) {
   return [...species, ...megas];
 }
 
-/** Legendaries (and Paradox, Ultra Beasts, Megas) show up rarely; fully evolved ones a bit more. */
-function weight(mon: GameMon) {
-  // Megas are a lucky find: about as rare as a legendary, Primal/legendary Megas rarer still.
+/** The rare groups: legendaries and mythicals, Megas, Paradox Pokémon and Ultra Beasts. */
+type Rarity = 'legendary' | 'mega' | 'paradox';
+function rarity(mon: GameMon): Rarity | null {
+  if (mon.flags.includes('mega-form')) return 'mega';
+  if (mon.flags.includes('legendary') || mon.flags.includes('mythical')) return 'legendary';
+  if (mon.flags.includes('paradox') || mon.flags.includes('ultra-beast')) return 'paradox';
+  return null;
+}
+
+/**
+ * Chance of each offer coming from a rare group, whatever the region: a region full of
+ * legendaries (Alola, Paldea, the mega region) is no easier. With 18 offers per draft, about 1
+ * draft in 15 shows a legendary, 1 in 15 a Mega and 1 in 10 a Paradox/Ultra Beast.
+ */
+export const RARE_SHARE: Record<Rarity, number> = {
+  legendary: 0.004,
+  mega: 0.004,
+  paradox: 0.006,
+};
+
+/** Weight within its group: fully evolved ones a bit more, babies less, legendary Megas rarer. */
+function baseWeight(mon: GameMon) {
   if (mon.flags.includes('mega-form'))
-    return mon.flags.includes('legendary') || mon.flags.includes('mythical') ? 0.04 : 0.15;
-  if (mon.flags.includes('legendary') || mon.flags.includes('mythical')) return 0.12;
-  if (mon.flags.includes('paradox') || mon.flags.includes('ultra-beast')) return 0.3;
+    return mon.flags.includes('legendary') || mon.flags.includes('mythical') ? 0.25 : 1;
   if (mon.flags.includes('baby')) return 0.4;
   return mon.final ? 1.3 : 1;
+}
+
+/** Each option's weight: commons by base weight, each rare group sharing its fixed slice. */
+function weights(options: GameMon[]) {
+  const totals = new Map<Rarity | null, number>();
+  for (const m of options) totals.set(rarity(m), (totals.get(rarity(m)) ?? 0) + baseWeight(m));
+  const common = totals.get(null) ?? 0;
+  const rareShare = [...totals.keys()].reduce((sum, r) => sum + (r ? RARE_SHARE[r] : 0), 0);
+  // Common weight is 1 - rareShare of the whole; each rare group gets its share of that.
+  const unit = common > 0 ? common / (1 - rareShare) : 1;
+  return options.map((m) => {
+    const r = rarity(m);
+    const base = baseWeight(m);
+    return r && common > 0 ? (unit * RARE_SHARE[r] * base) / totals.get(r)! : base;
+  });
 }
 
 /** Three options for a round; the same seed, round and reroll always give the same ones. */
@@ -54,9 +88,9 @@ export function offers(
   const picked: GameMon[] = [];
   while (picked.length < OFFERS && picked.length < left.length) {
     const options = left.filter((m) => !picked.includes(m));
-    const total = options.reduce((sum, m) => sum + weight(m), 0);
-    let roll = random() * total;
-    const mon = options.find((m) => (roll -= weight(m)) <= 0) ?? options[options.length - 1];
+    const w = weights(options);
+    let roll = random() * w.reduce((sum, x) => sum + x, 0);
+    const mon = options.find((_, i) => (roll -= w[i]) <= 0) ?? options[options.length - 1];
     picked.push(mon);
   }
   return picked;
@@ -195,19 +229,19 @@ function battle(
 }
 
 /**
- * Fine-tuning per region, from simulations (always picking the strongest offer): about 15–25%
- * of good drafts become Pokémon Master in every region; the mega region is the hard mode.
+ * Fine-tuning per region, from simulations (always picking the strongest offer): about 20% of
+ * good drafts become Pokémon Master in every region; the mega region (HARD MODE) about 2%.
  */
 export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
-  kanto: 0.99,
-  johto: 0.96,
-  hoenn: 0.98,
-  sinnoh: 0.99,
+  kanto: 0.98,
+  johto: 0.93,
+  hoenn: 0.95,
+  sinnoh: 0.98,
   unova: 1.07,
-  kalos: 1.05,
-  alola: 1.01,
-  galar: 1.02,
-  paldea: 1.03,
+  kalos: 1.03,
+  alola: 0.95,
+  galar: 1.03,
+  paldea: 1.01,
   nacional: 1.06,
 };
 

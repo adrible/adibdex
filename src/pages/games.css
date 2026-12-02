@@ -1358,9 +1358,6 @@ a.gm-hub-card:hover {
   animation: gm-pop 0.5s ease-out;
 }
 @media (max-width: 640px) {
-  .gm-ball-team {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .gm-offer img {
     width: 64px;
     height: 64px;
@@ -1387,10 +1384,11 @@ a.gm-hub-card:hover {
 }
 
 /* The team in tilted Poké Balls, as in the team link preview */
+/* Three per row, big enough to see each Pokémon and read its name. */
 .gm-ball-team {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
   margin-bottom: 12px;
 }
 .gm-ball-team li {
@@ -1404,7 +1402,7 @@ a.gm-hub-card:hover {
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 92px;
+  max-width: 132px;
   aspect-ratio: 1;
 }
 .gm-ball {
@@ -1422,14 +1420,14 @@ a.gm-hub-card:hover {
 }
 .gm-ball-number {
   position: relative;
-  font-size: 0.85rem;
+  font-size: 1.1rem;
   font-weight: 800;
   opacity: 0.6;
 }
 .gm-ball-name {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.72rem;
+  font-size: 0.95rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
