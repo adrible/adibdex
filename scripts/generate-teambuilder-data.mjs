@@ -734,6 +734,23 @@ try {
         .map((id) => [id, data.abilities[id]?.name ?? id]),
     ),
     pokemon: games,
+    // Mega Evolutions (Mestre Pokémon offers them): kept apart so the grids never count them.
+    megas: catalog.entries
+      .filter((e) => e.category === 'mega' && englishSpecies.has(e.baseId))
+      .map((e) => {
+        const s = e.stats;
+        // "charizard-mega-x" → "Mega Charizard X"; Primal forms keep their own name.
+        const suffix = e.name.split('-mega')[1]?.replace(/^-/, '').toUpperCase() ?? '';
+        const primal = e.name.endsWith('-primal');
+        const base = englishSpecies.get(e.baseId);
+        return {
+          id: e.id,
+          baseId: e.baseId,
+          label: primal ? `Primal ${base}` : `Mega ${base}${suffix ? ` ${suffix}` : ''}`,
+          types: e.types,
+          bst: s.hp + s.attack + s.defense + s.spAtk + s.spDef + s.speed,
+        };
+      }),
   };
 } finally {
   await pokeapi.cleanup();

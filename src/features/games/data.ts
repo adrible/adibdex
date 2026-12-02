@@ -30,9 +30,19 @@ export interface GameMon {
   fame: number;
 }
 
+/** A Mega Evolution (or Primal form): only Mestre Pokémon offers them. */
+export interface MegaForm {
+  id: number;
+  baseId: number;
+  label: string;
+  types: string[];
+  bst: number;
+}
+
 export interface GamesData {
   abilities: Record<string, string>;
   pokemon: GameMon[];
+  megas?: MegaForm[];
 }
 
 export type Region =
@@ -77,12 +87,35 @@ export interface GamesIndex extends GamesData {
   byId: Map<number, GameMon>;
   /** Base species only (no regional forms). */
   species: GameMon[];
+  /** Mega Evolutions and Primal forms, built on their base Pokémon. */
+  megaForms: GameMon[];
 }
 
 export function indexGames(data: GamesData): GamesIndex {
+  const byId = new Map(data.pokemon.map((p) => [p.id, p]));
+  // Megas look like their base Pokémon (region, generation, fame) with their own types and
+  // stats; they are only in byId and megaForms, never in the grids' pools.
+  const megaForms: GameMon[] = [];
+  for (const mega of data.megas ?? []) {
+    const base = byId.get(mega.baseId);
+    if (!base) continue;
+    megaForms.push({
+      ...base,
+      id: mega.id,
+      name: `${base.name}-mega`,
+      label: mega.label,
+      types: mega.types,
+      bst: mega.bst,
+      final: true,
+      evolves: false,
+      flags: [...base.flags, 'mega-form'],
+    });
+  }
+  for (const mega of megaForms) byId.set(mega.id, mega);
   return {
     ...data,
-    byId: new Map(data.pokemon.map((p) => [p.id, p])),
+    byId,
+    megaForms,
     species: data.pokemon.filter((p) => !p.flags.includes('regional-form')),
   };
 }
@@ -101,12 +134,14 @@ export function useGamesData() {
 
 /** "Mr. Mime"; regional forms like the Pokédex: "Raichu de Alola" / "Alola Raichu". */
 export const monName = (mon: GameMon) =>
-  mon.flags.includes('regional-form')
-    ? localized(
-        `${mon.label} de ${REGION_LABELS[mon.region]}`,
-        `${REGION_LABELS[mon.region]} ${mon.label}`,
-      )
-    : mon.label;
+  mon.flags.includes('mega-form')
+    ? mon.label
+    : mon.flags.includes('regional-form')
+      ? localized(
+          `${mon.label} de ${REGION_LABELS[mon.region]}`,
+          `${REGION_LABELS[mon.region]} ${mon.label}`,
+        )
+      : mon.label;
 
 const searchKey = (text: string) => normalizeSearch(text).replace(/[^a-z0-9 ]/g, '');
 

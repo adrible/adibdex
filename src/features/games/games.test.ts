@@ -224,6 +224,17 @@ describe('Mestre Pokémon', () => {
     expect(new Set(LEAGUES.nacional.gyms.map((g) => g.type)).size).toBe(18);
   });
 
+  it('offers Megas too, kept out of the grids', () => {
+    expect(data.megaForms.length).toBeGreaterThan(90);
+    expect(data.pokemon.some((m) => m.flags.includes('mega-form'))).toBe(false);
+    const kanto = careerPool(data, 'kanto');
+    const charizardX = kanto.find((m) => m.id === 10034)!;
+    expect(monName(charizardX)).toBe('Mega Charizard X');
+    expect(charizardX.types).toEqual(['fire', 'dragon']);
+    expect(charizardX.region).toBe('kanto');
+    expect(data.byId.get(10034)).toBe(charizardX);
+  });
+
   it('offers three repeatable options from the region', () => {
     const pool = careerPool(data, 'johto');
     const a = offers(pool, 'seed', 0, 0, []);
@@ -255,12 +266,12 @@ describe('Mestre Pokémon', () => {
 });
 
 describe('Mestre Pokémon shinies', () => {
-  it('come at about the set chance and always the same for the same offer', async () => {
-    const { isShinyOffer, SHINY_CHANCE } = await import('./career');
+  it('come at about the set chance, rolled on each pick', async () => {
+    const { rollShiny, SHINY_CHANCE } = await import('./career');
+    const random = seededRandom('shiny-test');
     let shiny = 0;
-    for (let i = 0; i < 20000; i++) if (isShinyOffer('seed', i % 6, i % 3, i)) shiny++;
+    for (let i = 0; i < 20000; i++) if (rollShiny(random)) shiny++;
     expect(shiny / 20000).toBeGreaterThan(SHINY_CHANCE * 0.7);
     expect(shiny / 20000).toBeLessThan(SHINY_CHANCE * 1.3);
-    expect(isShinyOffer('a', 1, 0, 25)).toBe(isShinyOffer('a', 1, 0, 25));
   });
 });
