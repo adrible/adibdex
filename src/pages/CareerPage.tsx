@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Check,
   Crown,
   FastForward,
+  Mountain,
   Play,
   RotateCcw,
   Share2,
@@ -35,6 +37,7 @@ import {
 } from '@/features/games/career-data';
 import {
   REROLLS,
+  SILVER_KEY,
   rerollsFor,
   TEAM_SIZE,
   rollShiny,
@@ -44,6 +47,7 @@ import {
   rateTeam,
   simulate,
   type Battle,
+  type SilverTrip,
 } from '@/features/games/career';
 import './teambuilder.css';
 import './games.css';
@@ -118,6 +122,7 @@ function stageLabel(battle: Battle, gyms: number, eliteTitle: string) {
   if (battle.stage === 'gym')
     return localized(`Ginásio ${battle.index + 1}/${gyms}`, `Gym ${battle.index + 1}/${gyms}`);
   if (battle.stage === 'elite') return eliteTitle;
+  if (battle.stage === 'master') return localized('Monte Prateado', 'Mt. Silver');
   return localized('Campeão', 'Champion');
 }
 
@@ -262,6 +267,9 @@ export default function CareerPage() {
   /** How many battles of the journey are on screen (they appear one by one). */
   const [shown, setShown] = useState(0);
   const [copied, setCopied] = useState(false);
+  const navigate = useNavigate();
+  /** The screen goes dark before Mt. Silver. */
+  const [leaving, setLeaving] = useState(false);
   /** A pick that just came shiny, celebrated for a moment. */
   const [shinyFound, setShinyFound] = useState<number | null>(null);
   useEffect(() => {
@@ -365,7 +373,9 @@ export default function CareerPage() {
   const share = async () => {
     if (!run || !lastBattle) return;
     const line = master
-      ? localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
+      ? league.master
+        ? localized('virou Campeão! 🏆', 'became Champion! 🏆')
+        : localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
       : localized(
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
@@ -462,10 +472,7 @@ export default function CareerPage() {
                       <strong>{regionName(r)}</strong>
                       <small>
                         {r === 'nacional'
-                          ? localized(
-                              'Todos os Pokémon · 18 ginásios · HARD MODE',
-                              'Every Pokémon · 18 gyms · HARD MODE',
-                            )
+                          ? localized('18 ginásios · HARD MODE', '18 gyms · HARD MODE')
                           : localized(
                               `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
                               `${LEAGUES[r].gyms.length} gyms, Elite Four and champion`,
@@ -654,7 +661,9 @@ export default function CareerPage() {
                 {master && <Crown className="gm-crown" aria-hidden="true" />}
                 <h3>
                   {master
-                    ? localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
+                    ? league.master
+                      ? localized('Você virou Campeão!', 'You became Champion!')
+                      : localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
                     : localized(
                         `A jornada parou em ${lastBattle.trainer.name}`,
                         `The journey stopped at ${lastBattle.trainer.name}`,
@@ -678,8 +687,36 @@ export default function CareerPage() {
                     {localized('Nova jornada', 'New journey')}
                   </button>
                 </div>
+                {master && league.master && (
+                  <button
+                    type="button"
+                    className="tb-button gm-silver-call"
+                    onClick={() => {
+                      saveState(SILVER_KEY, {
+                        region: run.region,
+                        seed: run.seed,
+                        daily: run.daily,
+                        day,
+                        picks: run.picks,
+                        shinies: run.shinies,
+                      } satisfies SilverTrip);
+                      setLeaving(true);
+                      window.setTimeout(
+                        () => navigate('/jogos/mestre-pokemon/monte-prateado'),
+                        1400,
+                      );
+                    }}
+                  >
+                    <Mountain aria-hidden="true" />
+                    {localized(
+                      'Algo te chama no Monte Prateado…',
+                      'Something calls from Mt. Silver…',
+                    )}
+                  </button>
+                )}
               </section>
             )}
+            {leaving && <div className="gm-blackout" aria-hidden="true" />}
           </>
         )}
 

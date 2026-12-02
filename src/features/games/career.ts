@@ -21,12 +21,15 @@ export const SHINY_CHANCE = 0.0125;
 export const rollShiny = (random: () => number = Math.random) => random() < SHINY_CHANCE;
 
 /**
- * Pokémon that can be offered: the region's species (every species for the National mode),
- * plus the Mega Evolutions of those species.
+ * Pokémon that can be offered: the region's species (every fully evolved one in the mega
+ * region), plus the Mega Evolutions of those species.
  */
 export function careerPool(data: GamesIndex, region: CareerRegion) {
+  // The mega region (HARD MODE) only offers fully evolved Pokémon: every pick gives some hope.
   const species =
-    region === 'nacional' ? data.species : data.species.filter((m) => m.region === region);
+    region === 'nacional'
+      ? data.species.filter((m) => m.final)
+      : data.species.filter((m) => m.region === region);
   // A Mega keeps its base Pokémon's region.
   const megas = data.megaForms.filter((m) => region === 'nacional' || m.region === region);
   return [...species, ...megas];
@@ -156,9 +159,12 @@ export interface Duel {
   won: boolean;
   /** Type multiplier of the winner's attack. */
   hit: number;
+  /** HP left after the duel (0 to 1), for the live battle. */
+  mineHp: number;
+  theirsHp: number;
 }
 
-export type Stage = 'gym' | 'elite' | 'champion';
+export type Stage = 'gym' | 'elite' | 'champion' | 'master';
 
 export interface Battle {
   trainer: Trainer;
@@ -222,6 +228,8 @@ function battle(
       theirs: foe.id,
       won,
       hit: won ? attack(mine, foe) : attack(foe, mine),
+      mineHp: hp.get(mine.id)!,
+      theirsHp: won ? 0 : foeHp,
     });
   }
   const mvp = [...knockouts].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -230,7 +238,8 @@ function battle(
 
 /**
  * Fine-tuning per region, from simulations (always picking the strongest offer): about 20% of
- * good drafts become Pokémon Master in every region; the mega region (HARD MODE) about 2%.
+ * good drafts become Pokémon Master in every region; in the mega region (HARD MODE) about 5%
+ * beat Blue, and about a third of those beat Red.
  */
 export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
   kanto: 0.98,
@@ -242,7 +251,7 @@ export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
   alola: 0.95,
   galar: 1.03,
   paldea: 1.01,
-  nacional: 1.06,
+  nacional: 1.045,
 };
 
 /**
@@ -293,3 +302,31 @@ export const isMaster = (battles: Battle[]) =>
   battles.length > 0 &&
   battles[battles.length - 1].stage === 'champion' &&
   battles[battles.length - 1].won;
+
+/** The team taken to Mt. Silver (the secret battle), saved for its page. */
+export const SILVER_KEY = 'mestre:monte-prateado';
+export interface SilverTrip {
+  region: CareerRegion;
+  seed: string;
+  daily: boolean;
+  day: string;
+  picks: number[];
+  shinies?: number[];
+}
+
+/** How strong the secret last trainer plays, above the champion. */
+export const MASTER_STRENGTH = 1.55;
+
+/** The secret battle after the champion (Red on Mt. Silver); null where there is none. */
+export function simulateMaster(
+  data: GamesIndex,
+  team: GameMon[],
+  region: CareerRegion,
+  seed: string,
+): Battle | null {
+  const master = LEAGUES[region].master;
+  if (!master) return null;
+  const random = seededRandom(`monte-prateado:${seed}:${team.map((m) => m.id).join('-')}`);
+  const factor = MASTER_STRENGTH * regionScale(data, region);
+  return battle(team, master, 'master', 0, factor, data.byId, random);
+}

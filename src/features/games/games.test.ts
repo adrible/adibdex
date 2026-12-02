@@ -6,7 +6,17 @@ import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } fro
 import { compare, dailyTarget, poolFor, edgePoint } from './whos-that';
 import { isBlocked, outcome, winningLine, type Claim } from './velha';
 import { LEAGUES } from './career-data';
-import { TEAM_SIZE, careerPool, isMaster, offers, rateTeam, simulate } from './career';
+import {
+  RARE_SHARE,
+  TEAM_SIZE,
+  careerPool,
+  isMaster,
+  offers,
+  rateTeam,
+  rerollsFor,
+  simulate,
+  simulateMaster,
+} from './career';
 
 const data = indexGames(
   JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
@@ -217,7 +227,12 @@ describe('Sudomon tic-tac-toe', () => {
 describe('Mestre Pokémon', () => {
   it('has every league Pokémon in the data', () => {
     for (const league of Object.values(LEAGUES))
-      for (const trainer of [...league.gyms, ...league.elite, league.champion])
+      for (const trainer of [
+        ...league.gyms,
+        ...league.elite,
+        league.champion,
+        ...(league.master ? [league.master] : []),
+      ])
         for (const id of trainer.team)
           expect(data.byId.has(id), `${trainer.name} ${id}`).toBe(true);
     expect(LEAGUES.nacional.gyms).toHaveLength(18);
@@ -262,6 +277,45 @@ describe('Mestre Pokémon', () => {
       isMaster(simulate(data, strong, 'kanto', `run-${i}`)),
     ).filter(Boolean).length;
     expect(masters).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('Mestre Pokémon rarity and Mt. Silver', () => {
+  it('keeps legendaries and Megas rare in any region', () => {
+    for (const region of ['kanto', 'alola', 'nacional'] as const) {
+      const pool = careerPool(data, region);
+      let legendary = 0;
+      let mega = 0;
+      // Few rounds: enough to catch a broken weight, fast in the coverage run.
+      const total = 800 * 3;
+      for (let i = 0; i < 800; i++)
+        for (const m of offers(pool, `rare-${i}`, 0, 0, [])) {
+          if (m.flags.includes('mega-form')) mega++;
+          else if (m.flags.includes('legendary') || m.flags.includes('mythical')) legendary++;
+        }
+      expect(legendary / total, region).toBeLessThan(RARE_SHARE.legendary * 2);
+      expect(mega / total, region).toBeLessThan(RARE_SHARE.mega * 2);
+    }
+  });
+
+  it('gives no new options in the mega region', () => {
+    expect(rerollsFor('nacional')).toBe(0);
+    expect(rerollsFor('kanto')).toBeGreaterThan(0);
+  });
+
+  it('has Blue as the mega champion and Red waiting on Mt. Silver', () => {
+    expect(LEAGUES.nacional.champion.name).toBe('Blue');
+    expect(LEAGUES.nacional.master?.name).toBe('Red');
+    expect(LEAGUES.kanto.master).toBeUndefined();
+    const team = [445, 376, 448, 149, 248, 373].map((id) => data.byId.get(id)!);
+    const red = simulateMaster(data, team, 'nacional', 'test')!;
+    expect(red.stage).toBe('master');
+    expect(simulateMaster(data, team, 'nacional', 'test')).toEqual(red);
+    expect(simulateMaster(data, team, 'kanto', 'test')).toBeNull();
+    for (const duel of red.duels) {
+      expect(duel.mineHp).toBeGreaterThanOrEqual(0);
+      expect(duel.theirsHp).toBeLessThanOrEqual(1);
+    }
   });
 });
 
