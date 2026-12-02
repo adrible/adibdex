@@ -9,13 +9,38 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.9.9',
+    date: '2026-12-02',
+    title: 'Jogos',
+    titleEn: 'Games',
+    changes: [
+      'Nova página Jogos, com atalho na tela inicial e um desafio novo todo dia à meia-noite (horário de Brasília), igual para todo mundo.',
+      'Sudomon: grade 3 × 3 de condições (tipos, regiões, estágios, lendários, Mega, habilidades, cor, peso e mais), modos normal e difícil; cada resposta vale a raridade dela.',
+      'Pokrillion: seis perguntas com muitas respostas certas e uma chance cada; quanto menos lembrada a resposta, mais pontos.',
+      'Quem é esse Pokémon?: pela silhueta, que se afasta a cada erro, ou por pistas (tipos, região, estágio, altura, peso e número), na Nacional ou numa região.',
+      'Mestre Pokémon: monte o time com escolhas aleatórias (com chance de vir shiny) e siga a jornada pelos ginásios, Elite Four e campeão de cada região, com os times dos jogos; na mega região, 18 ginásios e a Liga das Lendas.',
+      'Tic Poke Toe: jogo da velha numa grade do Sudomon, Vermelho contra Azul; se der velha, ganha quem deu as respostas mais raras.',
+      'Raridade calculada pela fama do Pokémon e por quão fácil é esquecer que ele cumpre a condição, sem depender do que outras pessoas escolheram.',
+      'X para limpar de uma vez as caixas de busca.',
+    ],
+    changesEn: [
+      'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
+      'Sudomon: 3 × 3 grid of conditions (types, regions, stages, legendaries, Mega, abilities, color, weight and more), normal and hard modes; each answer is worth its rarity.',
+      'Pokrillion: six questions with many right answers and one shot each; the less remembered the answer, the more points.',
+      "Who's that Pokémon?: by silhouette, zooming out at every miss, or by clues (types, region, stage, height, weight and number), National or by region.",
+      'Pokémon Master: build a team from random picks (which may come shiny) and follow the journey through the gyms, Elite Four and champion of each region, with the teams from the games; in the mega region, 18 gyms and the Legends League.',
+      'Tic Poke Toe: tic-tac-toe on a Sudomon grid, Red against Blue; in a tie, the rarer answers win.',
+      'Rarity worked out from how famous the Pokémon is and how easy it is to forget that it fits, not from what other people picked.',
+      'An X to clear search boxes in one tap.',
+    ],
+  },
+  {
     version: '0.9.8',
     date: '2026-11-29',
     title: 'Team Builder, busca na tela inicial e fichas redesenhadas',
     titleEn: 'Team Builder, home search and redesigned records',
     changes: [
       'Team Builder: modo casual para qualquer jogo, só com Pokémon que dá para obter nele (tipos, cobertura e sugestões) e modo competitivo de Pokémon Champions (VGC e simples) com Stat Points, funções em duplas, velocidade, ameaças e parceiros do ladder. O time fica salvo no próprio link e no aparelho, com sugestões de golpes, itens, natureza e Stat Points.',
-      'Jogos diários: Sudomon (grade 3 × 3 com raridade, normal e difícil), Pokrillion (seis perguntas em que a resposta rara vale mais) e Quem é esse Pokémon? (silhueta com zoom ou pistas; Nacional ou por região), Mestre Pokémon (monte o time e veja até onde ele chega) e Tic Poke Toe (jogo da velha numa grade do Sudomon, com desempate pela raridade).',
       'Ataques de pré-evolução: na ficha da Pokédex (seção própria) e no Team Builder casual, marcados como aprendidos antes de evoluir. Natureza recomendada nos dois modos.',
       'Filtro de jogos sem Red/Green e Blue japoneses, Colosseum e XD, que só repetiam dados de outros jogos.',
       'Busca na tela inicial com resultados ao vivo e link para ver tudo na Pokédex Nacional.',
@@ -30,7 +55,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
     changesEn: [
       'Team Builder: casual mode for any game, only with Pokémon you can get in it (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
-      "Daily games: Sudomon (3 × 3 rarity grid, normal and hard), Pokrillion (six questions where rare answers score more) and Who's that Pokémon? (zooming silhouette or clues; National or by region), Pokémon Master (build a team and see how far it goes) and Tic Poke Toe (tic-tac-toe on a Sudomon grid; rarity breaks ties).",
       'Pre-evolution moves: in the Pokédex record (own section) and in the casual Team Builder, marked as learned before evolving. Recommended nature in both modes.',
       'Game filter without the Japanese Red/Green and Blue, Colosseum and XD, which only repeated data from other games.',
       'Home search with live results and a link to see everything in the National Pokédex.',

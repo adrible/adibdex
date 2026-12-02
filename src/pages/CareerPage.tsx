@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Check,
   Crown,
@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Share2,
   Shuffle,
+  Sparkles,
   Swords,
   Trophy,
   X,
@@ -19,6 +20,7 @@ import { localized } from '@/lib/language';
 import {
   REGION_LABELS,
   monName,
+  shinySpriteUrl,
   spriteUrl,
   useGamesData,
   type GameMon,
@@ -34,6 +36,7 @@ import {
 import {
   REROLLS,
   TEAM_SIZE,
+  isShinyOffer,
   careerPool,
   isMaster,
   offers,
@@ -80,6 +83,8 @@ interface Run {
   seed: string;
   daily: boolean;
   picks: number[];
+  /** Picks that came shiny. */
+  shinies?: number[];
   rerolls: number;
   /** Set once the journey starts. */
   started: boolean;
@@ -142,12 +147,16 @@ function BattleRow({
   gyms,
   eliteTitle,
   byId,
+  shinies = [],
 }: {
   battle: Battle;
   gyms: number;
   eliteTitle: string;
   byId: Map<number, GameMon>;
+  /** The team's shiny members, shown shiny here too. */
+  shinies?: number[];
 }) {
+  const teamSprite = (id: number) => (shinies.includes(id) ? shinySpriteUrl(id) : spriteUrl(id));
   const [open, setOpen] = useState(false);
   const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
   const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
@@ -190,7 +199,7 @@ function BattleRow({
             : localized('Perdeu', 'Lost')}
           {mvp && battle.won && (
             <span className="gm-battle-mvp">
-              MVP: <img src={spriteUrl(mvp.id)} alt="" />
+              MVP: <img src={teamSprite(mvp.id)} alt="" />
               {monName(mvp)}
             </span>
           )}
@@ -220,7 +229,7 @@ function BattleRow({
                     : null;
               return (
                 <li key={i} className={duel.won ? 'is-won' : 'is-lost'}>
-                  <img src={spriteUrl(winner.id)} alt="" />
+                  <img src={duel.won ? teamSprite(winner.id) : spriteUrl(winner.id)} alt="" />
                   <span>
                     {duel.won
                       ? localized(
@@ -251,6 +260,13 @@ export default function CareerPage() {
   /** How many battles of the journey are on screen (they appear one by one). */
   const [shown, setShown] = useState(0);
   const [copied, setCopied] = useState(false);
+  /** A pick that just came shiny, celebrated for a moment. */
+  const [shinyFound, setShinyFound] = useState<number | null>(null);
+  useEffect(() => {
+    if (shinyFound === null) return;
+    const timer = window.setTimeout(() => setShinyFound(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [shinyFound]);
   const [speed, setSpeed] = useState<Speed>(() => loadState<Speed>('mestre:speed') ?? 'normal');
   useEffect(() => {
     saveState('mestre:speed', speed);
@@ -284,6 +300,17 @@ export default function CareerPage() {
     );
     return () => window.clearTimeout(timer);
   }, [run?.started, shown, battles.length, speed, auto]);
+
+  // The newest battle scrolls into view, so the screen follows the journey.
+  const journeyRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (shown < 2 || shown > battles.length) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    journeyRef.current?.lastElementChild?.scrollIntoView?.({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, [shown, battles.length]);
 
   if (isError)
     return (
@@ -341,7 +368,7 @@ export default function CareerPage() {
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
         );
-    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => monName(m)).join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
+    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -491,7 +518,29 @@ export default function CareerPage() {
         )}
 
         {run && (
-          <BallTeam team={team} size={TEAM_SIZE} label={localized('Seu time', 'Your team')} />
+          <>
+            {shinyFound !== null && data.byId.get(shinyFound) && (
+              <p className="gm-shiny-found" role="status">
+                <img src={shinySpriteUrl(shinyFound)} alt="" />
+                <span>
+                  <Sparkles aria-hidden="true" />
+                  {localized(
+                    `${monName(data.byId.get(shinyFound)!)} veio shiny!`,
+                    `${monName(data.byId.get(shinyFound)!)} came shiny!`,
+                  )}
+                </span>
+              </p>
+            )}
+          </>
+        )}
+
+        {run && (
+          <BallTeam
+            team={team}
+            size={TEAM_SIZE}
+            label={localized('Seu time', 'Your team')}
+            shiny={run.shinies}
+          />
         )}
 
         {run && options.length > 0 && (
@@ -509,7 +558,21 @@ export default function CareerPage() {
                   key={mon.id}
                   type="button"
                   className="gm-offer"
-                  onClick={() => setRun({ ...run, picks: [...run.picks, mon.id] })}
+                  onClick={() => {
+                    // Shiny is only rolled once picked, like finding one in the wild.
+                    const shiny = isShinyOffer(
+                      run.seed,
+                      run.picks.length,
+                      REROLLS - run.rerolls,
+                      mon.id,
+                    );
+                    if (shiny) setShinyFound(mon.id);
+                    setRun({
+                      ...run,
+                      picks: [...run.picks, mon.id],
+                      shinies: shiny ? [...(run.shinies ?? []), mon.id] : run.shinies,
+                    });
+                  }}
                 >
                   <img src={spriteUrl(mon.id)} alt="" />
                   <strong>{monName(mon)}</strong>
@@ -561,7 +624,7 @@ export default function CareerPage() {
         {run?.started && (
           <>
             {!finished && (
-              <div className="gm-actions gm-actions--row gm-speed">
+              <div className="gm-actions gm-actions--row gm-speed gm-journey-bar">
                 {controls}
                 {!auto && (
                   <button
@@ -583,7 +646,7 @@ export default function CareerPage() {
                 </button>
               </div>
             )}
-            <ol className="gm-journey" aria-live="polite">
+            <ol className="gm-journey" aria-live="polite" ref={journeyRef}>
               {battles.slice(0, shown).map((b) => (
                 <BattleRow
                   key={`${b.stage}:${b.index}`}
@@ -591,6 +654,7 @@ export default function CareerPage() {
                   gyms={league.gyms.length}
                   eliteTitle={league.eliteTitle}
                   byId={data.byId}
+                  shinies={run.shinies}
                 />
               ))}
             </ol>
