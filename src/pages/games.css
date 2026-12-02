@@ -1571,3 +1571,64 @@ a.gm-hub-card:hover {
   filter: grayscale(1);
   opacity: 0.45;
 }
+
+/* Mestre Pokémon: the journey controls follow the screen while the battles go by */
+.gm-journey-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  padding: 8px 10px;
+  border: 2px solid hsl(var(--home-line) / 0.35);
+  border-radius: 12px;
+  background: hsl(199 60% 82% / 0.94);
+  box-shadow: 0 6px 16px hsl(215 65% 13% / 0.18);
+  backdrop-filter: blur(6px);
+}
+.dark .gm-journey-bar {
+  background: hsl(218 35% 12% / 0.94);
+}
+.gm-journey .gm-battle {
+  scroll-margin-top: 130px;
+  scroll-margin-bottom: 16px;
+}
+
+/* Shiny: rolled when a Pokémon is picked, then marked on the team */
+.gm-shiny-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 680px;
+  margin: 0 auto 10px;
+  padding: 6px 12px;
+  border: 2px solid hsl(45 95% 45%);
+  border-radius: 12px;
+  background: linear-gradient(110deg, hsl(48 100% 72%), hsl(45 95% 58%));
+  color: hsl(32 70% 16%);
+  font-weight: 800;
+  animation: gm-pop 0.45s ease-out;
+}
+.gm-shiny-found img {
+  width: 56px;
+  height: 56px;
+  margin: -10px -4px;
+  image-rendering: pixelated;
+}
+.gm-shiny-found span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gm-shiny-found svg {
+  width: 18px;
+  height: 18px;
+}
+.gm-shiny-mark {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  color: hsl(45 95% 45%);
+  filter: drop-shadow(0 1px 0 #fff);
+}
