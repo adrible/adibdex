@@ -27,10 +27,13 @@ import {
   useGamesData,
   type GameMon,
 } from '@/features/games/data';
-import { loadState, saveState, shortDate, todayKey } from '@/features/games/daily';
+import { loadState, saveState, seededRandom, shortDate, todayKey } from '@/features/games/daily';
 import { REGION_COLORS } from '@/features/games/colors';
 import {
   LEAGUES,
+  PLAYER_SPRITES,
+  badgeSpriteUrl,
+  playerSpriteUrl,
   trainerSpriteUrl,
   type CareerRegion,
   type Trainer,
@@ -43,6 +46,8 @@ import {
   rollShiny,
   careerPool,
   isMaster,
+  journeyMvp,
+  journeyStats,
   offers,
   rateTeam,
   simulate,
@@ -80,7 +85,7 @@ const REGION_SPRITES: Record<CareerRegion, number[]> = {
 };
 
 const regionName = (region: CareerRegion) =>
-  region === 'nacional' ? localized('Mega região', 'Mega region') : REGION_LABELS[region];
+  region === 'nacional' ? 'Magnara' : REGION_LABELS[region];
 
 interface Run {
   region: CareerRegion;
@@ -150,12 +155,14 @@ function TrainerPortrait({ trainer, ace }: { trainer: Trainer; ace?: GameMon }) 
 /** One battle of the journey, with its duels. */
 function BattleRow({
   battle,
+  region,
   gyms,
   eliteTitle,
   byId,
   shinies = [],
 }: {
   battle: Battle;
+  region: CareerRegion;
   gyms: number;
   eliteTitle: string;
   byId: Map<number, GameMon>;
@@ -166,6 +173,8 @@ function BattleRow({
   const teamName = (mon: GameMon) => `${monName(mon)}${shinies.includes(mon.id) ? ' ✨' : ''}`;
   const [open, setOpen] = useState(false);
   const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
+  const badgeUrl =
+    battle.stage === 'gym' ? badgeSpriteUrl(region, battle.index, battle.trainer.type) : null;
   const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
   // Opponents are sent in order: the first ones knocked out are greyed.
   const knockouts = battle.duels.filter((d) => d.won).length;
@@ -175,7 +184,10 @@ function BattleRow({
       className={`gm-battle${battle.won ? ' is-won' : ' is-lost'} gm-battle--${battle.stage}`}
       style={{ '--cond': color } as CSSProperties}
     >
-      <TrainerPortrait trainer={battle.trainer} ace={ace} />
+      <span className="gm-battle-portrait">
+        <TrainerPortrait trainer={battle.trainer} ace={ace} />
+        {battle.stage === 'champion' && <Crown className="gm-battle-crown" aria-hidden="true" />}
+      </span>
       <div className="gm-battle-body">
         <p className="gm-battle-stage">{stageLabel(battle, gyms, eliteTitle)}</p>
         <p className="gm-battle-name">
@@ -199,6 +211,9 @@ function BattleRow({
         </ol>
         <p className="gm-battle-result">
           {battle.won ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+          {battle.won && battle.stage === 'gym' && badgeUrl && (
+            <img className="gm-battle-badge" src={badgeUrl} alt="" loading="lazy" />
+          )}
           {battle.won
             ? battle.trainer.badge
               ? localized(`Venceu · ${battle.trainer.badge}`, `Won · ${battle.trainer.badge}`)
@@ -259,10 +274,217 @@ function BattleRow({
   );
 }
 
+interface Player {
+  name: string;
+  sprite: string;
+}
+const PLAYER_KEY = 'mestre:treinador';
+const DEFAULT_PLAYER: Player = { name: '', sprite: PLAYER_SPRITES[0] };
+const playerName = (player: Player) => player.name.trim() || localized('Treinador', 'Trainer');
+
+/** Name and look of the player, shown on the trainer card at the end. */
+function PlayerPicker({ player, onChange }: { player: Player; onChange: (p: Player) => void }) {
+  /** Avatars that could not load are left out. */
+  const [broken, setBroken] = useState<string[]>([]);
+  return (
+    <div className="tb-panel gm-player">
+      <label className="gm-player-name">
+        <span>{localized('Seu nome', 'Your name')}</span>
+        <input
+          type="text"
+          value={player.name}
+          maxLength={14}
+          placeholder={localized('Treinador', 'Trainer')}
+          onChange={(e) => onChange({ ...player, name: e.target.value })}
+        />
+      </label>
+      <div
+        className="gm-player-sprites"
+        role="radiogroup"
+        aria-label={localized('Seu treinador', 'Your trainer')}
+      >
+        {PLAYER_SPRITES.filter((sprite) => !broken.includes(sprite)).map((sprite) => (
+          <button
+            key={sprite}
+            type="button"
+            role="radio"
+            aria-checked={player.sprite === sprite}
+            aria-label={sprite}
+            onClick={() => onChange({ ...player, sprite })}
+          >
+            <img
+              src={playerSpriteUrl(sprite)}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setBroken((list) => [...list, sprite])}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A trainer ID, as on the games' trainer cards: five digits from the journey's seed. */
+const trainerId = (seed: string) =>
+  String(Math.floor(seededRandom(`id:${seed}`)() * 100000)).padStart(5, '0');
+
+/** One badge of the case: the real one (PokéAPI) or, where there is none, one drawn in CSS. */
+function CaseBadge({
+  region,
+  index,
+  gym,
+  won,
+}: {
+  region: CareerRegion;
+  index: number;
+  gym: Trainer;
+  won: boolean;
+}) {
+  const url = badgeSpriteUrl(region, index, gym.type);
+  const [failed, setFailed] = useState(false);
+  const label = `${gym.badge ?? gym.name}${won ? '' : localized(' (faltou)', ' (missing)')}`;
+  return (
+    <li className={won ? 'is-won' : undefined} title={label} aria-label={label}>
+      {url && !failed ? (
+        <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
+      ) : (
+        <span
+          className={`gm-tc-gem gm-tc-gem--${index % 6}`}
+          style={{ '--cond': `var(--type-${gym.type})` } as CSSProperties}
+          aria-hidden="true"
+        />
+      )}
+    </li>
+  );
+}
+
+/**
+ * The trainer card at the end, after the classic (legacy) trainer cards: red card, the team in
+ * six white boxes with each one's knockouts, the trainer beside it, and the badges below.
+ */
+function JourneyCard({
+  player,
+  title,
+  progress,
+  crowned,
+  mode,
+  region,
+  seed,
+  team,
+  battles,
+  shinies = [],
+  mvp,
+}: {
+  player: Player;
+  title: string;
+  /** How far into the league, when the journey got there. */
+  progress?: string;
+  crowned: boolean;
+  mode: string;
+  region: CareerRegion;
+  seed: string;
+  team: GameMon[];
+  battles: Battle[];
+  shinies?: number[];
+  mvp?: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  const stats = journeyStats(team, battles);
+  const byId = new Map(team.map((m) => [m.id, m]));
+  const gyms = LEAGUES[region].gyms;
+  const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
+  const sum = (key: 'knockouts' | 'faints') => stats.reduce((total, row) => total + row[key], 0);
+  const wins = battles.filter((b) => b.won).length;
+  return (
+    <section className="gm-tc" aria-label={localized('Ficha de treinador', 'Trainer card')}>
+      <div className="gm-tc-card">
+        <header className="gm-tc-head">
+          <span className="gm-tc-title">{localized('Ficha de treinador', "Trainer's card")}</span>
+          <span className="gm-tc-name">{playerName(player)}</span>
+        </header>
+        <p className="gm-tc-ribbon">
+          {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
+          <strong>{title}</strong>
+          <span>
+            {regionName(region)}
+            {progress && ` · ${progress}`} · {localized('ID nº', 'IDNo.')}
+            {trainerId(seed)}
+          </span>
+        </p>
+        <div className="gm-tc-main">
+          <ol className="gm-tc-team" aria-label={localized('Time', 'Team')}>
+            {stats.map((row) => {
+              const mon = byId.get(row.id)!;
+              const shiny = shinies.includes(row.id);
+              const name = `${monName(mon)}${shiny ? ' ✨' : ''}`;
+              return (
+                <li
+                  key={row.id}
+                  className={row.id === mvp ? 'is-mvp' : undefined}
+                  title={`${name}: ${row.knockouts} KO, ${row.faints} ${localized('desmaios', 'faints')}`}
+                >
+                  <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt={name} />
+                  {row.id === mvp && <span className="gm-tc-mvp">MVP</span>}
+                  <small>{row.knockouts} KO</small>
+                </li>
+              );
+            })}
+          </ol>
+          <span className="gm-tc-trainer" aria-hidden="true">
+            <img
+              src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setFailed(true)}
+            />
+          </span>
+        </div>
+        <p className="gm-tc-stats">
+          <span>
+            <b>{wins}</b> {localized('vitórias', 'wins')}
+          </span>
+          <span>
+            <b>{sum('knockouts')}</b> {localized('nocautes', 'KOs')}
+          </span>
+          <span>
+            <b>{sum('faints')}</b> {localized('desmaios', 'faints')}
+          </span>
+          <span>
+            {localized('nota', 'rating')} <b>{rateTeam(team).total}</b>
+          </span>
+        </p>
+        <div className="gm-tc-badges">
+          <span className="gm-tc-badges-label">
+            {localized('Insígnias', 'Badges')} {badges}/{gyms.length}
+          </span>
+          <ol className={gyms.length > 9 ? 'is-many' : undefined}>
+            {gyms.map((gym, i) => (
+              <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
+            ))}
+          </ol>
+        </div>
+        <footer className="gm-tc-foot">
+          <span>{mode}</span>
+          <span>adibdex.com</span>
+        </footer>
+      </div>
+    </section>
+  );
+}
+
 export default function CareerPage() {
   const { data, isError } = useGamesData();
   const day = todayKey();
   const [region, setRegion] = useState<CareerRegion>('kanto');
+  const [player, setPlayer] = useState<Player>(() => ({
+    ...DEFAULT_PLAYER,
+    ...loadState<Player>(PLAYER_KEY),
+  }));
+  useEffect(() => {
+    saveState(PLAYER_KEY, player);
+  }, [player]);
   const [run, setRun] = useState<Run | null>(null);
   /** How many battles of the journey are on screen (they appear one by one). */
   const [shown, setShown] = useState(0);
@@ -350,6 +572,11 @@ export default function CareerPage() {
   const finished = run?.started && shown >= battles.length;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const lastBattle = battles[battles.length - 1];
+  const mvp = journeyMvp(battles);
+  const mvpMon = mvp ? data.byId.get(mvp.id) : undefined;
+  const mvpName = mvpMon
+    ? `${monName(mvpMon)}${run?.shinies?.includes(mvpMon.id) ? ' ✨' : ''}`
+    : '';
 
   const start = (daily: boolean) => {
     const saved = daily ? loadState<Run>(runKey(day, region)) : null;
@@ -380,7 +607,7 @@ export default function CareerPage() {
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
         );
-    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
+    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -489,6 +716,7 @@ export default function CareerPage() {
                 );
               })}
             </div>
+            <PlayerPicker player={player} onChange={setPlayer} />
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>
                 <Trophy aria-hidden="true" />
@@ -649,6 +877,7 @@ export default function CareerPage() {
                 <BattleRow
                   key={`${b.stage}:${b.index}`}
                   battle={b}
+                  region={run.region}
                   gyms={league.gyms.length}
                   eliteTitle={league.eliteTitle}
                   byId={data.byId}
@@ -657,24 +886,40 @@ export default function CareerPage() {
               ))}
             </ol>
             {finished && lastBattle && (
-              <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
-                {master && <Crown className="gm-crown" aria-hidden="true" />}
-                <h3>
-                  {master
+              <JourneyCard
+                player={player}
+                title={
+                  master
                     ? league.master
-                      ? localized('Você virou Campeão!', 'You became Champion!')
-                      : localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
+                      ? localized('Virou Campeão!', 'Became Champion!')
+                      : localized('Virou Mestre Pokémon!', 'Became a Pokémon Master!')
                     : localized(
-                        `A jornada parou em ${lastBattle.trainer.name}`,
-                        `The journey stopped at ${lastBattle.trainer.name}`,
-                      )}
-                </h3>
-                <p>
-                  {localized(
-                    `${badges} de ${league.gyms.length} insígnias${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} de ${league.elite.length} na ${league.eliteTitle}` : ''}.`,
-                    `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the ${league.eliteTitle}` : ''}.`,
-                  )}
-                </p>
+                        `Parou em ${lastBattle.trainer.name}`,
+                        `Stopped at ${lastBattle.trainer.name}`,
+                      )
+                }
+                progress={
+                  // How far into the league it went (the badges are on the card already).
+                  !master && badges === league.gyms.length
+                    ? `${league.eliteTitle} ${battles.filter((b) => b.stage === 'elite' && b.won).length}/${league.elite.length}`
+                    : undefined
+                }
+                crowned={master}
+                mode={
+                  run.daily
+                    ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
+                    : localized('Jogo livre', 'Free play')
+                }
+                region={run.region}
+                seed={run.seed}
+                team={team}
+                battles={battles}
+                shinies={run.shinies}
+                mvp={mvp?.id}
+              />
+            )}
+            {finished && lastBattle && (
+              <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
                 <div className="gm-actions gm-actions--row gm-actions--center">
                   <button type="button" className="tb-button" onClick={share}>
                     {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}

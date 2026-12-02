@@ -297,6 +297,46 @@ export function simulate(data: GamesIndex, team: GameMon[], region: CareerRegion
   return battles;
 }
 
+export interface MonStats {
+  id: number;
+  /** Duels fought, opponents knocked out, times it fainted, wins with a super effective hit. */
+  duels: number;
+  knockouts: number;
+  faints: number;
+  superEffective: number;
+}
+
+/** Each team member's numbers over the whole journey, in team order. */
+export function journeyStats(team: GameMon[], battles: Battle[]): MonStats[] {
+  const stats = new Map(
+    team.map((m) => [m.id, { id: m.id, duels: 0, knockouts: 0, faints: 0, superEffective: 0 }]),
+  );
+  for (const duel of battles.flatMap((b) => b.duels)) {
+    const row = stats.get(duel.mine);
+    if (!row) continue;
+    row.duels++;
+    if (duel.won) {
+      row.knockouts++;
+      if (duel.hit >= 2) row.superEffective++;
+    } else row.faints++;
+  }
+  return [...stats.values()];
+}
+
+/** The journey's MVP: most knockouts over every battle; ties go to the fewest faints. */
+export function journeyMvp(battles: Battle[]) {
+  const knockouts = new Map<number, number>();
+  const faints = new Map<number, number>();
+  for (const duel of battles.flatMap((b) => b.duels)) {
+    const tally = duel.won ? knockouts : faints;
+    tally.set(duel.mine, (tally.get(duel.mine) ?? 0) + 1);
+  }
+  const best = [...knockouts].sort(
+    (a, b) => b[1] - a[1] || (faints.get(a[0]) ?? 0) - (faints.get(b[0]) ?? 0),
+  )[0];
+  return best ? { id: best[0], knockouts: best[1] } : null;
+}
+
 /** Everything was beaten: the team became Pokémon Master. */
 export const isMaster = (battles: Battle[]) =>
   battles.length > 0 &&

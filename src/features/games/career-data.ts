@@ -37,6 +37,55 @@ export const trainerSpriteUrl = (trainer: Trainer) =>
     SPRITE_NAMES[trainer.name] ?? trainer.name.toLowerCase().replace(/[^a-z]/g, '')
   }.png`;
 
+/** Sprites the player can pick for their trainer card (Pokémon Showdown avatars). */
+export const PLAYER_SPRITES = [
+  'ethan',
+  'lyra',
+  'brendan',
+  'may',
+  'lucas',
+  'dawn',
+  'hilbert',
+  'hilda',
+  'nate',
+  'rosa',
+  'calem',
+  'serena',
+  'elio',
+  'selene',
+  'victor',
+  'gloria',
+  'florian',
+  'juliana',
+];
+export const playerSpriteUrl = (sprite: string) =>
+  `https://play.pokemonshowdown.com/sprites/trainers/${sprite}.png`;
+
+/**
+ * Badge images from PokéAPI's sprites (badges/<n>.png), by region in gym order; Magnara (the
+ * mega region) has its own, one per type. Alola has trials, not badges: drawn in CSS.
+ */
+const range = (from: number) => Array.from({ length: 8 }, (_, i) => from + i);
+const BADGE_SPRITES: Partial<Record<string, number[]>> = {
+  kanto: range(1),
+  johto: range(9),
+  hoenn: range(17),
+  sinnoh: range(25),
+  unova: range(33),
+  kalos: range(43),
+  galar: [51, 52, 53, 54, 56, 57, 59, 60],
+  paldea: range(70),
+};
+export const badgeSpriteUrl = (region: string, index: number, type?: string) => {
+  // Magnara's own badges, one per type.
+  if (region === 'nacional' && type)
+    return `${import.meta.env.BASE_URL}games/insignias/${type}.png`;
+  const id = BADGE_SPRITES[region]?.[index];
+  return id
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/${id}.png`
+    : null;
+};
+
 export type CareerRegion = Exclude<Region, 'hisui'> | 'nacional';
 
 const badge = (pt: string, en: string) => localized(`Insígnia ${pt}`, `${en} Badge`);
@@ -398,33 +447,39 @@ export const LEAGUES: Record<CareerRegion, League> = {
     ],
     champion: { name: 'Geeta', team: [956, 673, 976, 713, 983, 970] },
   },
-  // The "mega region" (hard mode): one gym per type with badges of its own, and a league of
+  // Magnara, the "mega region" (hard mode): one gym per type with badges of its own (drawn for
+  // the site, in public/games/insignias), and a league of
   // characters from every generation.
   nacional: {
     gyms: [
-      { name: 'Whitney', type: 'normal', team: [36, 128, 241], badge: badge('Rotina', 'Routine') },
-      { name: 'Falkner', type: 'flying', team: [22, 279, 18], badge: badge('Pluma', 'Plume') },
-      { name: 'Bugsy', type: 'bug', team: [123, 214, 212], badge: badge('Casulo', 'Cocoon') },
-      { name: 'Brock', type: 'rock', team: [76, 139, 95], badge: badge('Rochedo', 'Crag') },
-      { name: 'Erika', type: 'grass', team: [114, 71, 45], badge: badge('Pétala', 'Petal') },
+      {
+        name: 'Whitney',
+        type: 'normal',
+        team: [36, 128, 241],
+        badge: badge('Meridiano', 'Meridian'),
+      },
+      { name: 'Falkner', type: 'flying', team: [22, 279, 18], badge: badge('Corrente', 'Current') },
+      { name: 'Bugsy', type: 'bug', team: [123, 214, 212], badge: badge('Quitina', 'Chitin') },
+      { name: 'Brock', type: 'rock', team: [76, 139, 95], badge: badge('Monólito', 'Monolith') },
+      { name: 'Erika', type: 'grass', team: [114, 71, 45], badge: badge('Dossel', 'Canopy') },
       { name: 'Misty', type: 'water', team: [119, 131, 121], badge: badge('Maré', 'Tide') },
       {
         name: 'Lt. Surge',
         type: 'electric',
         team: [101, 125, 26],
-        badge: badge('Faísca', 'Spark'),
+        badge: badge('Fulgor', 'Gleam'),
       },
-      { name: 'Koga', type: 'poison', team: [89, 169, 110], badge: badge('Toxina', 'Toxin') },
-      { name: 'Valerie', type: 'fairy', team: [303, 122, 700], badge: badge('Encanto', 'Charm') },
-      { name: 'Chuck', type: 'fighting', team: [57, 106, 62], badge: badge('Punho', 'Fist') },
-      { name: 'Clay', type: 'ground', team: [552, 536, 530], badge: badge('Duna', 'Dune') },
-      { name: 'Blaine', type: 'fire', team: [77, 126, 59], badge: badge('Brasa', 'Ember') },
-      { name: 'Jasmine', type: 'steel', team: [82, 205, 208], badge: badge('Metal', 'Alloy') },
-      { name: 'Morty', type: 'ghost', team: [93, 429, 94], badge: badge('Sombra', 'Shade') },
-      { name: 'Piers', type: 'dark', team: [560, 435, 862], badge: badge('Noite', 'Night') },
+      { name: 'Koga', type: 'poison', team: [89, 169, 110], badge: badge('Miasma', 'Miasma') },
+      { name: 'Valerie', type: 'fairy', team: [303, 122, 700], badge: badge('Prisma', 'Prism') },
+      { name: 'Chuck', type: 'fighting', team: [57, 106, 62], badge: badge('Ímpeto', 'Impetus') },
+      { name: 'Clay', type: 'ground', team: [552, 536, 530], badge: badge('Estrato', 'Stratum') },
+      { name: 'Blaine', type: 'fire', team: [77, 126, 59], badge: badge('Braseiro', 'Brazier') },
+      { name: 'Jasmine', type: 'steel', team: [82, 205, 208], badge: badge('Rebite', 'Rivet') },
+      { name: 'Morty', type: 'ghost', team: [93, 429, 94], badge: badge('Véu', 'Veil') },
+      { name: 'Piers', type: 'dark', team: [560, 435, 862], badge: badge('Eclipse', 'Eclipse') },
       { name: 'Pryce', type: 'ice', team: [87, 91, 473], badge: badge('Geada', 'Frost') },
-      { name: 'Sabrina', type: 'psychic', team: [122, 196, 65], badge: badge('Mente', 'Mind') },
-      { name: 'Clair', type: 'dragon', team: [148, 330, 230], badge: badge('Escama', 'Scale') },
+      { name: 'Sabrina', type: 'psychic', team: [122, 196, 65], badge: badge('Órbita', 'Orbit') },
+      { name: 'Clair', type: 'dragon', team: [148, 330, 230], badge: badge('Esporão', 'Spur') },
     ],
     eliteTitle: localized('Liga das Lendas', 'Legends League'),
     elite: [

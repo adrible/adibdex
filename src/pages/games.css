@@ -1943,3 +1943,519 @@ a.gm-hub-card:hover {
     opacity: 1;
   }
 }
+
+/*
+ * Mestre Pokémon: the league's last steps stand out. Elite Four (or Legends League): a silver
+ * frame with star ornaments. Champion: a gold frame, more ornaments, a crown and a shine.
+ */
+.gm-battle-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.gm-battle--elite,
+.gm-battle--champion {
+  position: relative;
+}
+.gm-battle--elite::before,
+.gm-battle--elite::after,
+.gm-battle--champion::before,
+.gm-battle--champion::after {
+  position: absolute;
+  z-index: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.gm-battle--elite > *,
+.gm-battle--champion > * {
+  position: relative;
+  z-index: 1;
+}
+.gm-battle--elite {
+  border-color: hsl(250 25% 62%);
+  border-left-color: hsl(var(--cond));
+  box-shadow:
+    inset 0 0 0 2px hsl(0 0% 100% / 0.45),
+    0 3px 10px hsl(250 40% 30% / 0.18);
+}
+.gm-battle--elite.is-won {
+  background:
+    linear-gradient(135deg, hsl(250 60% 70% / 0.22), transparent 55%), hsl(142 55% 45% / 0.1);
+}
+.gm-battle--elite::before {
+  top: 6px;
+  right: 8px;
+  color: hsl(250 35% 55%);
+  content: '✦ ✧ ✦';
+  letter-spacing: 2px;
+}
+.gm-battle--elite::after {
+  right: 8px;
+  bottom: 6px;
+  color: hsl(250 35% 55% / 0.6);
+  content: '✧';
+}
+.gm-battle--elite .gm-battle-emblem {
+  box-shadow:
+    0 0 0 2px hsl(250 25% 70%),
+    0 0 0 4px hsl(0 0% 100% / 0.6);
+}
+.gm-battle--elite .gm-battle-stage {
+  color: hsl(250 40% 42%);
+  opacity: 1;
+}
+.gm-battle--elite .gm-battle-name {
+  font-size: 1.05rem;
+}
+
+.gm-battle--champion {
+  margin: 6px 0 2px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border: 3px solid hsl(43 85% 50%);
+  border-left-width: 8px;
+  box-shadow:
+    inset 0 0 0 2px hsl(48 100% 85% / 0.7),
+    0 0 0 2px hsl(43 85% 50% / 0.25),
+    0 6px 18px hsl(40 80% 35% / 0.28);
+}
+.gm-battle--champion.is-won {
+  background:
+    linear-gradient(110deg, transparent 35%, hsl(48 100% 90% / 0.55) 48%, transparent 62%),
+    linear-gradient(135deg, hsl(45 95% 60% / 0.35), hsl(35 90% 55% / 0.18));
+  background-size:
+    250% 100%,
+    100% 100%;
+  animation:
+    gm-slide 0.35s ease-out,
+    gm-champion-shine 3.2s ease-in-out 0.4s infinite;
+}
+.gm-battle--champion::before {
+  top: 6px;
+  right: 10px;
+  color: hsl(40 85% 42%);
+  font-size: 1.05rem;
+  content: '✦ ★ ✦';
+  letter-spacing: 3px;
+}
+.gm-battle--champion::after {
+  right: 10px;
+  bottom: 6px;
+  color: hsl(40 85% 42% / 0.7);
+  content: '✧ ✦ ✧';
+  letter-spacing: 3px;
+}
+.gm-battle--champion .gm-battle-emblem {
+  box-shadow:
+    0 0 0 3px hsl(43 85% 50%),
+    0 0 0 5px hsl(48 100% 88%),
+    0 0 14px hsl(45 100% 55% / 0.7);
+}
+.gm-battle-crown {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  color: hsl(43 90% 45%);
+  fill: hsl(48 100% 60%);
+  filter: drop-shadow(0 1px 0 hsl(0 0% 100% / 0.8));
+  transform: translateX(-50%) rotate(-8deg);
+}
+.gm-battle--champion .gm-battle-stage {
+  color: hsl(36 85% 35%);
+  font-size: 0.75rem;
+  opacity: 1;
+}
+.gm-battle--champion .gm-battle-stage::before,
+.gm-battle--champion .gm-battle-stage::after {
+  content: ' ★ ';
+}
+.gm-battle--champion .gm-battle-name {
+  font-size: 1.2rem;
+}
+.dark .gm-battle--elite .gm-battle-stage,
+.dark .gm-battle--elite::before {
+  color: hsl(250 60% 80%);
+}
+.dark .gm-battle--champion .gm-battle-stage,
+.dark .gm-battle--champion::before,
+.dark .gm-battle--champion::after {
+  color: hsl(45 90% 65%);
+}
+@keyframes gm-champion-shine {
+  0%,
+  60% {
+    background-position:
+      120% 0,
+      0 0;
+  }
+  100% {
+    background-position:
+      -120% 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-battle--champion.is-won {
+    animation: none;
+  }
+}
+
+/* Mestre Pokémon: the player's name and avatar, then the journey card at the end */
+.gm-player {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.gm-player-name {
+  display: grid;
+  gap: 4px;
+  max-width: 280px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.gm-player-name input {
+  padding: 8px 10px;
+  border: 2px solid var(--tb-line);
+  border-radius: 8px;
+  background: hsl(0 0% 100% / 0.6);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.dark .gm-player-name input {
+  background: hsl(218 35% 12% / 0.6);
+}
+.gm-player-sprites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.gm-player-sprites button {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: hsl(var(--home-line) / 0.06);
+  cursor: pointer;
+}
+.gm-player-sprites button[aria-checked='true'] {
+  border-color: hsl(var(--home-line) / 0.8);
+  background: hsl(45 95% 60% / 0.35);
+}
+.gm-player-sprites img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+/*
+ * The trainer card, after the legacy trainer cards: a grey frame around a red card with big
+ * soft circles, the team in white boxes, the trainer beside it, a grey badge band below.
+ */
+.gm-tc {
+  max-width: 560px;
+  font-family: 'Chakra Petch', sans-serif;
+  margin: 14px auto;
+  padding: 5px;
+  border-radius: 14px;
+  background: linear-gradient(hsl(0 0% 36%), hsl(0 0% 26%));
+  box-shadow:
+    inset 0 0 0 2px hsl(0 0% 62%),
+    0 10px 24px hsl(215 65% 13% / 0.3);
+  animation: gm-pop 0.45s ease-out;
+}
+.gm-tc-card {
+  overflow: hidden;
+  border: 2px solid hsl(0 0% 85%);
+  border-radius: 9px;
+  background:
+    radial-gradient(
+      circle at 34% 72%,
+      transparent 0 24%,
+      hsl(34 78% 62% / 0.75) 24.5% 33%,
+      transparent 33.5%
+    ),
+    radial-gradient(circle at 62% 42%, hsl(36 80% 70% / 0.55) 0 20%, transparent 20.5%),
+    radial-gradient(circle at 8% 30%, hsl(34 78% 62% / 0.5) 0 18%, transparent 18.5%),
+    hsl(0 52% 57%);
+  color: hsl(30 40% 96%);
+}
+.gm-tc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: hsl(0 45% 42% / 0.55);
+  box-shadow: inset 0 -2px 0 hsl(0 45% 35% / 0.5);
+}
+.gm-tc-title,
+.gm-tc-name,
+.gm-tc-foot,
+.gm-tc-team small,
+.gm-tc-mvp {
+  /* Letters the pixel font lacks (accents) fall back to the site's other font. */
+  font-family: 'Press Start 2P', 'Chakra Petch', monospace;
+  text-transform: uppercase;
+}
+.gm-tc-title {
+  flex: none;
+  font-size: 0.62rem;
+  text-shadow: 1px 1px 0 hsl(0 45% 30%);
+}
+.gm-tc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: hsl(355 45% 38%);
+  box-shadow: inset 0 2px 0 hsl(0 0% 0% / 0.2);
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-tc-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 8px 10px 0;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: hsl(36 70% 88% / 0.78);
+  color: hsl(0 45% 28%);
+  font-size: 0.85rem;
+}
+.gm-tc-ribbon strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.gm-tc-ribbon span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.gm-tc-crown {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: hsl(40 90% 36%);
+  fill: hsl(48 100% 58%);
+}
+.gm-tc-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+}
+.gm-tc-team {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 330px;
+}
+.gm-tc-team li {
+  position: relative;
+  display: grid;
+  aspect-ratio: 5 / 4;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid hsl(0 0% 12%);
+  border-radius: 2px;
+  background: linear-gradient(hsl(0 0% 100%), hsl(30 30% 94%));
+  box-shadow:
+    inset 0 0 0 2px hsl(0 0% 100%),
+    inset 0 -6px 0 hsl(30 25% 86%);
+}
+.gm-tc-team li.is-mvp {
+  border-color: hsl(40 85% 38%);
+  background: linear-gradient(hsl(50 100% 92%), hsl(45 95% 76%));
+}
+.gm-tc-team img {
+  width: 92%;
+  height: 112%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.gm-tc-team small {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(0 0% 12% / 0.75);
+  color: #fff;
+  font-size: 0.42rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.gm-tc-mvp {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(43 90% 50%);
+  color: hsl(30 60% 12%);
+  font-size: 0.42rem;
+  line-height: 1.6;
+}
+.gm-tc-trainer {
+  display: grid;
+  flex: none;
+  width: 34%;
+  max-width: 170px;
+  aspect-ratio: 4 / 5;
+  place-items: end center;
+}
+.gm-tc-trainer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 hsl(0 45% 35% / 0.45));
+}
+.gm-tc-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 2px 10px;
+  margin: 2px 10px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 hsl(0 45% 32%);
+}
+.gm-tc-stats b {
+  font-size: 0.95rem;
+}
+.gm-tc-badges {
+  padding: 6px 10px 8px;
+  border-top: 2px solid hsl(0 0% 52%);
+  background:
+    repeating-linear-gradient(hsl(0 0% 100% / 0.05) 0 2px, transparent 2px 5px), hsl(0 0% 42%);
+}
+.gm-tc-badges-label {
+  display: block;
+  margin-bottom: 4px;
+  color: hsl(0 0% 78%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gm-tc-badges ol {
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+}
+.gm-tc-badges ol.is-many {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  justify-items: center;
+}
+.gm-tc-badges li {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+}
+.gm-tc-badges ol.is-many li {
+  width: 32px;
+  height: 32px;
+}
+.gm-tc-badges img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.28;
+}
+.gm-tc-badges li.is-won img {
+  filter: drop-shadow(0 1px 1px hsl(0 0% 0% / 0.55));
+  opacity: 1;
+}
+/* Alola has trials, not badges: a metal rim around a gem of the type, in six shapes */
+.gm-tc-gem {
+  position: relative;
+  display: block;
+  width: 80%;
+  height: 80%;
+  background: hsl(0 0% 0% / 0.25);
+  clip-path: var(--gem);
+}
+.gm-tc-gem::after {
+  position: absolute;
+  inset: 3px;
+  background: hsl(0 0% 0% / 0.1);
+  clip-path: var(--gem);
+  content: '';
+}
+.gm-tc-badges li.is-won .gm-tc-gem {
+  background: conic-gradient(from 30deg, #fff6c8, #c9962c, #fff1a8, #a8741d, #fff6c8);
+}
+.gm-tc-badges li.is-won .gm-tc-gem::after {
+  background:
+    radial-gradient(circle at 32% 28%, hsl(0 0% 100% / 0.9) 0 12%, transparent 30%),
+    radial-gradient(circle at 60% 70%, hsl(var(--cond)), hsl(var(--cond) / 0.75) 70%);
+}
+.gm-tc-gem--0 {
+  --gem: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.gm-tc-gem--1 {
+  --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.gm-tc-gem--2 {
+  --gem: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.gm-tc-gem--3 {
+  --gem: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.gm-tc-gem--4 {
+  --gem: polygon(
+    50% 0,
+    62% 35%,
+    100% 38%,
+    70% 60%,
+    80% 100%,
+    50% 76%,
+    20% 100%,
+    30% 60%,
+    0 38%,
+    38% 35%
+  );
+}
+.gm-tc-gem--5 {
+  --gem: polygon(50% 0, 85% 45%, 85% 70%, 70% 92%, 50% 100%, 30% 92%, 15% 70%, 15% 45%);
+}
+.gm-tc-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: hsl(0 55% 52%);
+  color: hsl(30 40% 94%);
+  font-size: 0.5rem;
+  line-height: 1.5;
+}
+.gm-battle-badge {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+@media (max-width: 420px) {
+  .gm-tc-title,
+  .gm-tc-name {
+    font-size: 0.5rem;
+  }
+  .gm-tc-badges ol.is-many li {
+    width: 26px;
+    height: 26px;
+  }
+}
