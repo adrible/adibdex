@@ -12,6 +12,11 @@ import { LEAGUES, type CareerRegion, type Trainer } from './career-data';
 export const TEAM_SIZE = 6;
 export const OFFERS = 3;
 export const REROLLS = 2;
+/** Chance of an offered Pokémon coming shiny (cosmetic, like in the games but kinder). */
+export const SHINY_CHANCE = 0.025;
+
+/** Rolled on every pick, so each player has their own luck (even in the daily challenge). */
+export const rollShiny = (random: () => number = Math.random) => random() < SHINY_CHANCE;
 
 /** Pokémon that can be offered: the region's species (every species for the National mode). */
 export function careerPool(data: GamesIndex, region: CareerRegion) {

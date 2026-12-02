@@ -11,6 +11,8 @@
   max-width: 1120px;
   margin-inline: auto;
   overflow: hidden;
+  /* Clips like hidden without becoming a scroll box, so sticky bars inside still work. */
+  overflow: clip;
   border: 3px solid hsl(220 20% 6%);
   border-radius: 18px;
   box-shadow:

@@ -1,4 +1,6 @@
-import { monName, spriteUrl, type GameMon } from '@/features/games/data';
+import { Sparkles } from 'lucide-react';
+import { localized } from '@/lib/language';
+import { monName, shinySpriteUrl, spriteUrl, type GameMon } from '@/features/games/data';
 
 /**
  * A tilted Poké Ball, as in the team link preview: red top, white bottom, the band rising to
@@ -24,21 +26,30 @@ export function BallTeam({
   team,
   size = 6,
   label,
+  shiny,
 }: {
   team: GameMon[];
   size?: number;
   label: string;
+  /** Members that came shiny. */
+  shiny?: number[];
 }) {
   return (
     <ol className="gm-ball-team" aria-label={label}>
       {Array.from({ length: size }, (_, i) => {
         const mon = team[i];
+        const isShiny = !!mon && !!shiny?.includes(mon.id);
         return (
           <li key={mon ? mon.id : `empty-${i}`} className={mon ? 'is-filled' : undefined}>
             <span className="gm-ball-slot">
               <Ball faded={!mon} />
               {mon ? (
-                <img src={spriteUrl(mon.id)} alt="" />
+                <>
+                  <img src={isShiny ? shinySpriteUrl(mon.id) : spriteUrl(mon.id)} alt="" />
+                  {isShiny && (
+                    <Sparkles className="gm-shiny-mark" aria-label={localized('Shiny', 'Shiny')} />
+                  )}
+                </>
               ) : (
                 <span className="gm-ball-number" aria-hidden="true">
                   {i + 1}

@@ -253,3 +253,14 @@ describe('Mestre Pokémon', () => {
     expect(masters).toBeGreaterThanOrEqual(8);
   });
 });
+
+describe('Mestre Pokémon shinies', () => {
+  it('come at about the set chance, rolled on each pick', async () => {
+    const { rollShiny, SHINY_CHANCE } = await import('./career');
+    const random = seededRandom('shiny-test');
+    let shiny = 0;
+    for (let i = 0; i < 20000; i++) if (rollShiny(random)) shiny++;
+    expect(shiny / 20000).toBeGreaterThan(SHINY_CHANCE * 0.7);
+    expect(shiny / 20000).toBeLessThan(SHINY_CHANCE * 1.3);
+  });
+});
