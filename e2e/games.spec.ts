@@ -1,0 +1,111 @@
+import { test, expect } from './fixtures';
+
+test.use({ locale: 'pt-BR' });
+
+test('daily games: hub, Sudomon guesses and answers', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a.home-tool-strip[href="/jogos"]').click();
+  await expect(page).toHaveURL(/\/jogos$/);
+  await expect(page.getByRole('heading', { name: 'Jogos diários' })).toBeVisible();
+  await page.getByRole('link', { name: /^Sudomon/ }).click();
+  await expect(page.getByRole('heading', { name: 'Sudomon' })).toBeVisible();
+  await expect(page.getByRole('gridcell')).toHaveCount(9);
+
+  await page.getByRole('gridcell').first().click();
+  await page.getByRole('searchbox', { name: 'Nome do Pokémon' }).fill('a');
+  await page.locator('.gm-guess-list button').first().click();
+  await expect(page.locator('.gm-counters')).toContainText('Palpites: 8');
+
+  await page.getByRole('button', { name: 'Encerrar e ver respostas' }).click();
+  await expect(page.locator('.gm-result')).toBeVisible();
+  await page.getByRole('gridcell').nth(4).click();
+  await expect(page.locator('.gm-answer-list li').first()).toBeVisible();
+
+  // The day's game is remembered.
+  await page.reload();
+  await expect(page.locator('.gm-result')).toBeVisible();
+  await page.getByRole('radio', { name: 'Difícil' }).click();
+  await expect(page.locator('.gm-counters')).toContainText('Palpites: 9');
+});
+
+test("Who's that Pokémon: silhouette zooms out and data mode compares", async ({ page }) => {
+  await page.goto('/jogos/quem-e-esse-pokemon');
+  await expect(page.locator('.gm-zoom')).toHaveText('Zoom 1/5');
+  const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
+  for (const name of ['zubat', 'unown', 'smeargle', 'luvdisc', 'spinda']) {
+    if (await page.locator('.gm-result').isVisible()) break;
+    await input.fill(name);
+    await input.press('Enter');
+  }
+  await expect(page.locator('.gm-result')).toBeVisible();
+  await expect(page.locator('.gm-silhouette img')).toHaveClass(/is-revealed/);
+
+  await page.getByRole('radio', { name: 'Pistas' }).click();
+  await input.fill('pikachu');
+  await input.press('Enter');
+  await expect(page.locator('.gm-clue')).toHaveCount(1);
+  await expect(page.locator('.gm-clue-tile')).toHaveCount(7);
+});
+
+test('Pokrillion: one question at a time, wrong answers score zero', async ({ page }) => {
+  await page.goto('/jogos/pokrillion');
+  await expect(page.locator('.gm-dot')).toHaveCount(6);
+  await expect(page.locator('.gm-stage')).toContainText('Pergunta 1 de 6');
+  const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
+  const names = ['pikachu', 'garchomp', 'zubat', 'eevee', 'gengar', 'bulbasaur'];
+  for (const [i, name] of names.entries()) {
+    await input.fill(name);
+    await input.press('Enter');
+    await expect(page.locator('.gm-feedback')).toBeVisible();
+    await page
+      .getByRole('button', { name: i < names.length - 1 ? 'Próxima' : 'Ver resultado' })
+      .click();
+  }
+  await expect(page.locator('.gm-final-score')).toContainText('/ 600');
+  await expect(page.locator('.gm-question')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Ver respostas' }).first().click();
+  await expect(page.locator('.gm-answer-list li').first()).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.gm-final')).toBeVisible();
+  await page.goto('/jogos');
+  await expect(page.getByRole('link', { name: /Pokrillion/ })).toContainText('Feito hoje');
+});
+
+test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) => {
+  await page.goto('/jogos/mestre-pokemon');
+  await page.getByRole('radio', { name: /Johto/ }).click();
+  await page.getByRole('button', { name: 'Desafio do dia' }).click();
+  await page.getByRole('button', { name: /Trocar opções \(2\)/ }).click();
+  await expect(page.getByRole('button', { name: /Trocar opções \(1\)/ })).toBeVisible();
+  for (let round = 0; round < 6; round++) await page.locator('.gm-offer').first().click();
+  await expect(page.locator('.gm-ball-team li.is-filled')).toHaveCount(6);
+  await expect(page.locator('.gm-rating')).toContainText('Nota do time');
+  await page.getByRole('button', { name: 'Partir para a jornada' }).click();
+  await expect(page.locator('.gm-battle').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pular para o fim' }).click();
+  await expect(page.locator('.gm-final')).toBeVisible();
+  await page.locator('.gm-battle').first().getByRole('button', { name: 'Ver a batalha' }).click();
+  await expect(page.locator('.gm-duels li').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Nova jornada' }).click();
+  await page.getByRole('radio', { name: /Johto/ }).click();
+  await expect(page.getByRole('radio', { name: /Johto/ })).toContainText('Feito hoje');
+  await page.getByRole('button', { name: 'Continuar o desafio do dia' }).click();
+  await expect(page.locator('.gm-final')).toBeVisible();
+});
+
+test('Tic Poke Toe: players take turns and a wrong answer passes the turn', async ({ page }) => {
+  await page.goto('/jogos/tic-poke-toe');
+  await expect(page.locator('.gm-turn')).toContainText('Vez do Vermelho');
+  await page.getByRole('gridcell').first().click();
+  const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
+  await input.fill('magikarp');
+  await input.press('Enter');
+  // Magikarp fits almost nothing: either it took the square or the turn passed to Blue.
+  await expect(page.locator('.gm-turn')).toContainText('Vez do Azul');
+  await page.getByRole('button', { name: 'Passar a vez' }).click();
+  await expect(page.locator('.gm-turn')).toContainText('Vez do Vermelho');
+  await page.getByRole('button', { name: 'Encerrar pela raridade' }).click();
+  await expect(page.locator('.gm-final')).toBeVisible();
+  await page.getByRole('button', { name: 'Nova partida' }).click();
+  await expect(page.locator('.gm-turn')).toContainText('Vez do Azul');
+});

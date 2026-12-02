@@ -1,0 +1,255 @@
+import { readFileSync } from 'node:fs';
+import { indexGames, monName, searchMons, type GamesData } from './data';
+import { seededRandom, todayKey } from './daily';
+import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
+import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
+import { compare, dailyTarget, poolFor, edgePoint } from './whos-that';
+import { isBlocked, outcome, winningLine, type Claim } from './velha';
+import { LEAGUES } from './career-data';
+import { TEAM_SIZE, careerPool, isMaster, offers, rateTeam, simulate } from './career';
+
+const data = indexGames(
+  JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
+);
+const byName = (name: string) => data.pokemon.find((p) => p.name === name)!;
+const days = Array.from({ length: 40 }, (_, i) => {
+  const d = new Date(Date.UTC(2026, 11, 1 + i));
+  return d.toISOString().slice(0, 10);
+});
+
+describe('daily helpers', () => {
+  it('uses the Brasília date and repeatable random numbers', () => {
+    expect(todayKey(new Date('2026-12-01T02:30:00Z'))).toBe('2026-11-30');
+    expect(todayKey(new Date('2026-12-01T03:30:00Z'))).toBe('2026-12-01');
+    const a = seededRandom('x');
+    const b = seededRandom('x');
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});
+
+describe('names and search', () => {
+  it('shows names as players know them and finds them without punctuation', () => {
+    expect(monName(byName('mr-mime'))).toBe('Mr. Mime');
+    expect(monName(byName('mimikyu-disguised'))).toBe('Mimikyu');
+    expect(monName(byName('raichu-alola'))).toBe('Raichu de Alola');
+    expect(searchMons(data.species, 'mr mime')[0].name).toBe('mr-mime');
+    expect(searchMons(data.species, 'flabebe')[0].name).toBe('flabebe');
+    expect(searchMons(data.pokemon, 'raichu de alola')[0].name).toBe('raichu-alola');
+    expect(searchMons(data.species, 'type null')[0].name).toBe('type-null');
+  });
+});
+
+describe('Sudomon', () => {
+  it('builds the same grid for the same day, with enough answers in every cell', () => {
+    for (const mode of ['normal', 'hard'] as const)
+      for (const day of days) {
+        const puzzle = buildPuzzle(data, mode, day);
+        expect(buildPuzzle(data, mode, day).rows.map((c) => c.id)).toEqual(
+          puzzle.rows.map((c) => c.id),
+        );
+        const ids = [...puzzle.rows, ...puzzle.cols].map((c) => c.id);
+        expect(new Set(ids).size).toBe(6);
+        for (const row of puzzle.rows)
+          for (const col of puzzle.cols) {
+            const list = answers(data.pokemon, row, col);
+            expect(list.length).toBeGreaterThanOrEqual(mode === 'normal' ? 4 : 2);
+            if (mode === 'normal') expect(list.some((m) => m.fame >= 55)).toBe(true);
+          }
+        const hard = [...puzzle.rows, ...puzzle.cols].filter((c) => c.hard).length;
+        if (mode === 'normal') expect(hard).toBe(0);
+        else expect(hard).toBeGreaterThanOrEqual(3);
+      }
+    expect(MAX_GUESSES).toBe(9);
+  });
+
+  it('scores little known Pokémon and forgotten conditions as rarer', () => {
+    const conditions = new Map(buildConditions(data).map((c) => [c.id, c]));
+    const bug = conditions.get('type:bug')!;
+    const rock = conditions.get('type:rock')!;
+    const flying = conditions.get('type:flying')!;
+    const fire = conditions.get('type:fire')!;
+    expect(rarity(byName('kleavor'), bug, rock)).toBeGreaterThan(
+      rarity(byName('charizard'), fire, flying),
+    );
+    // Charizard's main type is more obvious than its secondary one.
+    const dragon = conditions.get('type:dragon')!;
+    expect(rarity(byName('charizard'), flying, conditions.get('flag:starter')!)).toBeGreaterThan(
+      rarity(byName('charizard'), fire, conditions.get('flag:starter')!),
+    );
+    expect(dragon.test(byName('charizard'))).toBe(false);
+    for (const mon of data.pokemon) {
+      const value = rarity(mon, fire, flying);
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('counts regional forms for their own region and hidden abilities', () => {
+    const conditions = new Map(buildConditions(data).map((c) => [c.id, c]));
+    expect(conditions.get('region:alola')!.test(byName('raichu-alola'))).toBe(true);
+    expect(conditions.get('region:kanto')!.test(byName('raichu-alola'))).toBe(false);
+    const solar = conditions.get('ability:solarpower');
+    if (solar) expect(solar.test(byName('charizard'))).toBe(true);
+  });
+});
+
+describe("Who's that Pokémon?", () => {
+  it('picks one daily answer per mode and region, inside that region', () => {
+    const a = dailyTarget(data, 'silhueta', 'johto', '2026-12-01');
+    expect(dailyTarget(data, 'silhueta', 'johto', '2026-12-01').id).toBe(a.id);
+    expect(a.region).toBe('johto');
+    expect(poolFor(data, 'nacional').every((m) => !m.flags.includes('regional-form'))).toBe(true);
+  });
+
+  it('compares a guess with the answer', () => {
+    const result = Object.fromEntries(
+      compare(byName('charmander'), byName('charizard')).map((c) => [c.key, c.verdict]),
+    );
+    expect(result).toMatchObject({
+      type1: 'match',
+      type2: 'miss',
+      region: 'match',
+      stage: 'higher',
+      height: 'higher',
+      weight: 'higher',
+      number: 'higher',
+    });
+    const swapped = Object.fromEntries(
+      compare(byName('pidgey'), byName('charizard')).map((c) => [c.key, c.verdict]),
+    );
+    // Pidgey is Normal/Flying: Flying is Charizard's second type.
+    expect(swapped.type2).toBe('match');
+  });
+});
+
+describe('Pokrillion', () => {
+  it('asks the same questions all day, from single conditions to hard pairs', () => {
+    for (const day of days) {
+      const questions = buildQuestions(data, day);
+      expect(buildQuestions(data, day).map((q) => q.conditions.map((c) => c.id))).toEqual(
+        questions.map((q) => q.conditions.map((c) => c.id)),
+      );
+      expect(questions).toHaveLength(QUESTIONS);
+      expect(questions.slice(0, 2).every((q) => q.conditions.length === 1)).toBe(true);
+      expect(questions.slice(2).every((q) => q.conditions.length === 2)).toBe(true);
+      expect(questions.slice(4).every((q) => q.conditions.some((c) => c.hard))).toBe(true);
+      const ids = questions.flatMap((q) => q.conditions.map((c) => c.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const q of questions) {
+        const valid = questionAnswers(data.pokemon, q);
+        expect(valid.length).toBeGreaterThanOrEqual(8);
+        expect(valid.some((m) => m.fame >= 45)).toBe(true);
+        expect(valid.every((m) => meets(q, m))).toBe(true);
+        // Rarest first.
+        expect(questionRarity(valid[0], q)).toBeGreaterThanOrEqual(
+          questionRarity(valid[valid.length - 1], q),
+        );
+      }
+    }
+  });
+});
+
+describe('silhouette zoom', () => {
+  it('zooms on the outline of the shape, not inside it', () => {
+    // A filled 10 × 10 square in the middle of a 20 × 20 image.
+    const size = 20;
+    const alpha = Array.from({ length: size * size }, (_, i) => {
+      const x = i % size;
+      const y = Math.floor(i / size);
+      return x >= 5 && x < 15 && y >= 5 && y < 15 ? 255 : 0;
+    });
+    for (let seed = 0; seed < 20; seed++) {
+      const point = edgePoint(alpha, size, seededRandom(String(seed)))!;
+      const x = Math.floor((point.x / 100) * size);
+      const y = Math.floor((point.y / 100) * size);
+      const onEdge = x === 5 || x === 14 || y === 5 || y === 14;
+      expect(onEdge).toBe(true);
+      // Upper part first (rows 5 to 9).
+      expect(y).toBeLessThanOrEqual(10);
+    }
+    expect(edgePoint(new Array(size * size).fill(0), size, Math.random)).toBeNull();
+  });
+});
+
+describe('Sudomon tic-tac-toe', () => {
+  const puzzle = buildPuzzle(data, 'normal', 'velha:test');
+  const fit = (index: number) =>
+    answers(data.pokemon, puzzle.rows[Math.floor(index / 3)], puzzle.cols[index % 3]);
+  const claim = (index: number, player: 0 | 1, pick: 'rarest' | 'common' = 'common'): Claim => {
+    const list = fit(index);
+    return { id: (pick === 'rarest' ? list[0] : list[list.length - 1]).id, player };
+  };
+
+  it('wins with three in a row', () => {
+    const cells: (Claim | null)[] = Array(9).fill(null);
+    cells[0] = claim(0, 0);
+    cells[4] = claim(4, 0);
+    expect(winningLine(cells)).toBeNull();
+    cells[8] = claim(8, 0);
+    expect(winningLine(cells)).toEqual({ player: 0, line: [0, 4, 8] });
+    expect(outcome(cells, puzzle, data.byId)).toMatchObject({ kind: 'line', player: 0 });
+  });
+
+  it('breaks a tie ("velha") by the rarity of the answers', () => {
+    // X O X / X O O / O X X: nobody has three in a row.
+    const owners = [0, 1, 0, 0, 1, 1, 1, 0, 0] as const;
+    const cells = owners.map((p, i) => claim(i, p, p === 1 ? 'rarest' : 'common'));
+    expect(winningLine(cells)).toBeNull();
+    expect(isBlocked(cells)).toBe(true);
+    const result = outcome(cells, puzzle, data.byId);
+    expect(result?.kind).toBe('rarity');
+    if (result?.kind === 'rarity') {
+      expect(result.player).toBe(1);
+      expect(result.totals[1]).toBeGreaterThan(result.totals[0]);
+    }
+  });
+
+  it('goes on while a line is still open', () => {
+    const cells: (Claim | null)[] = Array(9).fill(null);
+    cells[0] = claim(0, 0);
+    cells[1] = claim(1, 1);
+    expect(isBlocked(cells)).toBe(false);
+    expect(outcome(cells, puzzle, data.byId)).toBeNull();
+    expect(outcome(cells, puzzle, data.byId, true)?.kind).not.toBe('line');
+  });
+});
+
+describe('Mestre Pokémon', () => {
+  it('has every league Pokémon in the data', () => {
+    for (const league of Object.values(LEAGUES))
+      for (const trainer of [...league.gyms, ...league.elite, league.champion])
+        for (const id of trainer.team)
+          expect(data.byId.has(id), `${trainer.name} ${id}`).toBe(true);
+    expect(LEAGUES.nacional.gyms).toHaveLength(18);
+    expect(new Set(LEAGUES.nacional.gyms.map((g) => g.type)).size).toBe(18);
+  });
+
+  it('offers three repeatable options from the region', () => {
+    const pool = careerPool(data, 'johto');
+    const a = offers(pool, 'seed', 0, 0, []);
+    expect(a).toHaveLength(3);
+    expect(new Set(a.map((m) => m.id)).size).toBe(3);
+    expect(a.every((m) => m.region === 'johto')).toBe(true);
+    expect(offers(pool, 'seed', 0, 0, []).map((m) => m.id)).toEqual(a.map((m) => m.id));
+    expect(offers(pool, 'seed', 0, 1, []).map((m) => m.id)).not.toEqual(a.map((m) => m.id));
+  });
+
+  it('rates strong teams above weak ones and ends the journey at the first loss', () => {
+    const strong = [445, 376, 448, 149, 248, 373].map((id) => data.byId.get(id)!);
+    const weak = [10, 13, 129, 265, 401, 191].map((id) => data.byId.get(id)!);
+    expect(strong).toHaveLength(TEAM_SIZE);
+    expect(rateTeam(strong).total).toBeGreaterThan(rateTeam(weak).total + 30);
+
+    const weakRun = simulate(data, weak, 'kanto', 'test');
+    expect(weakRun[weakRun.length - 1].won).toBe(false);
+    expect(weakRun.slice(0, -1).every((b) => b.won)).toBe(true);
+    expect(isMaster(weakRun)).toBe(false);
+    expect(simulate(data, weak, 'kanto', 'test')).toEqual(weakRun);
+
+    // A pseudo-legendary team should usually go all the way.
+    const masters = Array.from({ length: 20 }, (_, i) =>
+      isMaster(simulate(data, strong, 'kanto', `run-${i}`)),
+    ).filter(Boolean).length;
+    expect(masters).toBeGreaterThanOrEqual(8);
+  });
+});

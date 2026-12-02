@@ -14,6 +14,12 @@ const PokemonDetailPage = lazy(() => import('./pages/PokemonDetailPage'));
 const SpecialFormsPage = lazy(() => import('./pages/SpecialFormsPage'));
 const RegionalForms = lazy(() => import('./pages/RegionalForms'));
 const TeamBuilderPage = lazy(() => import('./pages/TeamBuilderPage'));
+const GamesPage = lazy(() => import('./pages/GamesPage'));
+const SudomonPage = lazy(() => import('./pages/SudomonPage'));
+const WhoIsThatPage = lazy(() => import('./pages/WhoIsThatPage'));
+const PokrillionPage = lazy(() => import('./pages/PokrillionPage'));
+const VelhaPage = lazy(() => import('./pages/VelhaPage'));
+const CareerPage = lazy(() => import('./pages/CareerPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -55,6 +61,12 @@ const App = () => (
               <Route path="/gmax" element={<SpecialFormsPage key="gmax" type="gmax" />} />
               <Route path="/regional-forms" element={<RegionalForms />} />
               <Route path="/teambuilder/:code?" element={<TeamBuilderPage />} />
+              <Route path="/jogos" element={<GamesPage />} />
+              <Route path="/jogos/sudomon" element={<SudomonPage />} />
+              <Route path="/jogos/quem-e-esse-pokemon" element={<WhoIsThatPage />} />
+              <Route path="/jogos/pokrillion" element={<PokrillionPage />} />
+              <Route path="/jogos/tic-poke-toe" element={<VelhaPage />} />
+              <Route path="/jogos/mestre-pokemon" element={<CareerPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

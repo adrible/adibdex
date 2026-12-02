@@ -124,3 +124,8 @@ export function getOffensiveMatchups(types: string[]) {
 
   return { superEffective, notVeryEffective, noEffect };
 }
+
+/** Multiplier of one attacking type against a Pokémon with these types (0 to 4). */
+export function typeMultiplier(attack: string, defenders: string[]) {
+  return defenders.reduce((total, type) => total * (TYPE_CHART[attack]?.[type] ?? 1), 1);
+}

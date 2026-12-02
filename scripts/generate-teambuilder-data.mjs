@@ -389,6 +389,7 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 const pokeapi = await checkoutPokeApi();
 let casual;
+let gamesData;
 try {
   const table = async (name) =>
     parseCsv(await readFile(join(pokeapi.dir, 'data/v2/csv', `${name}.csv`), 'utf8'));
@@ -406,6 +407,8 @@ try {
     versions,
     apiPokemon,
     apiSpecies,
+    apiColors,
+    speciesNames,
   ] = await Promise.all(
     [
       'moves',
@@ -421,6 +424,8 @@ try {
       'versions',
       'pokemon',
       'pokemon_species',
+      'pokemon_colors',
+      'pokemon_species_names',
     ].map(table),
   );
   const typeName = new Map(apiTypes.map((t) => [t.id, capital(t.identifier)]));
@@ -568,6 +573,168 @@ try {
         .map((id) => [id, data.abilityText[id].shortDesc]),
     ),
   };
+
+  // ---------- Daily games (Sudomon, Quem é esse Pokémon?) ----------
+  // One entry per species and regional form, with what the puzzles ask about and a "fame"
+  // score: how well known the Pokémon is, from how many games it appeared in, its
+  // generation, its role (starter, legendary, pseudo-legendary, icon) and ladder usage.
+  const speciesRow = new Map(apiSpecies.map((s) => [Number(s.id), s]));
+  const colorName = new Map(apiColors.map((c) => [c.id, c.identifier]));
+  const usagePath = fileURLToPath(
+    new URL('../public/data/teambuilder/champions-vgc-usage.json', import.meta.url),
+  );
+  const ladder = existsSync(usagePath) ? JSON.parse(await readFile(usagePath, 'utf8')).pokemon : {};
+  const STARTERS = [1, 152, 252, 387, 495, 650, 722, 810, 906].flatMap((n) => [
+    n,
+    n + 1,
+    n + 2,
+    n + 3,
+    n + 4,
+    n + 5,
+    n + 6,
+    n + 7,
+    n + 8,
+  ]);
+  const PSEUDO = [147, 246, 371, 374, 443, 610, 633, 704, 782, 885, 996].flatMap((n) => [
+    n,
+    n + 1,
+    n + 2,
+  ]);
+  const FOSSILS = [
+    138, 139, 140, 141, 142, 345, 346, 347, 348, 408, 409, 410, 411, 564, 565, 566, 567, 696, 697,
+    698, 699, 880, 881, 882, 883,
+  ];
+  // Well known beyond the games (anime, merchandise, memes).
+  const ICONS = [
+    1, 3, 4, 6, 7, 9, 25, 26, 37, 38, 39, 52, 54, 59, 65, 68, 79, 92, 93, 94, 95, 104, 123, 129,
+    130, 131, 132, 133, 134, 135, 136, 143, 149, 150, 151, 175, 196, 197, 202, 248, 249, 250, 257,
+    282, 384, 392, 393, 445, 448, 470, 471, 658, 700, 778,
+  ];
+  // Widely known beyond the icons: anime, mascots, popularity polls (kept short on purpose).
+  const KNOWN = [
+    2, 5, 8, 12, 16, 18, 19, 24, 27, 35, 36, 41, 42, 50, 51, 55, 58, 63, 64, 66, 74, 76, 77, 78, 81,
+    90, 91, 96, 98, 100, 103, 106, 107, 108, 113, 115, 116, 118, 120, 121, 122, 124, 125, 126, 127,
+    128, 137, 138, 140, 142, 144, 145, 146, 147, 148, 152, 155, 158, 172, 173, 174, 179, 181, 183,
+    185, 194, 198, 199, 200, 201, 208, 212, 214, 215, 227, 228, 229, 230, 243, 244, 245, 246, 247,
+    251, 252, 255, 258, 280, 281, 302, 303, 306, 310, 330, 334, 350, 354, 359, 371, 373, 376, 380,
+    381, 382, 383, 385, 387, 390, 403, 405, 406, 407, 425, 428, 439, 442, 443, 444, 447, 461, 466,
+    467, 468, 472, 473, 474, 475, 477, 478, 483, 484, 487, 491, 493, 495, 498, 501, 570, 571, 609,
+    612, 635, 643, 644, 646, 650, 653, 656, 666, 681, 701, 702, 706, 712, 716, 717, 718, 722, 725,
+    728, 745, 773, 785, 789, 790, 791, 792, 800, 810, 813, 816, 823, 887, 888, 889, 890, 906, 909,
+    912, 1007, 1008,
+  ];
+  const REGION_BY_GEN = [
+    '',
+    'kanto',
+    'johto',
+    'hoenn',
+    'sinnoh',
+    'unova',
+    'kalos',
+    'alola',
+    'galar',
+    'paldea',
+  ];
+  const HISUI_SPECIES = new Set([899, 900, 901, 902, 903, 904, 905]);
+  const GEN_FAME = [0, 1, 0.55, 0.4, 0.35, 0.25, 0.25, 0.25, 0.2, 0.2];
+  const appearances = (entry) =>
+    new Set(
+      entry.moveGames
+        .flatMap((index) => catalog.gameSets[index])
+        .filter(
+          (g) => !['red-green-japan', 'blue-japan', 'colosseum', 'xd', 'champions'].includes(g),
+        ),
+    ).size;
+  const maxAppearances = Math.max(...catalog.entries.map(appearances));
+  const stageOf = (species) => {
+    let stage = 1;
+    for (let id = species; parent.has(id); id = parent.get(id)) stage++;
+    return stage;
+  };
+  const tagsOf = (entry) => {
+    const ps =
+      data.pokedex[toID(entry.name)] ??
+      (entry.category === 'base' ? defaultForm.get(entry.id) : undefined);
+    return ps?.tags ?? [];
+  };
+  const englishSpecies = new Map(
+    speciesNames
+      .filter((n) => n.local_language_id === ENGLISH)
+      .map((n) => [Number(n.pokemon_species_id), n.name]),
+  );
+  const games = catalog.entries
+    .filter((e) => e.category === 'base' || e.category === 'regional')
+    .map((entry) => {
+      const species = entry.baseId ?? entry.id;
+      const row = speciesRow.get(species);
+      const generation = Number(row?.generation_id ?? 0);
+      const form = /-(alola|galar|hisui|paldea)(-|$)/.exec(entry.name)?.[1];
+      const region = form ?? (HISUI_SPECIES.has(species) ? 'hisui' : REGION_BY_GEN[generation]);
+      const tags = tagsOf(entry);
+      const flags = [
+        row?.is_legendary === '1' && 'legendary',
+        row?.is_mythical === '1' && 'mythical',
+        row?.is_baby === '1' && 'baby',
+        STARTERS.includes(species) && 'starter',
+        PSEUDO.includes(species) && 'pseudo',
+        FOSSILS.includes(species) && 'fossil',
+        tags.includes('Ultra Beast') && 'ultra-beast',
+        tags.includes('Paradox') && 'paradox',
+        form && 'regional-form',
+      ].filter(Boolean);
+      const s = entry.stats;
+      const bst = s.hp + s.attack + s.defense + s.spAtk + s.spDef + s.speed;
+      const stage = stageOf(species);
+      const final = !(children.get(species) ?? []).some((c) => speciesGeneration.has(c));
+      const usage = ladder[toID(entry.name)]?.usage ?? 0;
+      let fame = 0.2 * (appearances(entry) / maxAppearances) + 0.3 * (GEN_FAME[generation] ?? 0.35);
+      if (ICONS.includes(species)) fame += 0.35;
+      else if (KNOWN.includes(species)) fame += 0.25;
+      if (STARTERS.includes(species)) fame += final ? 0.2 : 0.12;
+      if (flags.includes('legendary') || flags.includes('mythical')) fame += 0.12;
+      if (flags.includes('pseudo')) fame += 0.1;
+      fame += 0.15 * Math.min(usage / 0.1, 1);
+      if (form) fame -= 0.15;
+      if (!final && stage === 2) fame -= 0.05;
+      return {
+        id: entry.id,
+        name: entry.name,
+        // Species name as players know it ("Mr. Mime", "Mimikyu", "Farfetch’d").
+        label: englishSpecies.get(species) ?? entry.name,
+        types: entry.types,
+        abilities: entry.abilities.filter((a) => !a.isHidden).map((a) => toID(a.name)),
+        hidden: entry.abilities.find((a) => a.isHidden)
+          ? toID(entry.abilities.find((a) => a.isHidden).name)
+          : null,
+        region,
+        generation,
+        stage,
+        final,
+        evolves: stage > 1 || !final,
+        flags,
+        mega: entry.hasMega,
+        gmax: entry.hasGmax,
+        height: entry.height,
+        weight: entry.weight,
+        bst,
+        color: colorName.get(row?.color_id) ?? null,
+        fame,
+      };
+    });
+  // Fame as a percentile (0 = least known, 100 = most known), so scores spread evenly.
+  const order = [...games].sort((a, b) => a.fame - b.fame);
+  order.forEach((g, i) => (g.fame = Math.round((i / (order.length - 1)) * 100)));
+  gamesData = {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    source: `https://github.com/PokeAPI/pokeapi/tree/${pokeapiRevision}`,
+    abilities: Object.fromEntries(
+      [...new Set(games.flatMap((g) => [...g.abilities, g.hidden].filter(Boolean)))]
+        .sort()
+        .map((id) => [id, data.abilities[id]?.name ?? id]),
+    ),
+    pokemon: games,
+  };
 } finally {
   await pokeapi.cleanup();
 }
@@ -599,6 +766,13 @@ await writeJson(`${MOD}.json`, {
 });
 
 await writeJson('casual.json', casual);
+{
+  const games = fileURLToPath(new URL('../public/data/games/', import.meta.url));
+  await mkdir(games, { recursive: true });
+  const text = `${JSON.stringify(gamesData)}\n`;
+  await writeFile(join(games, 'pokemon.json'), text);
+  console.log(`games/pokemon.json: ${Buffer.byteLength(text)} bytes`);
+}
 
 if (!args.includes('--no-usage')) {
   const month = argValue('--usage') || previousMonth();

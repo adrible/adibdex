@@ -1,0 +1,586 @@
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {
+  Check,
+  Crown,
+  FastForward,
+  RotateCcw,
+  Share2,
+  Shuffle,
+  Swords,
+  Trophy,
+  X,
+} from 'lucide-react';
+import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameHeader } from '@/components/games/GameHeader';
+import { TypeBadge } from '@/components/TypeBadge';
+import { BallTeam } from '@/components/games/BallTeam';
+import { localized } from '@/lib/language';
+import {
+  REGION_LABELS,
+  monName,
+  spriteUrl,
+  useGamesData,
+  type GameMon,
+} from '@/features/games/data';
+import { loadState, saveState, shortDate, todayKey } from '@/features/games/daily';
+import { REGION_COLORS } from '@/features/games/colors';
+import {
+  LEAGUES,
+  trainerSpriteUrl,
+  type CareerRegion,
+  type Trainer,
+} from '@/features/games/career-data';
+import {
+  REROLLS,
+  TEAM_SIZE,
+  careerPool,
+  isMaster,
+  offers,
+  rateTeam,
+  simulate,
+  type Battle,
+} from '@/features/games/career';
+import './teambuilder.css';
+import './games.css';
+
+const REGIONS: CareerRegion[] = [
+  'kanto',
+  'johto',
+  'hoenn',
+  'sinnoh',
+  'unova',
+  'kalos',
+  'alola',
+  'galar',
+  'paldea',
+  'nacional',
+];
+
+/** The starters of each region (legendaries of the mega region), on its card. */
+const REGION_SPRITES: Record<CareerRegion, number[]> = {
+  kanto: [1, 4, 7],
+  johto: [152, 155, 158],
+  hoenn: [252, 255, 258],
+  sinnoh: [387, 390, 393],
+  unova: [495, 498, 501],
+  kalos: [650, 653, 656],
+  alola: [722, 725, 728],
+  galar: [810, 813, 816],
+  paldea: [906, 909, 912],
+  nacional: [150, 249, 384],
+};
+
+const regionName = (region: CareerRegion) =>
+  region === 'nacional' ? localized('Mega região', 'Mega region') : REGION_LABELS[region];
+
+interface Run {
+  region: CareerRegion;
+  /** The daily run (same offers for everyone) or a free one. */
+  seed: string;
+  daily: boolean;
+  picks: number[];
+  rerolls: number;
+  /** Set once the journey starts. */
+  started: boolean;
+}
+
+const runKey = (day: string, region: CareerRegion) => `mestre:${day}:${region}`;
+
+type Speed = 'slow' | 'normal' | 'fast';
+/** Time between battles on screen, in milliseconds. */
+const SPEEDS: Record<Speed, number> = { slow: 2600, normal: 1500, fast: 600 };
+const SPEED_LABELS: [Speed, string][] = [
+  ['slow', localized('Lenta', 'Slow')],
+  ['normal', 'Normal'],
+  ['fast', localized('Rápida', 'Fast')],
+];
+
+function Meter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="gm-rating-row">
+      <span>{label}</span>
+      <div className="gm-meter" aria-hidden="true">
+        <span style={{ width: `${value}%` }} />
+      </div>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+function stageLabel(battle: Battle, gyms: number) {
+  if (battle.stage === 'gym')
+    return localized(`Ginásio ${battle.index + 1}/${gyms}`, `Gym ${battle.index + 1}/${gyms}`);
+  if (battle.stage === 'elite') return localized('Liga', 'League');
+  return localized('Campeão', 'Champion');
+}
+
+/** The trainer's sprite (from Pokémon Showdown); their best Pokémon if it can't load. */
+function TrainerPortrait({ trainer, ace }: { trainer: Trainer; ace?: GameMon }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="gm-battle-emblem" aria-hidden="true">
+      {!failed ? (
+        <img
+          className="gm-trainer"
+          src={trainerSpriteUrl(trainer)}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        ace && <img src={spriteUrl(ace.id)} alt="" />
+      )}
+    </span>
+  );
+}
+
+/** One battle of the journey, with its duels. */
+function BattleRow({
+  battle,
+  gyms,
+  byId,
+}: {
+  battle: Battle;
+  gyms: number;
+  byId: Map<number, GameMon>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
+  const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
+  const color = battle.trainer.type ? `var(--type-${battle.trainer.type})` : '45 90% 48%';
+  return (
+    <li
+      className={`gm-battle${battle.won ? ' is-won' : ' is-lost'} gm-battle--${battle.stage}`}
+      style={{ '--cond': color } as CSSProperties}
+    >
+      <TrainerPortrait trainer={battle.trainer} ace={ace} />
+      <div className="gm-battle-body">
+        <p className="gm-battle-stage">{stageLabel(battle, gyms)}</p>
+        <p className="gm-battle-name">
+          {battle.trainer.name}
+          {battle.trainer.type && <TypeBadge type={battle.trainer.type} />}
+        </p>
+        <p className="gm-battle-result">
+          {battle.won ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+          {battle.won
+            ? battle.trainer.badge
+              ? localized(`Venceu · ${battle.trainer.badge}`, `Won · ${battle.trainer.badge}`)
+              : localized('Venceu', 'Won')
+            : localized('Perdeu', 'Lost')}
+          {mvp && battle.won && (
+            <span className="gm-battle-mvp">
+              MVP: <img src={spriteUrl(mvp.id)} alt="" />
+              {monName(mvp)}
+            </span>
+          )}
+        </p>
+        <button
+          type="button"
+          className="gm-link-button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open
+            ? localized('Esconder a batalha', 'Hide the battle')
+            : localized('Ver a batalha', 'See the battle')}
+        </button>
+        {open && (
+          <ol className="gm-duels">
+            {battle.duels.map((duel, i) => {
+              const mine = byId.get(duel.mine);
+              const theirs = byId.get(duel.theirs);
+              if (!mine || !theirs) return null;
+              const [winner, loser] = duel.won ? [mine, theirs] : [theirs, mine];
+              const hit =
+                duel.hit >= 2
+                  ? localized('super efetivo', 'super effective')
+                  : duel.hit < 1
+                    ? localized('pouco efetivo', 'not very effective')
+                    : null;
+              return (
+                <li key={i} className={duel.won ? 'is-won' : 'is-lost'}>
+                  <img src={spriteUrl(winner.id)} alt="" />
+                  <span>
+                    {duel.won
+                      ? localized(
+                          `Seu ${monName(winner)} derrotou ${monName(loser)}`,
+                          `Your ${monName(winner)} defeated ${monName(loser)}`,
+                        )
+                      : localized(
+                          `${monName(winner)} derrotou seu ${monName(loser)}`,
+                          `${monName(winner)} defeated your ${monName(loser)}`,
+                        )}
+                    {hit && <small> · {hit}</small>}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export default function CareerPage() {
+  const { data, isError } = useGamesData();
+  const day = todayKey();
+  const [region, setRegion] = useState<CareerRegion>('kanto');
+  const [run, setRun] = useState<Run | null>(null);
+  /** How many battles of the journey are on screen (they appear one by one). */
+  const [shown, setShown] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [speed, setSpeed] = useState<Speed>(() => loadState<Speed>('mestre:speed') ?? 'normal');
+  useEffect(() => {
+    saveState('mestre:speed', speed);
+  }, [speed]);
+
+  useEffect(() => {
+    if (run?.daily) saveState(runKey(day, run.region), run);
+  }, [run, day]);
+
+  const team = useMemo(
+    () =>
+      data && run ? (run.picks.map((id) => data.byId.get(id)).filter(Boolean) as GameMon[]) : [],
+    [data, run],
+  );
+  const battles = useMemo(
+    () => (data && run?.started ? simulate(data, team, run.region, run.seed) : []),
+    [data, run, team],
+  );
+
+  // Reveal the journey one battle at a time.
+  useEffect(() => {
+    if (!run?.started || shown >= battles.length) return;
+    const timer = window.setTimeout(
+      () => setShown((n) => n + 1),
+      shown === 0 ? 300 : SPEEDS[speed],
+    );
+    return () => window.clearTimeout(timer);
+  }, [run?.started, shown, battles.length, speed]);
+
+  if (isError)
+    return (
+      <PokedexFrame>
+        <div className="tb-page gm-page">
+          <p>{localized('Não foi possível carregar o jogo.', 'Could not load the game.')}</p>
+        </div>
+      </PokedexFrame>
+    );
+  if (!data)
+    return (
+      <PokedexFrame>
+        <div className="tb-page gm-page" aria-busy="true">
+          <p className="tb-note">{localized('Carregando…', 'Loading…')}</p>
+        </div>
+      </PokedexFrame>
+    );
+
+  const league = LEAGUES[run?.region ?? region];
+  const pool = careerPool(data, run?.region ?? region);
+  const options =
+    run && run.picks.length < TEAM_SIZE
+      ? offers(pool, run.seed, run.picks.length, REROLLS - run.rerolls, run.picks)
+      : [];
+  const rating = rateTeam(team);
+  const master = isMaster(battles);
+  const finished = run?.started && shown >= battles.length;
+  const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
+  const lastBattle = battles[battles.length - 1];
+
+  const start = (daily: boolean) => {
+    const saved = daily ? loadState<Run>(runKey(day, region)) : null;
+    if (saved) {
+      // Today's challenge goes on where it stopped; a journey already seen shows up whole.
+      setRun(saved);
+      setShown(saved.started ? Number.MAX_SAFE_INTEGER : 0);
+      return;
+    }
+    setShown(0);
+    setRun({
+      region,
+      seed: daily ? `${day}:${region}` : Math.random().toString(36).slice(2, 10),
+      daily,
+      picks: [],
+      rerolls: REROLLS,
+      started: false,
+    });
+  };
+
+  const share = async () => {
+    if (!run || !lastBattle) return;
+    const line = master
+      ? localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
+      : localized(
+          `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
+          `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
+        );
+    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => monName(m)).join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt(localized('Copie o resultado:', 'Copy the result:'), text);
+    }
+  };
+
+  return (
+    <PokedexFrame>
+      <div className="tb-page gm-page">
+        <GameHeader
+          game="mestre"
+          title="Mestre Pokémon"
+          tagline={localized(
+            'Será que você consegue virar um Mestre Pokémon?',
+            'Can you become a Pokémon Master?',
+          )}
+          aside={shortDate(day)}
+        />
+
+        {!run && (
+          <section className="gm-career-start">
+            <p className="tb-note">
+              {localized(
+                `Escolha a região. Em ${TEAM_SIZE} rodadas aparecem 3 Pokémon aleatórios dela e você fica com um; depois o time encara os ginásios, a liga e o campeão. Perdeu uma batalha, a jornada acaba.`,
+                `Pick a region. In ${TEAM_SIZE} rounds, 3 random Pokémon from it show up and you keep one; then the team faces the gyms, the league and the champion. Lose a battle and the journey ends.`,
+              )}
+            </p>
+            <div
+              className="gm-regions"
+              role="radiogroup"
+              aria-label={localized('Região', 'Region')}
+            >
+              {REGIONS.map((r) => {
+                const saved = loadState<Run>(runKey(day, r));
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    role="radio"
+                    aria-checked={region === r}
+                    className={`gm-region${r === 'nacional' ? ' gm-region--mega' : ''}`}
+                    style={{ '--cond': REGION_COLORS[r] } as CSSProperties}
+                    onClick={() => setRegion(r)}
+                  >
+                    <span className="gm-region-sprites" aria-hidden="true">
+                      {REGION_SPRITES[r].map((id) => (
+                        <img key={id} src={spriteUrl(id)} alt="" loading="lazy" />
+                      ))}
+                    </span>
+                    <span className="gm-region-text">
+                      <strong>{regionName(r)}</strong>
+                      <small>
+                        {r === 'nacional'
+                          ? localized(
+                              'Todos os Pokémon · 18 ginásios · difícil',
+                              'Every Pokémon · 18 gyms · hard',
+                            )
+                          : localized(
+                              `${LEAGUES[r].gyms.length} ginásios, liga e campeão`,
+                              `${LEAGUES[r].gyms.length} gyms, league and champion`,
+                            )}
+                      </small>
+                    </span>
+                    {saved?.started && (
+                      <span className="gm-region-done">
+                        <Check aria-hidden="true" />
+                        {localized('Feito hoje', 'Done today')}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {region === 'nacional' && (
+              <p className="tb-note">
+                {localized(
+                  'Mega região: todos os Pokémon, um ginásio por tipo com insígnias próprias e uma liga de campeões históricos. Os adversários são mais fortes.',
+                  'Mega region: every Pokémon, one gym per type with badges of its own and a league of historic champions. Opponents are stronger.',
+                )}
+              </p>
+            )}
+            <div className="gm-actions gm-actions--row">
+              <button type="button" className="tb-button" onClick={() => start(true)}>
+                <Trophy aria-hidden="true" />
+                {loadState<Run>(runKey(day, region))
+                  ? localized('Continuar o desafio do dia', "Continue today's challenge")
+                  : localized('Desafio do dia', 'Daily challenge')}
+              </button>
+              <button type="button" className="tb-button" onClick={() => start(false)}>
+                <Shuffle aria-hidden="true" />
+                {localized('Jogo livre', 'Free play')}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {run && !run.started && (
+          <div className="gm-run-head">
+            <span>
+              {regionName(run.region)} ·{' '}
+              {run.daily
+                ? localized('desafio do dia', 'daily challenge')
+                : localized('jogo livre', 'free play')}
+            </span>
+            <button type="button" className="gm-link-button" onClick={() => setRun(null)}>
+              {localized('Trocar região', 'Change region')}
+            </button>
+          </div>
+        )}
+
+        {run && (
+          <BallTeam team={team} size={TEAM_SIZE} label={localized('Seu time', 'Your team')} />
+        )}
+
+        {run && options.length > 0 && (
+          <section className="tb-panel gm-draft" key={`${run.picks.length}:${run.rerolls}`}>
+            <p className="gm-stage-count">
+              {localized(
+                `Rodada ${run.picks.length + 1} de ${TEAM_SIZE} · ${regionName(run.region)}`,
+                `Round ${run.picks.length + 1} of ${TEAM_SIZE} · ${regionName(run.region)}`,
+              )}
+            </p>
+            <h3>{localized('Escolha um para o time', 'Pick one for the team')}</h3>
+            <div className="gm-offers">
+              {options.map((mon) => (
+                <button
+                  key={mon.id}
+                  type="button"
+                  className="gm-offer"
+                  onClick={() => setRun({ ...run, picks: [...run.picks, mon.id] })}
+                >
+                  <img src={spriteUrl(mon.id)} alt="" />
+                  <strong>{monName(mon)}</strong>
+                  <span className="gm-offer-types">
+                    {mon.types.map((t) => (
+                      <TypeBadge key={t} type={t} />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="tb-button tb-button--quiet"
+              disabled={run.rerolls === 0}
+              onClick={() => setRun({ ...run, rerolls: run.rerolls - 1 })}
+            >
+              <Shuffle aria-hidden="true" />
+              {localized(`Trocar opções (${run.rerolls})`, `New options (${run.rerolls})`)}
+            </button>
+          </section>
+        )}
+
+        {run && team.length === TEAM_SIZE && (
+          <section className="tb-panel gm-rating">
+            <h3>
+              {localized('Nota do time', 'Team rating')}: <strong>{rating.total}</strong>/100
+            </h3>
+            <Meter label={localized('Força', 'Power')} value={rating.power} />
+            <Meter label={localized('Cobertura', 'Coverage')} value={rating.coverage} />
+            <Meter label={localized('Defesa', 'Defense')} value={rating.defense} />
+            {!run.started && (
+              <button
+                type="button"
+                className="tb-button"
+                onClick={() => {
+                  setShown(0);
+                  setRun({ ...run, started: true });
+                }}
+              >
+                <Swords aria-hidden="true" />
+                {localized('Partir para a jornada', 'Start the journey')}
+              </button>
+            )}
+          </section>
+        )}
+
+        {run?.started && (
+          <>
+            {!finished && (
+              <div className="gm-actions gm-actions--row gm-speed">
+                <div className="tb-setting">
+                  <span id="gm-speed">{localized('Velocidade', 'Speed')}</span>
+                  <div className="tb-segmented" role="radiogroup" aria-labelledby="gm-speed">
+                    {SPEED_LABELS.map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={speed === value}
+                        onClick={() => setSpeed(value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="tb-button tb-button--quiet"
+                  onClick={() => setShown(battles.length)}
+                >
+                  <FastForward aria-hidden="true" />
+                  {localized('Pular para o fim', 'Skip to the end')}
+                </button>
+              </div>
+            )}
+            <ol className="gm-journey" aria-live="polite">
+              {battles.slice(0, shown).map((b) => (
+                <BattleRow
+                  key={`${b.stage}:${b.index}`}
+                  battle={b}
+                  gyms={league.gyms.length}
+                  byId={data.byId}
+                />
+              ))}
+            </ol>
+            {finished && lastBattle && (
+              <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
+                {master && <Crown className="gm-crown" aria-hidden="true" />}
+                <h3>
+                  {master
+                    ? localized('Você virou Mestre Pokémon!', 'You became a Pokémon Master!')
+                    : localized(
+                        `A jornada parou em ${lastBattle.trainer.name}`,
+                        `The journey stopped at ${lastBattle.trainer.name}`,
+                      )}
+                </h3>
+                <p>
+                  {localized(
+                    `${badges} de ${league.gyms.length} insígnias${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} de ${league.elite.length} na liga` : ''}.`,
+                    `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the league` : ''}.`,
+                  )}
+                </p>
+                <div className="gm-actions gm-actions--row gm-actions--center">
+                  <button type="button" className="tb-button" onClick={share}>
+                    {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
+                    {copied
+                      ? localized('Resultado copiado', 'Result copied')
+                      : localized('Compartilhar', 'Share')}
+                  </button>
+                  <button type="button" className="tb-button" onClick={() => setRun(null)}>
+                    <RotateCcw aria-hidden="true" />
+                    {localized('Nova jornada', 'New journey')}
+                  </button>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        <details className="gm-rules">
+          <summary>{localized('Como a simulação funciona', 'How the simulation works')}</summary>
+          <p>
+            {localized(
+              'A nota do time junta força (atributos base), cobertura (quantos tipos o time acerta com vantagem) e defesa (fraquezas repetidas). Cada batalha é uma sequência de duelos: você manda o Pokémon com o melhor confronto, e quem vence depende dos atributos, da vantagem de tipo, do dano que já levou e de um pouco de sorte. Os adversários ficam mais fortes a cada ginásio.',
+              'The team rating mixes power (base stats), coverage (how many types the team hits hard) and defense (repeated weaknesses). Each battle is a row of duels: you send the best matchup, and the winner depends on stats, type advantage, damage taken and some luck. Opponents get stronger at every gym.',
+            )}
+          </p>
+        </details>
+      </div>
+    </PokedexFrame>
+  );
+}

@@ -81,6 +81,10 @@ const TEAMBUILDER_SPRITES = [727, 812, 445].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
+const GAMES_SPRITES = [201, 132, 137].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms',
@@ -126,6 +130,23 @@ export default function Index() {
               {localized(
                 'Monte seu time para qualquer jogo · destaque: Pokémon Champions',
                 'Build your team for any game · featuring Pokémon Champions',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
+        <Link to="/jogos" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {GAMES_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>{localized('Jogos diários', 'Daily games')}</strong>
+            <small>
+              {localized(
+                'Sudomon, Quem é esse Pokémon? e mais · novos todo dia',
+                "Sudomon, Who's that Pokémon? and more · new every day",
               )}
             </small>
           </span>

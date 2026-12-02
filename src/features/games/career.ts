@@ -1,0 +1,228 @@
+import { typeMultiplier } from '@/lib/type-effectiveness';
+import type { GameMon, GamesIndex } from './data';
+import { seededRandom } from './daily';
+import { LEAGUES, type CareerRegion, type Trainer } from './career-data';
+
+/*
+ * Mestre Pokémon: build a team from random offers, then a simulation takes it through the
+ * gyms, the Elite Four and the champion. Each battle is a row of one-on-one duels decided by
+ * base stats and type matchups, with some luck; a lost battle ends the journey.
+ */
+
+export const TEAM_SIZE = 6;
+export const OFFERS = 3;
+export const REROLLS = 2;
+
+/** Pokémon that can be offered: the region's species (every species for the National mode). */
+export function careerPool(data: GamesIndex, region: CareerRegion) {
+  return region === 'nacional' ? data.species : data.species.filter((m) => m.region === region);
+}
+
+/** Legendaries (and Paradox, Ultra Beasts) show up rarely; fully evolved ones a bit more. */
+function weight(mon: GameMon) {
+  if (mon.flags.includes('legendary') || mon.flags.includes('mythical')) return 0.12;
+  if (mon.flags.includes('paradox') || mon.flags.includes('ultra-beast')) return 0.3;
+  if (mon.flags.includes('baby')) return 0.4;
+  return mon.final ? 1.3 : 1;
+}
+
+/** Three options for a round; the same seed, round and reroll always give the same ones. */
+export function offers(
+  pool: GameMon[],
+  seed: string,
+  round: number,
+  reroll: number,
+  taken: number[],
+) {
+  const random = seededRandom(`mestre:${seed}:${round}:${reroll}`);
+  const left = pool.filter((m) => !taken.includes(m.id));
+  const picked: GameMon[] = [];
+  while (picked.length < OFFERS && picked.length < left.length) {
+    const options = left.filter((m) => !picked.includes(m));
+    const total = options.reduce((sum, m) => sum + weight(m), 0);
+    let roll = random() * total;
+    const mon = options.find((m) => (roll -= weight(m)) <= 0) ?? options[options.length - 1];
+    picked.push(mon);
+  }
+  return picked;
+}
+
+/** Best multiplier among the attacker's own types (moves of its type), immunities as 0.25. */
+function attack(attacker: GameMon, defender: GameMon) {
+  return Math.max(...attacker.types.map((t) => typeMultiplier(t, defender.types)), 0.25);
+}
+
+export interface TeamRating {
+  /** 0 to 100. */
+  total: number;
+  power: number;
+  coverage: number;
+  defense: number;
+}
+
+const TYPES = [
+  'normal',
+  'fire',
+  'water',
+  'grass',
+  'electric',
+  'ice',
+  'fighting',
+  'poison',
+  'ground',
+  'flying',
+  'psychic',
+  'bug',
+  'rock',
+  'ghost',
+  'dragon',
+  'dark',
+  'steel',
+  'fairy',
+];
+
+/** The team coefficient: base stats, types it hits hard and weaknesses it shares. */
+export function rateTeam(team: GameMon[]): TeamRating {
+  const average = team.reduce((sum, m) => sum + m.bst, 0) / Math.max(1, team.length);
+  const power = Math.max(0, Math.min(1, (average - 300) / 300));
+  const hit = TYPES.filter((defender) =>
+    team.some((m) => m.types.some((t) => typeMultiplier(t, [defender]) >= 2)),
+  );
+  const coverage = hit.length / TYPES.length;
+  const worst = Math.max(
+    ...TYPES.map((t) => team.filter((m) => typeMultiplier(t, m.types) > 1).length),
+  );
+  const defense = Math.max(0, Math.min(1, 1 - (worst - 1) / 4));
+  return {
+    total: Math.round(100 * (0.6 * power + 0.25 * coverage + 0.15 * defense)),
+    power: Math.round(power * 100),
+    coverage: Math.round(coverage * 100),
+    defense: Math.round(defense * 100),
+  };
+}
+
+export interface Duel {
+  mine: number;
+  theirs: number;
+  won: boolean;
+  /** Type multiplier of the winner's attack. */
+  hit: number;
+}
+
+export type Stage = 'gym' | 'elite' | 'champion';
+
+export interface Battle {
+  trainer: Trainer;
+  stage: Stage;
+  /** Position within its stage (gym number, Elite Four member). */
+  index: number;
+  won: boolean;
+  duels: Duel[];
+  /** The Pokémon of the team with the most knockouts. */
+  mvp?: number;
+}
+
+/** How strong each opponent plays, against the team's base stats. */
+function strength(stage: Stage, index: number, count: number) {
+  if (stage === 'gym') return 0.85 + (0.32 * index) / Math.max(1, count - 1);
+  if (stage === 'elite') return 1.22 + 0.04 * index;
+  return 1.4;
+}
+
+function battle(
+  team: GameMon[],
+  trainer: Trainer,
+  stage: Stage,
+  index: number,
+  factor: number,
+  byId: Map<number, GameMon>,
+  random: () => number,
+): Battle {
+  const hp = new Map(team.map((m) => [m.id, 1]));
+  const knockouts = new Map<number, number>();
+  const duels: Duel[] = [];
+  const foes = trainer.team.map((id) => byId.get(id)).filter(Boolean) as GameMon[];
+  const ratio = (mine: GameMon, foe: GameMon, foeHp: number) =>
+    ((mine.bst * (0.35 + 0.65 * hp.get(mine.id)!)) / (foe.bst * factor * (0.35 + 0.65 * foeHp))) *
+    Math.sqrt(attack(mine, foe) / attack(foe, mine));
+
+  let foeIndex = 0;
+  let foeHp = 1;
+  while (foeIndex < foes.length) {
+    const foe = foes[foeIndex];
+    const alive = team.filter((m) => hp.get(m.id)! > 0);
+    if (!alive.length) break;
+    // The player sends the best matchup still standing.
+    const mine = alive.reduce((best, m) =>
+      ratio(m, foe, foeHp) > ratio(best, foe, foeHp) ? m : best,
+    );
+    const r = ratio(mine, foe, foeHp);
+    const chance = r ** 3 / (1 + r ** 3);
+    const won = random() < chance;
+    if (won) {
+      hp.set(mine.id, Math.max(0.05, hp.get(mine.id)! - (1 - chance) * 0.9 - 0.05));
+      knockouts.set(mine.id, (knockouts.get(mine.id) ?? 0) + 1);
+      foeIndex++;
+      foeHp = 1;
+    } else {
+      foeHp = Math.max(0.05, foeHp - chance * 0.9 - 0.05);
+      hp.set(mine.id, 0);
+    }
+    duels.push({
+      mine: mine.id,
+      theirs: foe.id,
+      won,
+      hit: won ? attack(mine, foe) : attack(foe, mine),
+    });
+  }
+  const mvp = [...knockouts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return { trainer, stage, index, won: foeIndex >= foes.length, duels, mvp };
+}
+
+/**
+ * Regions whose Pokémon are stronger on average (Paldea and its Paradox Pokémon) get tougher
+ * opponents, so every region is about as hard; the National "mega region" is harder.
+ */
+function regionScale(data: GamesIndex, region: CareerRegion) {
+  const finals = careerPool(data, region).filter(
+    (m) => m.final && !m.flags.includes('legendary') && !m.flags.includes('mythical'),
+  );
+  const average = finals.reduce((sum, m) => sum + m.bst, 0) / Math.max(1, finals.length);
+  return ((average || 485) / 485) * (region === 'nacional' ? 1.06 : 1);
+}
+
+/** The whole journey, until the champion or the first lost battle. */
+export function simulate(data: GamesIndex, team: GameMon[], region: CareerRegion, seed: string) {
+  const league = LEAGUES[region];
+  const scale = regionScale(data, region);
+  const random = seededRandom(`jornada:${seed}:${team.map((m) => m.id).join('-')}`);
+  const steps: [Trainer, Stage, number, number][] = [
+    ...league.gyms.map(
+      (t, i) =>
+        [t, 'gym', i, strength('gym', i, league.gyms.length)] as [Trainer, Stage, number, number],
+    ),
+    ...league.elite.map(
+      (t, i) =>
+        [t, 'elite', i, strength('elite', i, league.elite.length)] as [
+          Trainer,
+          Stage,
+          number,
+          number,
+        ],
+    ),
+    [league.champion, 'champion', 0, strength('champion', 0, 1)],
+  ];
+  const battles: Battle[] = [];
+  for (const [trainer, stage, index, factor] of steps) {
+    const result = battle(team, trainer, stage, index, factor * scale, data.byId, random);
+    battles.push(result);
+    if (!result.won) break;
+  }
+  return battles;
+}
+
+/** Everything was beaten: the team became Pokémon Master. */
+export const isMaster = (battles: Battle[]) =>
+  battles.length > 0 &&
+  battles[battles.length - 1].stage === 'champion' &&
+  battles[battles.length - 1].won;
