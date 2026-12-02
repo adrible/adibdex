@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Check,
@@ -85,7 +85,7 @@ const REGION_SPRITES: Record<CareerRegion, number[]> = {
 };
 
 const regionName = (region: CareerRegion) =>
-  region === 'nacional' ? localized('Mega região', 'Mega region') : REGION_LABELS[region];
+  region === 'nacional' ? 'Magnara' : REGION_LABELS[region];
 
 interface Run {
   region: CareerRegion;
@@ -155,12 +155,14 @@ function TrainerPortrait({ trainer, ace }: { trainer: Trainer; ace?: GameMon }) 
 /** One battle of the journey, with its duels. */
 function BattleRow({
   battle,
+  region,
   gyms,
   eliteTitle,
   byId,
   shinies = [],
 }: {
   battle: Battle;
+  region: CareerRegion;
   gyms: number;
   eliteTitle: string;
   byId: Map<number, GameMon>;
@@ -171,6 +173,8 @@ function BattleRow({
   const teamName = (mon: GameMon) => `${monName(mon)}${shinies.includes(mon.id) ? ' ✨' : ''}`;
   const [open, setOpen] = useState(false);
   const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
+  const badgeUrl =
+    battle.stage === 'gym' ? badgeSpriteUrl(region, battle.index, battle.trainer.type) : null;
   const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
   // Opponents are sent in order: the first ones knocked out are greyed.
   const knockouts = battle.duels.filter((d) => d.won).length;
@@ -207,6 +211,9 @@ function BattleRow({
         </ol>
         <p className="gm-battle-result">
           {battle.won ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+          {battle.won && battle.stage === 'gym' && badgeUrl && (
+            <img className="gm-battle-badge" src={badgeUrl} alt="" loading="lazy" />
+          )}
           {battle.won
             ? battle.trainer.badge
               ? localized(`Venceu · ${battle.trainer.badge}`, `Won · ${battle.trainer.badge}`)
@@ -335,7 +342,7 @@ function CaseBadge({
   gym: Trainer;
   won: boolean;
 }) {
-  const url = badgeSpriteUrl(region, index);
+  const url = badgeSpriteUrl(region, index, gym.type);
   const [failed, setFailed] = useState(false);
   const label = `${gym.badge ?? gym.name}${won ? '' : localized(' (faltou)', ' (missing)')}`;
   return (
@@ -354,8 +361,8 @@ function CaseBadge({
 }
 
 /**
- * The trainer card at the end, after the classic trainer cards: info rows on the left, the
- * avatar on the right, the badge case and the team in panels with each one's knockouts.
+ * The trainer card at the end, after the classic (legacy) trainer cards: red card, the team in
+ * six white boxes with each one's knockouts, the trainer beside it, and the badges below.
  */
 function JourneyCard({
   player,
@@ -386,81 +393,79 @@ function JourneyCard({
   const gyms = LEAGUES[region].gyms;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const sum = (key: 'knockouts' | 'faints') => stats.reduce((total, row) => total + row[key], 0);
-  const rows: [string, ReactNode][] = [
-    [localized('Nome', 'Name'), playerName(player)],
-    [
-      localized('Título', 'Title'),
-      <>
-        {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
-        {title}
-      </>,
-    ],
-    [localized('Região', 'Region'), regionName(region)],
-    [localized('Insígnias', 'Badges'), `${badges}/${gyms.length}`],
-    [localized('Vitórias', 'Wins'), battles.filter((b) => b.won).length],
-    [
-      localized('Nocautes', 'KOs'),
-      `${sum('knockouts')} · ${sum('faints')} ${localized('desm.', 'fnt.')}`,
-    ],
-    [localized('Nota do time', 'Team rating'), `${rateTeam(team).total}/100`],
-  ];
+  const wins = battles.filter((b) => b.won).length;
   return (
     <section className="gm-tc" aria-label={localized('Ficha de treinador', 'Trainer card')}>
-      <header className="gm-tc-head">
-        <span>{localized('Ficha de treinador', 'Trainer card')}</span>
-        <span>
-          {localized('ID nº', 'IDNo.')}
-          {trainerId(seed)}
-        </span>
-      </header>
-      <div className="gm-tc-body">
-        <dl className="gm-tc-info">
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <span className="gm-tc-avatar" aria-hidden="true">
-          <img
-            src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setFailed(true)}
-          />
-        </span>
+      <div className="gm-tc-card">
+        <header className="gm-tc-head">
+          <span className="gm-tc-title">{localized('Ficha de treinador', "Trainer's card")}</span>
+          <span className="gm-tc-name">{playerName(player)}</span>
+        </header>
+        <p className="gm-tc-ribbon">
+          {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
+          <strong>{title}</strong>
+          <span>
+            {regionName(region)} · {localized('ID nº', 'IDNo.')}
+            {trainerId(seed)}
+          </span>
+        </p>
+        <div className="gm-tc-main">
+          <ol className="gm-tc-team" aria-label={localized('Time', 'Team')}>
+            {stats.map((row) => {
+              const mon = byId.get(row.id)!;
+              const shiny = shinies.includes(row.id);
+              const name = `${monName(mon)}${shiny ? ' ✨' : ''}`;
+              return (
+                <li
+                  key={row.id}
+                  className={row.id === mvp ? 'is-mvp' : undefined}
+                  title={`${name}: ${row.knockouts} KO, ${row.faints} ${localized('desmaios', 'faints')}`}
+                >
+                  <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt={name} />
+                  {row.id === mvp && <span className="gm-tc-mvp">MVP</span>}
+                  <small>{row.knockouts} KO</small>
+                </li>
+              );
+            })}
+          </ol>
+          <span className="gm-tc-trainer" aria-hidden="true">
+            <img
+              src={failed ? spriteUrl(25) : playerSpriteUrl(player.sprite)}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setFailed(true)}
+            />
+          </span>
+        </div>
+        <p className="gm-tc-stats">
+          <span>
+            <b>{wins}</b> {localized('vitórias', 'wins')}
+          </span>
+          <span>
+            <b>{sum('knockouts')}</b> {localized('nocautes', 'KOs')}
+          </span>
+          <span>
+            <b>{sum('faints')}</b> {localized('desmaios', 'faints')}
+          </span>
+          <span>
+            {localized('nota', 'rating')} <b>{rateTeam(team).total}</b>
+          </span>
+        </p>
+        <div className="gm-tc-badges">
+          <span className="gm-tc-badges-label">
+            {localized('Insígnias', 'Badges')} {badges}/{gyms.length}
+          </span>
+          <ol className={gyms.length > 9 ? 'is-many' : undefined}>
+            {gyms.map((gym, i) => (
+              <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
+            ))}
+          </ol>
+        </div>
+        <footer className="gm-tc-foot">
+          <span>{mode}</span>
+          <span>adibdex.com</span>
+        </footer>
       </div>
-      <ol
-        className={`gm-tc-case${gyms.length > 9 ? ' is-many' : ''}`}
-        aria-label={localized('Insígnias', 'Badges')}
-      >
-        {gyms.map((gym, i) => (
-          <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
-        ))}
-      </ol>
-      <ol className="gm-tc-team" aria-label={localized('Time', 'Team')}>
-        {stats.map((row) => {
-          const mon = byId.get(row.id)!;
-          const shiny = shinies.includes(row.id);
-          const name = `${monName(mon)}${shiny ? ' ✨' : ''}`;
-          return (
-            <li
-              key={row.id}
-              className={row.id === mvp ? 'is-mvp' : undefined}
-              title={`${name}: ${row.knockouts} KO, ${row.faints} ${localized('desmaios', 'faints')}`}
-            >
-              {row.id === mvp && <span className="gm-tc-mvp">MVP</span>}
-              <img src={shiny ? shinySpriteUrl(row.id) : spriteUrl(row.id)} alt={name} />
-              <small>{row.knockouts} KO</small>
-            </li>
-          );
-        })}
-      </ol>
-      <footer className="gm-tc-foot">
-        <span>{mode}</span>
-        <span>adibdex.com</span>
-      </footer>
     </section>
   );
 }
@@ -868,6 +873,7 @@ export default function CareerPage() {
                 <BattleRow
                   key={`${b.stage}:${b.index}`}
                   battle={b}
+                  region={run.region}
                   gyms={league.gyms.length}
                   eliteTitle={league.eliteTitle}
                   byId={data.byId}
