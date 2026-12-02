@@ -83,8 +83,8 @@ export default function GamesPage() {
       sprites: [448, 445, 149],
       title: 'Mestre Pokémon',
       text: localized(
-        'Será que você consegue virar um Mestre Pokémon? Monte o time com escolhas aleatórias e veja até onde ele chega: ginásios, liga e campeão.',
-        'Can you become a Pokémon Master? Build a team from random picks and see how far it goes: gyms, league and champion.',
+        'Será que você consegue virar um Mestre Pokémon? Monte o time com escolhas aleatórias e veja até onde ele chega: ginásios, Elite Four e campeão.',
+        'Can you become a Pokémon Master? Build a team from random picks and see how far it goes: gyms, Elite Four and champion.',
       ),
       dailyKeys: [
         'kanto',

@@ -814,8 +814,9 @@ p.home-search-status {
 }
 @media (max-width: 420px) {
   .home-tool-sprites img {
-    width: 32px;
-    height: 32px;
+    width: 56px;
+    height: 56px;
+    margin: -8px -9px;
   }
 }
 .home-tool-strip + .home-tool-strip {

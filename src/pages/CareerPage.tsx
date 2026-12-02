@@ -3,6 +3,7 @@ import {
   Check,
   Crown,
   FastForward,
+  Play,
   RotateCcw,
   Share2,
   Shuffle,
@@ -107,10 +108,10 @@ function Meter({ label, value }: { label: string; value: number }) {
   );
 }
 
-function stageLabel(battle: Battle, gyms: number) {
+function stageLabel(battle: Battle, gyms: number, eliteTitle: string) {
   if (battle.stage === 'gym')
     return localized(`Ginásio ${battle.index + 1}/${gyms}`, `Gym ${battle.index + 1}/${gyms}`);
-  if (battle.stage === 'elite') return localized('Liga', 'League');
+  if (battle.stage === 'elite') return eliteTitle;
   return localized('Campeão', 'Champion');
 }
 
@@ -139,15 +140,19 @@ function TrainerPortrait({ trainer, ace }: { trainer: Trainer; ace?: GameMon }) 
 function BattleRow({
   battle,
   gyms,
+  eliteTitle,
   byId,
 }: {
   battle: Battle;
   gyms: number;
+  eliteTitle: string;
   byId: Map<number, GameMon>;
 }) {
   const [open, setOpen] = useState(false);
   const ace = byId.get(battle.trainer.team[battle.trainer.team.length - 1]);
   const mvp = battle.mvp ? byId.get(battle.mvp) : undefined;
+  // Opponents are sent in order: the first ones knocked out are greyed.
+  const knockouts = battle.duels.filter((d) => d.won).length;
   const color = battle.trainer.type ? `var(--type-${battle.trainer.type})` : '45 90% 48%';
   return (
     <li
@@ -156,11 +161,26 @@ function BattleRow({
     >
       <TrainerPortrait trainer={battle.trainer} ace={ace} />
       <div className="gm-battle-body">
-        <p className="gm-battle-stage">{stageLabel(battle, gyms)}</p>
+        <p className="gm-battle-stage">{stageLabel(battle, gyms, eliteTitle)}</p>
         <p className="gm-battle-name">
           {battle.trainer.name}
           {battle.trainer.type && <TypeBadge type={battle.trainer.type} />}
         </p>
+        <ol
+          className="gm-battle-team"
+          aria-label={localized('Time do adversário', "Opponent's team")}
+        >
+          {battle.trainer.team.map((id, i) => {
+            const mon = byId.get(id);
+            if (!mon) return null;
+            const beaten = i < knockouts;
+            return (
+              <li key={i} className={beaten ? 'is-beaten' : undefined} title={monName(mon)}>
+                <img src={spriteUrl(id)} alt={monName(mon)} loading="lazy" />
+              </li>
+            );
+          })}
+        </ol>
         <p className="gm-battle-result">
           {battle.won ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
           {battle.won
@@ -235,6 +255,11 @@ export default function CareerPage() {
   useEffect(() => {
     saveState('mestre:speed', speed);
   }, [speed]);
+  /** Auto: battles follow one another at the chosen speed; off: one per tap. */
+  const [auto, setAuto] = useState(() => loadState<boolean>('mestre:auto') ?? true);
+  useEffect(() => {
+    saveState('mestre:auto', auto);
+  }, [auto]);
 
   useEffect(() => {
     if (run?.daily) saveState(runKey(day, run.region), run);
@@ -252,13 +277,13 @@ export default function CareerPage() {
 
   // Reveal the journey one battle at a time.
   useEffect(() => {
-    if (!run?.started || shown >= battles.length) return;
+    if (!run?.started || shown >= battles.length || (!auto && shown > 0)) return;
     const timer = window.setTimeout(
       () => setShown((n) => n + 1),
       shown === 0 ? 300 : SPEEDS[speed],
     );
     return () => window.clearTimeout(timer);
-  }, [run?.started, shown, battles.length, speed]);
+  }, [run?.started, shown, battles.length, speed, auto]);
 
   if (isError)
     return (
@@ -326,6 +351,41 @@ export default function CareerPage() {
     }
   };
 
+  /** Auto or one battle per tap, and the speed of auto: chosen before or during the journey. */
+  const controls = (
+    <>
+      <div className="tb-setting">
+        <span id="gm-auto">{localized('Batalhas', 'Battles')}</span>
+        <div className="tb-segmented" role="radiogroup" aria-labelledby="gm-auto">
+          <button type="button" role="radio" aria-checked={auto} onClick={() => setAuto(true)}>
+            Auto
+          </button>
+          <button type="button" role="radio" aria-checked={!auto} onClick={() => setAuto(false)}>
+            {localized('Uma por vez', 'One at a time')}
+          </button>
+        </div>
+      </div>
+      {auto && (
+        <div className="tb-setting">
+          <span id="gm-speed">{localized('Velocidade', 'Speed')}</span>
+          <div className="tb-segmented" role="radiogroup" aria-labelledby="gm-speed">
+            {SPEED_LABELS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={speed === value}
+                onClick={() => setSpeed(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <PokedexFrame>
       <div className="tb-page gm-page">
@@ -343,8 +403,8 @@ export default function CareerPage() {
           <section className="gm-career-start">
             <p className="tb-note">
               {localized(
-                `Escolha a região. Em ${TEAM_SIZE} rodadas aparecem 3 Pokémon aleatórios dela e você fica com um; depois o time encara os ginásios, a liga e o campeão. Perdeu uma batalha, a jornada acaba.`,
-                `Pick a region. In ${TEAM_SIZE} rounds, 3 random Pokémon from it show up and you keep one; then the team faces the gyms, the league and the champion. Lose a battle and the journey ends.`,
+                `Escolha a região. Em ${TEAM_SIZE} rodadas aparecem 3 Pokémon aleatórios dela e você fica com um; depois o time encara os ginásios, a Elite Four e o campeão. Perdeu uma batalha, a jornada acaba.`,
+                `Pick a region. In ${TEAM_SIZE} rounds, 3 random Pokémon from it show up and you keep one; then the team faces the gyms, the Elite Four and the champion. Lose a battle and the journey ends.`,
               )}
             </p>
             <div
@@ -378,8 +438,8 @@ export default function CareerPage() {
                               'Every Pokémon · 18 gyms · hard',
                             )
                           : localized(
-                              `${LEAGUES[r].gyms.length} ginásios, liga e campeão`,
-                              `${LEAGUES[r].gyms.length} gyms, league and champion`,
+                              `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
+                              `${LEAGUES[r].gyms.length} gyms, Elite Four and champion`,
                             )}
                       </small>
                     </span>
@@ -481,6 +541,7 @@ export default function CareerPage() {
             <Meter label={localized('Força', 'Power')} value={rating.power} />
             <Meter label={localized('Cobertura', 'Coverage')} value={rating.coverage} />
             <Meter label={localized('Defesa', 'Defense')} value={rating.defense} />
+            {!run.started && <div className="gm-speed gm-speed--start">{controls}</div>}
             {!run.started && (
               <button
                 type="button"
@@ -501,22 +562,17 @@ export default function CareerPage() {
           <>
             {!finished && (
               <div className="gm-actions gm-actions--row gm-speed">
-                <div className="tb-setting">
-                  <span id="gm-speed">{localized('Velocidade', 'Speed')}</span>
-                  <div className="tb-segmented" role="radiogroup" aria-labelledby="gm-speed">
-                    {SPEED_LABELS.map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={speed === value}
-                        onClick={() => setSpeed(value)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {controls}
+                {!auto && (
+                  <button
+                    type="button"
+                    className="tb-button"
+                    onClick={() => setShown((n) => n + 1)}
+                  >
+                    <Play aria-hidden="true" />
+                    {localized('Próxima batalha', 'Next battle')}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="tb-button tb-button--quiet"
@@ -533,6 +589,7 @@ export default function CareerPage() {
                   key={`${b.stage}:${b.index}`}
                   battle={b}
                   gyms={league.gyms.length}
+                  eliteTitle={league.eliteTitle}
                   byId={data.byId}
                 />
               ))}
@@ -550,8 +607,8 @@ export default function CareerPage() {
                 </h3>
                 <p>
                   {localized(
-                    `${badges} de ${league.gyms.length} insígnias${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} de ${league.elite.length} na liga` : ''}.`,
-                    `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the league` : ''}.`,
+                    `${badges} de ${league.gyms.length} insígnias${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} de ${league.elite.length} na ${league.eliteTitle}` : ''}.`,
+                    `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the ${league.eliteTitle}` : ''}.`,
                   )}
                 </p>
                 <div className="gm-actions gm-actions--row gm-actions--center">

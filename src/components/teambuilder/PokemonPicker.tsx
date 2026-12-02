@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { localized } from '@/lib/language';
 import { normalizeSearch } from '@/features/catalog/search';
 import { spriteFor, type TbDex, type TbPokemon, type TbUsage } from '@/features/teambuilder/data';
 import type { Suggestion } from '@/features/teambuilder/analysis';
 import { TypeBadge } from '@/components/TypeBadge';
+import { SearchClear } from '@/components/SearchClear';
 import { monthLabel, percent, pick, typeLabel } from './labels';
 
 interface Props {
@@ -21,6 +22,8 @@ const LIMIT = 60;
 
 export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose }: Props) {
   const [query, setQuery] = useState('');
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const list = useMemo(() => {
     const q = normalizeSearch(query);
     const share = (p: TbPokemon) => usage?.pokemon[p.id]?.usage ?? 0;
@@ -78,17 +81,22 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
         </div>
       )}
 
-      <label className="tb-search">
+      <div className="tb-search has-clear">
         <Search aria-hidden="true" />
-        <span className="sr-only">{localized('Buscar Pokémon', 'Search Pokémon')}</span>
+        <label htmlFor={inputId} className="sr-only">
+          {localized('Buscar Pokémon', 'Search Pokémon')}
+        </label>
         <input
+          id={inputId}
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={localized('Nome ou tipo', 'Name or type')}
           autoComplete="off"
         />
-      </label>
+        <SearchClear value={query} onClear={() => setQuery('')} inputRef={inputRef} />
+      </div>
       <p className="tb-note">
         {usage && !query
           ? localized(

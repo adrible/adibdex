@@ -1380,7 +1380,8 @@ a.gm-hub-card:hover {
 }
 .gm-speed {
   align-items: end;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px 14px;
   max-width: 680px;
   margin-bottom: 10px;
 }
@@ -1547,4 +1548,26 @@ a.gm-hub-card:hover {
 .gm-sticker.is-silhouette {
   filter: brightness(0) drop-shadow(0 2px 0 #fff) drop-shadow(0 -1px 0 #fff)
     drop-shadow(2px 0 0 #fff) drop-shadow(-1px 0 0 #fff);
+}
+.gm-speed--start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+.gm-battle-team {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0;
+  margin: -2px 0 0 -6px;
+}
+.gm-battle-team img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.gm-battle-team li.is-beaten img {
+  filter: grayscale(1);
+  opacity: 0.45;
 }
