@@ -268,18 +268,6 @@ export default function WhoIsThatPage() {
           />
         )}
 
-        {!current.done && (
-          <section className="tb-panel gm-ask">
-            <GuessInput
-              pool={pool}
-              used={new Set(current.guesses)}
-              onPick={guess}
-              placeholder={localized('Quem é?', 'Who is it?')}
-              hideSprites={mode === 'silhueta'}
-            />
-          </section>
-        )}
-
         {mode === 'dados' && guessed.length > 0 && (
           <>
             <p className="gm-legend" aria-hidden="true">
@@ -302,7 +290,7 @@ export default function WhoIsThatPage() {
               </span>
             </p>
             <ol className="gm-clues" aria-label={localized('Palpites', 'Guesses')}>
-              {[...guessed].reverse().map((mon) => (
+              {guessed.map((mon) => (
                 <li key={mon.id} className="gm-clue">
                   <span className="gm-clue-mon">
                     <img src={spriteUrl(mon.id)} alt="" />
@@ -333,6 +321,18 @@ export default function WhoIsThatPage() {
               ))}
             </ol>
           </>
+        )}
+
+        {!current.done && (
+          <section className="tb-panel gm-ask">
+            <GuessInput
+              pool={pool}
+              used={new Set(current.guesses)}
+              onPick={guess}
+              placeholder={localized('Quem é?', 'Who is it?')}
+              hideSprites={mode === 'silhueta'}
+            />
+          </section>
         )}
 
         {mode === 'silhueta' && guessed.some((m) => m.id !== target.id) && (

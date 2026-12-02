@@ -269,7 +269,7 @@ export function buildConditions(data: GamesIndex): Condition[] {
       id: `color:${color}`,
       kind: 'color',
       hard: true,
-      label: localized(label[0], label[1]),
+      label: localized(`Cor: ${label[0]}`, `Color: ${label[1]}`),
       short: localized(label[0], label[1]),
       test: (m) => m.color === color,
       obscurity: fixed(0.35),
