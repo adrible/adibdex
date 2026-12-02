@@ -43,6 +43,7 @@ import {
   rollShiny,
   careerPool,
   isMaster,
+  journeyMvp,
   offers,
   rateTeam,
   simulate,
@@ -353,6 +354,11 @@ export default function CareerPage() {
   const finished = run?.started && shown >= battles.length;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const lastBattle = battles[battles.length - 1];
+  const mvp = journeyMvp(battles);
+  const mvpMon = mvp ? data.byId.get(mvp.id) : undefined;
+  const mvpName = mvpMon
+    ? `${monName(mvpMon)}${run?.shinies?.includes(mvpMon.id) ? ' ✨' : ''}`
+    : '';
 
   const start = (daily: boolean) => {
     const saved = daily ? loadState<Run>(runKey(day, region)) : null;
@@ -383,7 +389,7 @@ export default function CareerPage() {
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
         );
-    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
+    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -678,6 +684,26 @@ export default function CareerPage() {
                     `${badges} of ${league.gyms.length} badges${badges === league.gyms.length ? `, ${battles.filter((b) => b.stage === 'elite' && b.won).length} of ${league.elite.length} in the ${league.eliteTitle}` : ''}.`,
                   )}
                 </p>
+                {mvp && mvpMon && (
+                  <p className="gm-journey-mvp">
+                    <span>{localized('MVP da jornada', 'Journey MVP')}</span>
+                    <img
+                      src={
+                        run.shinies?.includes(mvpMon.id)
+                          ? shinySpriteUrl(mvpMon.id)
+                          : spriteUrl(mvpMon.id)
+                      }
+                      alt=""
+                    />
+                    <strong>{mvpName}</strong>
+                    <small>
+                      {mvp.knockouts}{' '}
+                      {mvp.knockouts === 1
+                        ? localized('nocaute', 'KO')
+                        : localized('nocautes', 'KOs')}
+                    </small>
+                  </p>
+                )}
                 <div className="gm-actions gm-actions--row gm-actions--center">
                   <button type="button" className="tb-button" onClick={share}>
                     {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}

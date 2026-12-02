@@ -2102,3 +2102,37 @@ a.gm-hub-card:hover {
     animation: none;
   }
 }
+
+/* Mestre Pokémon: the journey's MVP, on the result */
+.gm-journey-mvp {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin: 8px auto 4px;
+  padding: 8px 18px 10px;
+  border: 2px solid hsl(43 85% 50% / 0.7);
+  border-radius: 12px;
+  background: hsl(45 95% 60% / 0.15);
+}
+.gm-journey-mvp span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.gm-journey-mvp img {
+  width: 88px;
+  height: 88px;
+  margin: -4px 0 -8px;
+  image-rendering: pixelated;
+  animation: gm-pop 0.4s ease-out;
+}
+.gm-journey-mvp strong {
+  font-size: 1.05rem;
+}
+.gm-journey-mvp small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.75;
+}

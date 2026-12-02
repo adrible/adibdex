@@ -11,6 +11,7 @@ import {
   TEAM_SIZE,
   careerPool,
   isMaster,
+  journeyMvp,
   offers,
   rateTeam,
   rerollsFor,
@@ -296,6 +297,36 @@ describe('Mestre Pokémon rarity and Mt. Silver', () => {
       expect(legendary / total, region).toBeLessThan(RARE_SHARE.legendary * 2);
       expect(mega / total, region).toBeLessThan(RARE_SHARE.mega * 2);
     }
+  });
+
+  it('picks the journey MVP by knockouts, then fewer faints', () => {
+    const duel = (mine: number, won: boolean) => ({
+      mine,
+      theirs: 1,
+      won,
+      hit: 1,
+      mineHp: won ? 0.5 : 0,
+      theirsHp: won ? 0 : 0.5,
+    });
+    const trainer = LEAGUES.kanto.gyms[0];
+    const battles = [
+      {
+        trainer,
+        stage: 'gym' as const,
+        index: 0,
+        won: true,
+        duels: [duel(6, true), duel(9, true)],
+      },
+      {
+        trainer,
+        stage: 'gym' as const,
+        index: 1,
+        won: true,
+        duels: [duel(6, false), duel(9, true)],
+      },
+    ];
+    expect(journeyMvp(battles)).toEqual({ id: 9, knockouts: 2 });
+    expect(journeyMvp([])).toBeNull();
   });
 
   it('gives no new options in the mega region', () => {
