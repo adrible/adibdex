@@ -156,9 +156,12 @@ export interface Duel {
   won: boolean;
   /** Type multiplier of the winner's attack. */
   hit: number;
+  /** HP left after the duel (0 to 1), for the live battle. */
+  mineHp: number;
+  theirsHp: number;
 }
 
-export type Stage = 'gym' | 'elite' | 'champion';
+export type Stage = 'gym' | 'elite' | 'champion' | 'master';
 
 export interface Battle {
   trainer: Trainer;
@@ -222,6 +225,8 @@ function battle(
       theirs: foe.id,
       won,
       hit: won ? attack(mine, foe) : attack(foe, mine),
+      mineHp: hp.get(mine.id)!,
+      theirsHp: won ? 0 : foeHp,
     });
   }
   const mvp = [...knockouts].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -293,3 +298,31 @@ export const isMaster = (battles: Battle[]) =>
   battles.length > 0 &&
   battles[battles.length - 1].stage === 'champion' &&
   battles[battles.length - 1].won;
+
+/** The team taken to Mt. Silver (the secret battle), saved for its page. */
+export const SILVER_KEY = 'mestre:monte-prateado';
+export interface SilverTrip {
+  region: CareerRegion;
+  seed: string;
+  daily: boolean;
+  day: string;
+  picks: number[];
+  shinies?: number[];
+}
+
+/** How strong the secret last trainer plays, above the champion. */
+export const MASTER_STRENGTH = 1.45;
+
+/** The secret battle after the champion (Red on Mt. Silver); null where there is none. */
+export function simulateMaster(
+  data: GamesIndex,
+  team: GameMon[],
+  region: CareerRegion,
+  seed: string,
+): Battle | null {
+  const master = LEAGUES[region].master;
+  if (!master) return null;
+  const random = seededRandom(`monte-prateado:${seed}:${team.map((m) => m.id).join('-')}`);
+  const factor = MASTER_STRENGTH * regionScale(data, region);
+  return battle(team, master, 'master', 0, factor, data.byId, random);
+}
