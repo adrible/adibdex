@@ -80,8 +80,12 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
   for (let round = 0; round < 6; round++) await page.locator('.gm-offer').first().click();
   await expect(page.locator('.gm-ball-team li.is-filled')).toHaveCount(6);
   await expect(page.locator('.gm-rating')).toContainText('Nota do time');
+  // One battle per tap, chosen before starting.
+  await page.getByRole('radio', { name: 'Uma por vez' }).click();
   await page.getByRole('button', { name: 'Partir para a jornada' }).click();
-  await expect(page.locator('.gm-battle').first()).toBeVisible();
+  await expect(page.locator('.gm-battle')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Próxima batalha' }).click();
+  await expect(page.locator('.gm-battle')).toHaveCount(2);
   await page.getByRole('button', { name: 'Pular para o fim' }).click();
   await expect(page.locator('.gm-final')).toBeVisible();
   await page.locator('.gm-battle').first().getByRole('button', { name: 'Ver a batalha' }).click();
@@ -108,4 +112,21 @@ test('Tic Poke Toe: players take turns and a wrong answer passes the turn', asyn
   await expect(page.locator('.gm-final')).toBeVisible();
   await page.getByRole('button', { name: 'Nova partida' }).click();
   await expect(page.locator('.gm-turn')).toContainText('Vez do Azul');
+});
+
+test('search boxes clear with the X key', async ({ page }) => {
+  await page.goto('/');
+  const home = page.getByRole('searchbox', { name: 'Buscar na Pokédex' });
+  await home.fill('pikachu');
+  await page.getByRole('button', { name: 'Limpar busca' }).click();
+  await expect(home).toHaveValue('');
+  await expect(home).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Limpar busca' })).toHaveCount(0);
+
+  await page.goto('/jogos/sudomon');
+  await page.getByRole('gridcell').first().click();
+  const guess = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
+  await guess.fill('char');
+  await page.getByRole('button', { name: 'Limpar busca' }).click();
+  await expect(guess).toHaveValue('');
 });

@@ -2,6 +2,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FocusEvent,
   type ReactNode,
@@ -14,6 +15,7 @@ import { createPokemonSearchRank } from '@/features/catalog/search';
 import { PokemonCard } from '@/components/PokemonCard';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { Input } from '@/components/ui/input';
+import { SearchClear } from '@/components/SearchClear';
 import { readSessionJson, writeSessionJson } from '@/lib/session-storage';
 import { localized } from '@/lib/language';
 
@@ -29,6 +31,7 @@ function initialSearch() {
 /** Home search: live results replace the region grid (children) while there is a query. */
 export function HomeSearch({ children }: { children: ReactNode }) {
   const [search, setSearch] = useState(initialSearch);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [active, setActive] = useState(() => search.trim() !== '');
   const deferred = useDeferredValue(search);
   const term = deferred.trim();
@@ -134,7 +137,7 @@ export function HomeSearch({ children }: { children: ReactNode }) {
         <label htmlFor="home-search-input">
           {localized('Buscar na Pokédex', 'Search the Pokédex')}
         </label>
-        <div className="catalog-search">
+        <div className="catalog-search has-clear">
           <Search className="catalog-search-icon" aria-hidden="true" />
           <Input
             id="home-search-input"
@@ -148,7 +151,9 @@ export function HomeSearch({ children }: { children: ReactNode }) {
             onChange={(event) => setSearch(event.target.value)}
             onFocus={onFocus}
             className="pl-10"
+            ref={inputRef}
           />
+          <SearchClear value={search} onClear={() => setSearch('')} inputRef={inputRef} />
         </div>
         <p id="home-search-help" className="home-search-help">
           {localized(

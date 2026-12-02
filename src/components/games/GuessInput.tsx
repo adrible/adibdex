@@ -1,6 +1,7 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { localized } from '@/lib/language';
+import { SearchClear } from '@/components/SearchClear';
 import { monName, searchMons, spriteUrl, type GameMon } from '@/features/games/data';
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
 export function GuessInput({ pool, used, onPick, placeholder, autoFocus, hideSprites }: Props) {
   const [query, setQuery] = useState('');
   const listId = useId();
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const results = useMemo(
     () => searchMons(pool, query, 8).filter((m) => !used?.has(m.id)),
     [pool, query, used],
@@ -28,10 +31,14 @@ export function GuessInput({ pool, used, onPick, placeholder, autoFocus, hideSpr
   };
   return (
     <div className="gm-guess">
-      <label className="tb-search">
+      <div className="tb-search has-clear">
         <Search aria-hidden="true" />
-        <span className="sr-only">{localized('Nome do Pokémon', 'Pokémon name')}</span>
+        <label htmlFor={inputId} className="sr-only">
+          {localized('Nome do Pokémon', 'Pokémon name')}
+        </label>
         <input
+          id={inputId}
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -48,7 +55,8 @@ export function GuessInput({ pool, used, onPick, placeholder, autoFocus, hideSpr
           autoFocus={autoFocus}
           aria-controls={listId}
         />
-      </label>
+        <SearchClear value={query} onClear={() => setQuery('')} inputRef={inputRef} />
+      </div>
       {query && (
         <ul id={listId} className="gm-guess-list" aria-label={localized('Resultados', 'Results')}>
           {results.map((mon) => (

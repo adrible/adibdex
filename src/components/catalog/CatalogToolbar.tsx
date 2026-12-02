@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Search, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { SearchClear } from '@/components/SearchClear';
 import { PokemonFilterButton } from '@/components/PokemonFilters';
 import type { useCatalogView } from '@/features/catalog/use-catalog-view';
 import type { FilterProps } from '@/features/catalog/filter-state';
@@ -16,6 +17,7 @@ interface Props extends Pick<FilterProps, 'showRegionFilter' | 'showSpecialFormF
 
 export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions }: Props) {
   const [focused, setFocused] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const suggestions =
     focused && view.search === view.resultsSearch && view.search.trim() && onSuggestion
       ? view.filtered.slice(0, 20)
@@ -24,7 +26,7 @@ export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions 
     <div className="catalog-tools">
       <div className="catalog-toolbar">
         <div
-          className="catalog-search"
+          className="catalog-search has-clear"
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -48,6 +50,12 @@ export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions 
             value={view.search}
             onChange={(event) => view.setSearch(event.target.value)}
             className="pl-10"
+            ref={searchRef}
+          />
+          <SearchClear
+            value={view.search}
+            onClear={() => view.setSearch('')}
+            inputRef={searchRef}
           />
           {suggestions.length > 0 && (
             <div

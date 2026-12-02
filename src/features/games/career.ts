@@ -124,9 +124,9 @@ export interface Battle {
 
 /** How strong each opponent plays, against the team's base stats. */
 function strength(stage: Stage, index: number, count: number) {
-  if (stage === 'gym') return 0.85 + (0.32 * index) / Math.max(1, count - 1);
-  if (stage === 'elite') return 1.22 + 0.04 * index;
-  return 1.4;
+  if (stage === 'gym') return 0.72 + (0.27 * index) / Math.max(1, count - 1);
+  if (stage === 'elite') return 1.05 + 0.03 * index;
+  return 1.18;
 }
 
 function battle(
