@@ -54,6 +54,13 @@ export async function mockExternalServices(page: Page) {
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><circle cx="48" cy="48" r="35" fill="gray"/></svg>',
     }),
   );
+  // Trainer sprites (Mestre Pokémon) come from Showdown; tests stay offline.
+  await page.route('https://play.pokemonshowdown.com/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect x="25" y="10" width="30" height="60" fill="gray"/></svg>',
+    }),
+  );
   // Analytics and ads never run in tests (WebKit reports their CORS failures as page errors).
   await page.route('https://static.cloudflareinsights.com/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: '' }),

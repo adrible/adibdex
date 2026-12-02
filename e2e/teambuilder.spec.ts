@@ -7,7 +7,7 @@ test('team builder picks a Pokémon, fills the ladder set and keeps the team in 
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/');
-  await page.locator('a.home-tool-strip').click();
+  await page.locator('a.home-tool-strip[href="/teambuilder"]').click();
   await expect(page).toHaveURL(/\/teambuilder$/);
   await expect(page.getByRole('heading', { name: 'Team Builder' })).toBeVisible();
 
@@ -102,10 +102,10 @@ test('team builder remembers the last team on this device', async ({ page }) => 
     .click();
   await expect(page.getByLabel('Stat Points PS', { exact: true })).toHaveValue('32');
   await page.getByRole('link', { name: 'Início' }).click();
-  await page.locator('a.home-tool-strip').click();
+  await page.locator('a.home-tool-strip[href="/teambuilder"]').click();
   await expect(page.locator('.tb-slot-name').first()).toHaveText('Incineroar');
   await page.getByRole('button', { name: 'Recomeçar' }).click();
   await page.getByRole('link', { name: 'Início' }).click();
-  await page.locator('a.home-tool-strip').click();
+  await page.locator('a.home-tool-strip[href="/teambuilder"]').click();
   await expect(page.locator('.tb-slot:not(.tb-slot--empty)')).toHaveCount(0);
 });

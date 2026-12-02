@@ -112,6 +112,42 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
           `Consulte tipos, atributos, habilidades, ataques por jogo e evoluções do Pokémon #${pokemonMatch[1]} na AdibDex.`,
           `View types, stats, abilities, moves by game, and evolution for Pokémon #${pokemonMatch[1]} in AdibDex.`,
         );
+  } else if (path === '/jogos' || path.startsWith('/jogos/')) {
+    const game = path.split('/')[2];
+    title =
+      game === 'sudomon'
+        ? localized(
+            'Sudomon, o desafio diário de Pokémon — AdibDex',
+            'Sudomon, the daily Pokémon grid — AdibDex',
+          )
+        : game === 'quem-e-esse-pokemon'
+          ? localized(
+              'Quem é esse Pokémon? Desafio diário — AdibDex',
+              "Who's that Pokémon? Daily challenge — AdibDex",
+            )
+          : game === 'pokrillion'
+            ? localized(
+                'Pokrillion, perguntas diárias de Pokémon — AdibDex',
+                'Pokrillion, daily Pokémon questions — AdibDex',
+              )
+            : game === 'mestre-pokemon'
+              ? localized(
+                  'Mestre Pokémon: será que você consegue? — AdibDex',
+                  'Pokémon Master: can you make it? — AdibDex',
+                )
+              : game === 'tic-poke-toe'
+                ? 'Tic Poke Toe — AdibDex'
+                : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
+    description = localized(
+      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon?, Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
+      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon?, Pokémon Master (build a team and face gyms, league and champion) and Tic Poke Toe.",
+    );
+    canonicalPath = game ? `/jogos/${game}` : '/jogos';
+    indexable =
+      !game ||
+      ['sudomon', 'quem-e-esse-pokemon', 'pokrillion', 'mestre-pokemon', 'tic-poke-toe'].includes(
+        game,
+      );
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
     description = localized(

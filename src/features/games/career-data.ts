@@ -1,0 +1,375 @@
+import { localized } from '@/lib/language';
+import type { Region } from './data';
+
+/** A trainer to beat: gym leader, Elite Four member or champion, with their best Pokémon. */
+export interface Trainer {
+  name: string;
+  /** Specialty type (gyms and Elite Four); the champion has none. */
+  type?: string;
+  /** National Pokédex numbers, strongest last. */
+  team: number[];
+  /** Badge (or trial prize) won by beating a gym. */
+  badge?: string;
+}
+
+export interface League {
+  gyms: Trainer[];
+  /** Title of the step before the champion. */
+  eliteTitle: string;
+  elite: Trainer[];
+  champion: Trainer;
+}
+
+/** Showdown names the trainers without their generation, except for a few. */
+const SPRITE_NAMES: Record<string, string> = {
+  Lorelei: 'lorelei-gen3',
+  Agatha: 'agatha-gen3',
+  'Tate & Liza': 'tateandliza-gen3',
+  Phoebe: 'phoebe-gen3',
+  Drake: 'drake-gen3',
+};
+
+/** Trainer sprite from Pokémon Showdown's avatars ("Lt. Surge" → ltsurge.png). */
+export const trainerSpriteUrl = (trainer: Trainer) =>
+  `https://play.pokemonshowdown.com/sprites/trainers/${
+    SPRITE_NAMES[trainer.name] ?? trainer.name.toLowerCase().replace(/[^a-z]/g, '')
+  }.png`;
+
+export type CareerRegion = Exclude<Region, 'hisui'> | 'nacional';
+
+const badge = (pt: string, en: string) => localized(`Insígnia ${pt}`, `${en} Badge`);
+const ELITE = localized('Elite dos Quatro', 'Elite Four');
+
+export const LEAGUES: Record<CareerRegion, League> = {
+  kanto: {
+    gyms: [
+      { name: 'Brock', type: 'rock', team: [74, 95], badge: badge('da Rocha', 'Boulder') },
+      { name: 'Misty', type: 'water', team: [120, 121], badge: badge('da Cascata', 'Cascade') },
+      {
+        name: 'Lt. Surge',
+        type: 'electric',
+        team: [100, 26],
+        badge: badge('do Trovão', 'Thunder'),
+      },
+      {
+        name: 'Erika',
+        type: 'grass',
+        team: [114, 71, 45],
+        badge: badge('do Arco-íris', 'Rainbow'),
+      },
+      { name: 'Koga', type: 'poison', team: [109, 89, 110], badge: badge('da Alma', 'Soul') },
+      {
+        name: 'Sabrina',
+        type: 'psychic',
+        team: [64, 122, 65],
+        badge: badge('do Pântano', 'Marsh'),
+      },
+      { name: 'Blaine', type: 'fire', team: [77, 78, 59], badge: badge('do Vulcão', 'Volcano') },
+      { name: 'Giovanni', type: 'ground', team: [51, 34, 112], badge: badge('da Terra', 'Earth') },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Lorelei', type: 'ice', team: [87, 91, 131] },
+      { name: 'Bruno', type: 'fighting', team: [95, 107, 68] },
+      { name: 'Agatha', type: 'ghost', team: [93, 24, 94] },
+      { name: 'Lance', type: 'dragon', team: [130, 142, 149] },
+    ],
+    champion: { name: 'Blue', team: [18, 65, 112, 103, 130, 59] },
+  },
+  johto: {
+    gyms: [
+      { name: 'Falkner', type: 'flying', team: [16, 17], badge: badge('Zéfiro', 'Zephyr') },
+      { name: 'Bugsy', type: 'bug', team: [11, 14, 123], badge: badge('Colmeia', 'Hive') },
+      { name: 'Whitney', type: 'normal', team: [35, 241], badge: badge('da Planície', 'Plain') },
+      { name: 'Morty', type: 'ghost', team: [92, 93, 94], badge: badge('da Névoa', 'Fog') },
+      { name: 'Chuck', type: 'fighting', team: [57, 62], badge: badge('da Tempestade', 'Storm') },
+      { name: 'Jasmine', type: 'steel', team: [81, 82, 208], badge: badge('Mineral', 'Mineral') },
+      { name: 'Pryce', type: 'ice', team: [86, 87, 221], badge: badge('da Geleira', 'Glacier') },
+      {
+        name: 'Clair',
+        type: 'dragon',
+        team: [148, 148, 230],
+        badge: badge('da Ascensão', 'Rising'),
+      },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Will', type: 'psychic', team: [80, 124, 178] },
+      { name: 'Koga', type: 'poison', team: [49, 89, 169] },
+      { name: 'Bruno', type: 'fighting', team: [237, 106, 68] },
+      { name: 'Karen', type: 'dark', team: [197, 198, 229] },
+    ],
+    champion: { name: 'Lance', team: [130, 142, 6, 148, 149, 149] },
+  },
+  hoenn: {
+    gyms: [
+      { name: 'Roxanne', type: 'rock', team: [74, 299], badge: badge('da Pedra', 'Stone') },
+      { name: 'Brawly', type: 'fighting', team: [66, 297], badge: badge('do Punho', 'Knuckle') },
+      { name: 'Wattson', type: 'electric', team: [82, 100, 310], badge: badge('Dínamo', 'Dynamo') },
+      { name: 'Flannery', type: 'fire', team: [218, 323, 324], badge: badge('do Calor', 'Heat') },
+      {
+        name: 'Norman',
+        type: 'normal',
+        team: [288, 264, 289],
+        badge: badge('do Equilíbrio', 'Balance'),
+      },
+      { name: 'Winona', type: 'flying', team: [277, 279, 334], badge: badge('da Pena', 'Feather') },
+      { name: 'Tate & Liza', type: 'psychic', team: [337, 338], badge: badge('da Mente', 'Mind') },
+      { name: 'Wallace', type: 'water', team: [370, 340, 350], badge: badge('da Chuva', 'Rain') },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Sidney', type: 'dark', team: [262, 332, 359] },
+      { name: 'Phoebe', type: 'ghost', team: [354, 302, 356] },
+      { name: 'Glacia', type: 'ice', team: [362, 364, 365] },
+      { name: 'Drake', type: 'dragon', team: [372, 230, 373] },
+    ],
+    champion: { name: 'Steven', team: [227, 344, 346, 348, 306, 376] },
+  },
+  sinnoh: {
+    gyms: [
+      { name: 'Roark', type: 'rock', team: [74, 95, 408], badge: badge('do Carvão', 'Coal') },
+      {
+        name: 'Gardenia',
+        type: 'grass',
+        team: [420, 387, 407],
+        badge: badge('da Floresta', 'Forest'),
+      },
+      {
+        name: 'Maylene',
+        type: 'fighting',
+        team: [307, 67, 448],
+        badge: badge('Paralelepípedo', 'Cobble'),
+      },
+      {
+        name: 'Crasher Wake',
+        type: 'water',
+        team: [130, 195, 419],
+        badge: badge('do Brejo', 'Fen'),
+      },
+      {
+        name: 'Fantina',
+        type: 'ghost',
+        team: [426, 94, 429],
+        badge: badge('da Relíquia', 'Relic'),
+      },
+      { name: 'Byron', type: 'steel', team: [436, 208, 411], badge: badge('da Mina', 'Mine') },
+      {
+        name: 'Candice',
+        type: 'ice',
+        team: [215, 221, 460],
+        badge: badge('do Pingente', 'Icicle'),
+      },
+      {
+        name: 'Volkner',
+        type: 'electric',
+        team: [26, 224, 405],
+        badge: badge('do Farol', 'Beacon'),
+      },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Aaron', type: 'bug', team: [267, 214, 452] },
+      { name: 'Bertha', type: 'ground', team: [195, 76, 450] },
+      { name: 'Flint', type: 'fire', team: [78, 136, 392] },
+      { name: 'Lucian', type: 'psychic', team: [122, 203, 437] },
+    ],
+    champion: { name: 'Cynthia', team: [442, 407, 468, 350, 448, 445] },
+  },
+  unova: {
+    gyms: [
+      { name: 'Cilan', type: 'grass', team: [506, 511], badge: badge('Trio', 'Trio') },
+      { name: 'Lenora', type: 'normal', team: [507, 505], badge: badge('Básica', 'Basic') },
+      { name: 'Burgh', type: 'bug', team: [544, 557, 542], badge: badge('Inseto', 'Insect') },
+      { name: 'Elesa', type: 'electric', team: [587, 587, 523], badge: badge('do Raio', 'Bolt') },
+      { name: 'Clay', type: 'ground', team: [552, 536, 530], badge: badge('do Tremor', 'Quake') },
+      { name: 'Skyla', type: 'flying', team: [528, 521, 581], badge: badge('Jato', 'Jet') },
+      { name: 'Brycen', type: 'ice', team: [583, 615, 614], badge: badge('do Gelo', 'Freeze') },
+      {
+        name: 'Drayden',
+        type: 'dragon',
+        team: [611, 621, 612],
+        badge: badge('da Lenda', 'Legend'),
+      },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Shauntal', type: 'ghost', team: [563, 623, 609] },
+      { name: 'Grimsley', type: 'dark', team: [510, 553, 625] },
+      { name: 'Caitlin', type: 'psychic', team: [518, 579, 576] },
+      { name: 'Marshal', type: 'fighting', team: [538, 539, 534] },
+    ],
+    champion: { name: 'Alder', team: [617, 626, 584, 589, 621, 637] },
+  },
+  kalos: {
+    gyms: [
+      { name: 'Viola', type: 'bug', team: [283, 666], badge: badge('Inseto', 'Bug') },
+      { name: 'Grant', type: 'rock', team: [698, 696], badge: badge('do Penhasco', 'Cliff') },
+      {
+        name: 'Korrina',
+        type: 'fighting',
+        team: [619, 67, 448],
+        badge: badge('do Estrondo', 'Rumble'),
+      },
+      { name: 'Ramos', type: 'grass', team: [189, 70, 673], badge: badge('da Planta', 'Plant') },
+      {
+        name: 'Clemont',
+        type: 'electric',
+        team: [587, 82, 695],
+        badge: badge('da Voltagem', 'Voltage'),
+      },
+      { name: 'Valerie', type: 'fairy', team: [303, 122, 700], badge: badge('Fada', 'Fairy') },
+      {
+        name: 'Olympia',
+        type: 'psychic',
+        team: [561, 199, 678],
+        badge: badge('Psíquica', 'Psychic'),
+      },
+      { name: 'Wulfric', type: 'ice', team: [460, 615, 713], badge: badge('Iceberg', 'Iceberg') },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Malva', type: 'fire', team: [668, 609, 663] },
+      { name: 'Siebold', type: 'water', team: [693, 121, 689] },
+      { name: 'Wikstrom', type: 'steel', team: [707, 476, 681] },
+      { name: 'Drasna', type: 'dragon', team: [691, 334, 715] },
+    ],
+    champion: { name: 'Diantha', team: [701, 697, 699, 711, 706, 282] },
+  },
+  alola: {
+    gyms: [
+      {
+        name: 'Ilima',
+        type: 'normal',
+        team: [263, 735],
+        badge: localized('Normalium Z', 'Normalium Z'),
+      },
+      {
+        name: 'Hala',
+        type: 'fighting',
+        team: [56, 739],
+        badge: localized('Fightinium Z', 'Fightinium Z'),
+      },
+      {
+        name: 'Lana',
+        type: 'water',
+        team: [746, 752],
+        badge: localized('Waterium Z', 'Waterium Z'),
+      },
+      { name: 'Kiawe', type: 'fire', team: [58, 776], badge: localized('Firium Z', 'Firium Z') },
+      {
+        name: 'Mallow',
+        type: 'grass',
+        team: [70, 754],
+        badge: localized('Grassium Z', 'Grassium Z'),
+      },
+      {
+        name: 'Sophocles',
+        type: 'electric',
+        team: [82, 738],
+        badge: localized('Electrium Z', 'Electrium Z'),
+      },
+      {
+        name: 'Nanu',
+        type: 'dark',
+        team: [302, 553],
+        badge: localized('Darkinium Z', 'Darkinium Z'),
+      },
+      {
+        name: 'Hapu',
+        type: 'ground',
+        team: [51, 423, 750],
+        badge: localized('Groundium Z', 'Groundium Z'),
+      },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Molayne', type: 'steel', team: [598, 227, 462] },
+      { name: 'Olivia', type: 'rock', team: [369, 476, 745] },
+      { name: 'Acerola', type: 'ghost', team: [302, 426, 778] },
+      { name: 'Kahili', type: 'flying', team: [169, 628, 733] },
+    ],
+    champion: { name: 'Kukui', team: [628, 462, 143, 38, 730, 745] },
+  },
+  galar: {
+    gyms: [
+      { name: 'Milo', type: 'grass', team: [829, 830], badge: badge('Planta', 'Grass') },
+      { name: 'Nessa', type: 'water', team: [118, 846, 834], badge: badge('Água', 'Water') },
+      { name: 'Kabu', type: 'fire', team: [38, 59, 851], badge: badge('Fogo', 'Fire') },
+      { name: 'Bea', type: 'fighting', team: [237, 68, 865], badge: badge('Lutador', 'Fighting') },
+      { name: 'Opal', type: 'fairy', team: [110, 303, 869], badge: badge('Fada', 'Fairy') },
+      { name: 'Gordie', type: 'rock', team: [689, 874, 839], badge: badge('Pedra', 'Rock') },
+      { name: 'Piers', type: 'dark', team: [560, 435, 862], badge: badge('Sombrio', 'Dark') },
+      { name: 'Raihan', type: 'dragon', team: [526, 330, 884], badge: badge('Dragão', 'Dragon') },
+    ],
+    eliteTitle: localized('Torneio dos Campeões', 'Champion Cup'),
+    elite: [
+      { name: 'Marnie', type: 'dark', team: [510, 454, 861] },
+      { name: 'Bede', type: 'fairy', team: [303, 282, 858] },
+      { name: 'Hop', type: 'normal', team: [832, 823, 888] },
+    ],
+    champion: { name: 'Leon', team: [681, 612, 537, 464, 887, 6] },
+  },
+  paldea: {
+    gyms: [
+      { name: 'Katy', type: 'bug', team: [918, 917, 919], badge: badge('Inseto', 'Bug') },
+      { name: 'Brassius', type: 'grass', team: [548, 185, 930], badge: badge('Planta', 'Grass') },
+      {
+        name: 'Iono',
+        type: 'electric',
+        team: [941, 404, 939],
+        badge: badge('Elétrica', 'Electric'),
+      },
+      { name: 'Kofu', type: 'water', team: [976, 740, 961], badge: badge('Água', 'Water') },
+      { name: 'Larry', type: 'normal', team: [775, 982, 398], badge: badge('Normal', 'Normal') },
+      { name: 'Ryme', type: 'ghost', team: [354, 778, 972], badge: badge('Fantasma', 'Ghost') },
+      {
+        name: 'Tulip',
+        type: 'psychic',
+        team: [981, 282, 956],
+        badge: badge('Psíquica', 'Psychic'),
+      },
+      { name: 'Grusha', type: 'ice', team: [873, 614, 975], badge: badge('Gelo', 'Ice') },
+    ],
+    eliteTitle: ELITE,
+    elite: [
+      { name: 'Rika', type: 'ground', team: [340, 232, 980] },
+      { name: 'Poppy', type: 'steel', team: [879, 437, 959] },
+      { name: 'Larry', type: 'flying', team: [357, 334, 973] },
+      { name: 'Hassel', type: 'dragon', team: [715, 612, 998] },
+    ],
+    champion: { name: 'Geeta', team: [956, 673, 713, 976, 970, 983] },
+  },
+  // The "mega region" (hard mode): one gym per type with badges of its own, and a league of
+  // characters from every generation.
+  nacional: {
+    gyms: [
+      { name: 'Whitney', type: 'normal', team: [40, 241], badge: badge('Rotina', 'Routine') },
+      { name: 'Falkner', type: 'flying', team: [17, 18], badge: badge('Pluma', 'Plume') },
+      { name: 'Bugsy', type: 'bug', team: [123, 212], badge: badge('Casulo', 'Cocoon') },
+      { name: 'Brock', type: 'rock', team: [76, 95], badge: badge('Rochedo', 'Crag') },
+      { name: 'Erika', type: 'grass', team: [114, 45], badge: badge('Pétala', 'Petal') },
+      { name: 'Misty', type: 'water', team: [131, 121], badge: badge('Maré', 'Tide') },
+      { name: 'Lt. Surge', type: 'electric', team: [101, 26], badge: badge('Faísca', 'Spark') },
+      { name: 'Koga', type: 'poison', team: [89, 110], badge: badge('Toxina', 'Toxin') },
+      { name: 'Valerie', type: 'fairy', team: [303, 700], badge: badge('Encanto', 'Charm') },
+      { name: 'Chuck', type: 'fighting', team: [106, 62], badge: badge('Punho', 'Fist') },
+      { name: 'Clay', type: 'ground', team: [450, 530], badge: badge('Duna', 'Dune') },
+      { name: 'Blaine', type: 'fire', team: [126, 59], badge: badge('Brasa', 'Ember') },
+      { name: 'Jasmine', type: 'steel', team: [82, 208], badge: badge('Liga', 'Alloy') },
+      { name: 'Morty', type: 'ghost', team: [429, 94], badge: badge('Sombra', 'Shade') },
+      { name: 'Piers', type: 'dark', team: [461, 862], badge: badge('Noite', 'Night') },
+      { name: 'Pryce', type: 'ice', team: [91, 473], badge: badge('Geada', 'Frost') },
+      { name: 'Sabrina', type: 'psychic', team: [122, 65], badge: badge('Mente', 'Mind') },
+      { name: 'Clair', type: 'dragon', team: [148, 230], badge: badge('Escama', 'Scale') },
+    ],
+    eliteTitle: localized('Liga das Lendas', 'Legends League'),
+    elite: [
+      { name: 'Steven', type: 'steel', team: [306, 227, 376] },
+      { name: 'Lance', type: 'dragon', team: [130, 373, 149] },
+      { name: 'Cynthia', type: 'dragon', team: [442, 448, 445] },
+      { name: 'Leon', type: 'fire', team: [681, 887, 6] },
+    ],
+    champion: { name: 'Red', team: [143, 131, 3, 9, 6, 25] },
+  },
+};

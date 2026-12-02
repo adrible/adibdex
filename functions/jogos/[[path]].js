@@ -1,0 +1,61 @@
+// The games have no prerendered pages: give crawlers and link previews their own title and
+// description instead of the home page's (the app sets the same ones, see src/lib/seo.ts).
+const PAGES = {
+  '': [
+    'Jogos de Pokémon — AdibDex',
+    'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon?, Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
+  ],
+  'mestre-pokemon': [
+    'Mestre Pokémon: será que você consegue? — AdibDex',
+    'Escolha a região, monte o time entre opções aleatórias e veja até onde ele chega: ginásios, liga e campeão. Na mega região, 18 ginásios e uma liga de campeões históricos.',
+  ],
+  'tic-poke-toe': [
+    'Tic Poke Toe — AdibDex',
+    'Jogo da velha de Pokémon: Vermelho contra Azul numa grade do Sudomon. Três em linha vence; se der velha, ganha quem deu as respostas mais raras.',
+  ],
+  sudomon: [
+    'Sudomon, o desafio diário de Pokémon — AdibDex',
+    'Uma grade 3 × 3 por dia: um Pokémon para cada cruzamento de condições. Quanto menos lembrado, mais raro. Modos normal e difícil.',
+  ],
+  pokrillion: [
+    'Pokrillion, perguntas diárias de Pokémon — AdibDex',
+    'Seis perguntas por dia com muitas respostas certas e uma chance cada: quanto menos lembrado o Pokémon, mais pontos.',
+  ],
+  'quem-e-esse-pokemon': [
+    'Quem é esse Pokémon? Desafio diário — AdibDex',
+    'Descubra o Pokémon do dia pela silhueta, que se afasta a cada erro, ou pelas pistas: tipos, região, estágio, altura, peso e número.',
+  ],
+};
+
+export async function onRequestGet({ request, params, env }) {
+  const url = new URL(request.url);
+  const page = await env.ASSETS.fetch(new URL('/', url));
+  const game = [params.path ?? []].flat()[0] ?? '';
+  const meta = PAGES[game];
+  if (!meta) return page;
+  const [title, description] = meta;
+  const path = game ? `/jogos/${game}` : '/jogos';
+  const content = (value) => ({
+    element(element) {
+      element.setAttribute('content', value);
+    },
+  });
+  return new HTMLRewriter()
+    .on('title', {
+      element(element) {
+        element.setInnerContent(title);
+      },
+    })
+    .on('meta[name="description"]', content(description))
+    .on('meta[property="og:title"]', content(title))
+    .on('meta[name="twitter:title"]', content(title))
+    .on('meta[property="og:description"]', content(description))
+    .on('meta[name="twitter:description"]', content(description))
+    .on('meta[property="og:url"]', content(`${url.origin}${path}`))
+    .on('link[rel="canonical"]', {
+      element(element) {
+        element.setAttribute('href', `${url.origin}${path}`);
+      },
+    })
+    .transform(page);
+}
