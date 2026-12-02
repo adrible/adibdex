@@ -238,7 +238,7 @@ function battle(
 
 /**
  * Fine-tuning per region, from simulations (always picking the strongest offer): about 20% of
- * good drafts become Pokémon Master in every region; in the mega region (HARD MODE) about 10%
+ * good drafts become Pokémon Master in every region; in the mega region (HARD MODE) about 5%
  * beat Blue, and about a third of those beat Red.
  */
 export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
@@ -251,7 +251,7 @@ export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
   alola: 0.95,
   galar: 1.03,
   paldea: 1.01,
-  nacional: 1.0,
+  nacional: 1.045,
 };
 
 /**
