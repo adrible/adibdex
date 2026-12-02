@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, CircleSlash } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleSlash, Lightbulb, ThumbsUp } from 'lucide-react';
 import { localized } from '@/lib/language';
 import { spriteFor, type TbDex, type TbUsage } from '@/features/teambuilder/data';
 import {
@@ -10,6 +10,7 @@ import {
   validate,
 } from '@/features/teambuilder/analysis';
 import { battleForm, type Team } from '@/features/teambuilder/team';
+import { teamVerdict, type Verdict } from '@/features/teambuilder/verdict';
 import { TypeBadge } from '@/components/TypeBadge';
 import { pick } from './labels';
 
@@ -21,6 +22,96 @@ const MULTIPLIER: Record<string, string> = {
   '2': '2',
   '4': '4',
 };
+
+function Meter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="tb-verdict-meter">
+      <span>{label}</span>
+      <div className="tb-verdict-bar" aria-hidden="true">
+        <span style={{ width: `${value}%` }} />
+      </div>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+/** "What I think of your team": the casual team's rating and remarks. */
+function TeamVerdict({ verdict }: { verdict: Verdict }) {
+  const tier =
+    verdict.total >= 85
+      ? 'is-top'
+      : verdict.total >= 70
+        ? 'is-good'
+        : verdict.total >= 55
+          ? 'is-ok'
+          : 'is-low';
+  return (
+    <div className="tb-panel tb-verdict">
+      <h4>{localized('O que achei do seu time', 'What I think of your team')}</h4>
+      <div className="tb-verdict-head">
+        <span
+          className={`tb-verdict-score ${tier}`}
+          aria-label={localized(`Nota ${verdict.total} de 100`, `Score ${verdict.total} of 100`)}
+        >
+          <strong>{verdict.total}</strong>
+          <small>/100</small>
+        </span>
+        <div className="tb-verdict-meters">
+          <p className="tb-verdict-headline">{pick(verdict.headline)}</p>
+          <Meter label={localized('Força', 'Power')} value={verdict.power} />
+          <Meter label={localized('Cobertura', 'Coverage')} value={verdict.coverage} />
+          <Meter label={localized('Defesa', 'Defense')} value={verdict.defense} />
+          <Meter label={localized('Equilíbrio', 'Balance')} value={verdict.balance} />
+        </div>
+      </div>
+      {verdict.strengths.length > 0 && (
+        <>
+          <h5>{localized('Pontos fortes', 'Strengths')}</h5>
+          <ul className="tb-verdict-list is-good">
+            {verdict.strengths.map((text) => (
+              <li key={text[1]}>
+                <ThumbsUp aria-hidden="true" />
+                {pick(text)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {verdict.weaknesses.length > 0 && (
+        <>
+          <h5>{localized('Pontos fracos', 'Weak spots')}</h5>
+          <ul className="tb-verdict-list is-bad">
+            {verdict.weaknesses.map((text) => (
+              <li key={text[1]}>
+                <AlertTriangle aria-hidden="true" />
+                {pick(text)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {verdict.tips.length > 0 && (
+        <>
+          <h5>{localized('Dicas', 'Tips')}</h5>
+          <ul className="tb-verdict-list is-tip">
+            {verdict.tips.map((text) => (
+              <li key={text[1]}>
+                <Lightbulb aria-hidden="true" />
+                {pick(text)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="tb-note">
+        {localized(
+          'A nota olha atributos base, tipos e golpes: sem nível nem treino, como no modo casual.',
+          'The score reads base stats, types and moves: no levels or training, as in casual mode.',
+        )}
+      </p>
+    </div>
+  );
+}
 
 export function TeamAnalysis({
   dex,
@@ -43,12 +134,15 @@ export function TeamAnalysis({
   const threats = commonThreats(dex, team, usage);
   const competitive = team.mode === 'competitive';
   const doubles = competitive && team.format === 'vgc';
+  const verdict = competitive ? null : teamVerdict(dex, team);
 
   return (
     <section className="tb-analysis" aria-labelledby="tb-analysis-title">
       <h3 id="tb-analysis-title" className="sr-only">
         {localized('Análise do time', 'Team analysis')}
       </h3>
+
+      {!competitive && verdict && <TeamVerdict verdict={verdict} />}
 
       {warnings.length > 0 && (
         <div className="tb-panel">

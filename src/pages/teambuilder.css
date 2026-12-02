@@ -931,3 +931,113 @@
   width: 20px;
   height: 20px;
 }
+
+/* Casual: "What I think of your team" */
+.tb-verdict h5 {
+  margin: 12px 0 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.tb-verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.tb-verdict-score {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 92px;
+  height: 92px;
+  border: 4px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+}
+.tb-verdict-score strong {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.tb-verdict-score small {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.tb-verdict-score.is-top {
+  color: hsl(275 55% 50%);
+}
+.tb-verdict-score.is-good {
+  color: hsl(142 55% 34%);
+}
+.tb-verdict-score.is-ok {
+  color: hsl(38 90% 40%);
+}
+.tb-verdict-score.is-low {
+  color: hsl(var(--tb-bad));
+}
+.dark .tb-verdict-score.is-good {
+  color: hsl(142 55% 55%);
+}
+.dark .tb-verdict-score.is-top {
+  color: hsl(275 70% 72%);
+}
+.tb-verdict-meters {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 4px;
+}
+.tb-verdict-headline {
+  margin-bottom: 4px;
+  font-weight: 800;
+}
+.tb-verdict-meter {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.82rem;
+}
+.tb-verdict-meter strong {
+  text-align: right;
+}
+.tb-verdict-bar {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--tb-line);
+  border-radius: 999px;
+  background: var(--tb-fill);
+}
+.tb-verdict-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, hsl(142 55% 42%), hsl(212 75% 50%) 55%, hsl(275 60% 55%));
+  background-size: 400px 100%;
+}
+.tb-verdict-list {
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+.tb-verdict-list li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.tb-verdict-list svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.tb-verdict-list.is-good svg {
+  color: hsl(142 55% 38%);
+}
+.tb-verdict-list.is-bad svg {
+  color: hsl(var(--tb-bad));
+}
+.tb-verdict-list.is-tip svg {
+  color: hsl(38 90% 45%);
+}
