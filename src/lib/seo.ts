@@ -143,11 +143,13 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
       "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon?, Pokémon Master (build a team and face gyms, league and champion) and Tic Poke Toe.",
     );
     canonicalPath = game ? `/jogos/${game}` : '/jogos';
+    // Deeper pages (the secret Mt. Silver battle) stay out of search.
     indexable =
       !game ||
-      ['sudomon', 'quem-e-esse-pokemon', 'pokrillion', 'mestre-pokemon', 'tic-poke-toe'].includes(
-        game,
-      );
+      (!path.split('/')[3] &&
+        ['sudomon', 'quem-e-esse-pokemon', 'pokrillion', 'mestre-pokemon', 'tic-poke-toe'].includes(
+          game,
+        ));
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
     description = localized(

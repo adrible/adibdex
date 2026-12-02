@@ -18,6 +18,8 @@ export interface League {
   eliteTitle: string;
   elite: Trainer[];
   champion: Trainer;
+  /** A secret last battle after the champion (the mega region's Red, on Mt. Silver). */
+  master?: Trainer;
 }
 
 /** Showdown names the trainers without their generation, except for a few. */
@@ -431,6 +433,8 @@ export const LEAGUES: Record<CareerRegion, League> = {
       { name: 'Cynthia', type: 'dragon', team: [442, 407, 468, 448, 350, 445] },
       { name: 'Leon', type: 'fire', team: [681, 887, 612, 537, 464, 6] },
     ],
-    champion: { name: 'Red', team: [25, 196, 143, 3, 6, 9] },
+    // As in Gold/Silver: Blue is the champion, and Red waits on Mt. Silver.
+    champion: { name: 'Blue', team: [65, 112, 130, 103, 59, 18] },
+    master: { name: 'Red', team: [196, 143, 3, 6, 9, 25] },
   },
 };
