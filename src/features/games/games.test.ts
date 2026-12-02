@@ -12,6 +12,7 @@ import {
   careerPool,
   isMaster,
   journeyMvp,
+  leagueFor,
   offers,
   rateTeam,
   rerollsFor,
@@ -327,6 +328,23 @@ describe('Mestre Pokémon rarity and Mt. Silver', () => {
     ];
     expect(journeyMvp(battles)).toEqual({ id: 9, knockouts: 2 });
     expect(journeyMvp([])).toBeNull();
+  });
+
+  it('rotates Magnara gym leaders by seed, keeping type and badge', () => {
+    const a = leagueFor('nacional', 'seed-a');
+    expect(leagueFor('nacional', 'seed-a')).toEqual(a);
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const league = leagueFor('nacional', `seed-${i}`);
+      league.gyms.forEach((gym, j) => {
+        expect(gym.type).toBe(LEAGUES.nacional.gyms[j].type);
+        expect(gym.badge).toBe(LEAGUES.nacional.gyms[j].badge);
+        for (const id of gym.team) expect(data.byId.has(id), `${gym.name} ${id}`).toBe(true);
+        seen.add(gym.name);
+      });
+    }
+    expect(seen.size).toBeGreaterThan(LEAGUES.nacional.gyms.length);
+    expect(leagueFor('kanto', 'seed-a')).toBe(LEAGUES.kanto);
   });
 
   it('gives no new options in the mega region', () => {

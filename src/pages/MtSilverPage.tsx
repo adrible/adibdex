@@ -9,9 +9,15 @@ import {
   useGamesData,
   type GameMon,
 } from '@/features/games/data';
-import { loadState } from '@/features/games/daily';
+import { loadState, saveState } from '@/features/games/daily';
 import { LEAGUES, trainerSpriteUrl } from '@/features/games/career-data';
-import { SILVER_KEY, simulateMaster, type Duel, type SilverTrip } from '@/features/games/career';
+import {
+  SILVER_KEY,
+  silverResultKey,
+  simulateMaster,
+  type Duel,
+  type SilverTrip,
+} from '@/features/games/career';
 import './teambuilder.css';
 import './games.css';
 
@@ -162,6 +168,10 @@ export default function MtSilverPage() {
     const timer = window.setTimeout(() => setIntro((n) => n + 1), INTRO[intro]);
     return () => window.clearTimeout(timer);
   }, [intro, inBattle]);
+  // Once the battle starts, Red has been faced: the way up closes behind (the result is set).
+  useEffect(() => {
+    if (inBattle && battle && trip) saveState(silverResultKey(trip.seed), battle.won);
+  }, [inBattle, battle, trip]);
   // Then the battle, one step at a time.
   useEffect(() => {
     if (!inBattle || over || !frames.length) return;

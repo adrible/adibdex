@@ -41,12 +41,14 @@ import {
 import {
   REROLLS,
   SILVER_KEY,
+  silverResultKey,
   rerollsFor,
   TEAM_SIZE,
   rollShiny,
   careerPool,
   isMaster,
   journeyMvp,
+  leagueFor,
   journeyStats,
   offers,
   rateTeam,
@@ -101,6 +103,16 @@ interface Run {
 }
 
 const runKey = (day: string, region: CareerRegion) => `mestre:${day}:${region}`;
+
+/**
+ * The journey in progress (draft or battles) and how much of it was on screen: leaving the
+ * page and coming back picks it up where it was, instead of starting over.
+ */
+const CURRENT_KEY = 'mestre:atual';
+interface Current {
+  run: Run;
+  shown: number;
+}
 
 type Speed = 'slow' | 'normal' | 'fast';
 /** Time between battles on screen, in milliseconds. */
@@ -372,6 +384,7 @@ function JourneyCard({
   mode,
   region,
   seed,
+  gyms,
   team,
   battles,
   shinies = [],
@@ -385,6 +398,7 @@ function JourneyCard({
   mode: string;
   region: CareerRegion;
   seed: string;
+  gyms: Trainer[];
   team: GameMon[];
   battles: Battle[];
   shinies?: number[];
@@ -393,7 +407,6 @@ function JourneyCard({
   const [failed, setFailed] = useState(false);
   const stats = journeyStats(team, battles);
   const byId = new Map(team.map((m) => [m.id, m]));
-  const gyms = LEAGUES[region].gyms;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const sum = (key: 'knockouts' | 'faints') => stats.reduce((total, row) => total + row[key], 0);
   const wins = battles.filter((b) => b.won).length;
@@ -477,7 +490,8 @@ function JourneyCard({
 export default function CareerPage() {
   const { data, isError } = useGamesData();
   const day = todayKey();
-  const [region, setRegion] = useState<CareerRegion>('kanto');
+  const [current] = useState(() => loadState<Current>(CURRENT_KEY));
+  const [region, setRegion] = useState<CareerRegion>(current?.run.region ?? 'kanto');
   const [player, setPlayer] = useState<Player>(() => ({
     ...DEFAULT_PLAYER,
     ...loadState<Player>(PLAYER_KEY),
@@ -485,9 +499,9 @@ export default function CareerPage() {
   useEffect(() => {
     saveState(PLAYER_KEY, player);
   }, [player]);
-  const [run, setRun] = useState<Run | null>(null);
+  const [run, setRun] = useState<Run | null>(current?.run ?? null);
   /** How many battles of the journey are on screen (they appear one by one). */
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(current?.shown ?? 0);
   const [copied, setCopied] = useState(false);
   const navigate = useNavigate();
   /** The screen goes dark before Mt. Silver. */
@@ -512,6 +526,9 @@ export default function CareerPage() {
   useEffect(() => {
     if (run?.daily) saveState(runKey(day, run.region), run);
   }, [run, day]);
+  useEffect(() => {
+    saveState(CURRENT_KEY, run ? { run, shown } : null);
+  }, [run, shown]);
 
   const team = useMemo(
     () =>
@@ -561,7 +578,7 @@ export default function CareerPage() {
       </PokedexFrame>
     );
 
-  const league = LEAGUES[run?.region ?? region];
+  const league = run ? leagueFor(run.region, run.seed) : LEAGUES[region];
   const pool = careerPool(data, run?.region ?? region);
   const options =
     run && run.picks.length < TEAM_SIZE
@@ -572,6 +589,8 @@ export default function CareerPage() {
   const finished = run?.started && shown >= battles.length;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const lastBattle = battles[battles.length - 1];
+  /** Red, once faced after this journey: no going back up the mountain. */
+  const silverDone = run ? loadState<boolean>(silverResultKey(run.seed)) : null;
   const mvp = journeyMvp(battles);
   const mvpMon = mvp ? data.byId.get(mvp.id) : undefined;
   const mvpName = mvpMon
@@ -912,6 +931,7 @@ export default function CareerPage() {
                 }
                 region={run.region}
                 seed={run.seed}
+                gyms={league.gyms}
                 team={team}
                 battles={battles}
                 shinies={run.shinies}
@@ -932,7 +952,17 @@ export default function CareerPage() {
                     {localized('Nova jornada', 'New journey')}
                   </button>
                 </div>
-                {master && league.master && (
+                {master && league.master && silverDone !== null && (
+                  <p className="gm-silver-done">
+                    {silverDone
+                      ? localized(
+                          '🏔️ Você venceu o Red no Monte Prateado. 👑',
+                          '🏔️ You beat Red on Mt. Silver. 👑',
+                        )
+                      : localized('🏔️ Red venceu no Monte Prateado…', '🏔️ Red won on Mt. Silver…')}
+                  </p>
+                )}
+                {master && league.master && silverDone === null && (
                   <button
                     type="button"
                     className="tb-button gm-silver-call"

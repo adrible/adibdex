@@ -37,6 +37,72 @@ export const trainerSpriteUrl = (trainer: Trainer) =>
     SPRITE_NAMES[trainer.name] ?? trainer.name.toLowerCase().replace(/[^a-z]/g, '')
   }.png`;
 
+/**
+ * Magnara's gyms rotate: each type's gym is led, per journey, by one of these leaders (drawn
+ * from the seed, so the daily challenge has the same ones for everyone). Teams are each
+ * leader's own from the games (Gen 1–9 main games or their rematches), three of them, ace last;
+ * the badge stays the gym's.
+ */
+export const MAGNARA_ROTATION: Record<string, Trainer[]> = {
+  normal: [
+    { name: 'Norman', type: 'normal', team: [288, 264, 289] },
+    { name: 'Larry', type: 'normal', team: [775, 982, 398] },
+  ],
+  flying: [
+    { name: 'Winona', type: 'flying', team: [357, 227, 334] },
+    { name: 'Skyla', type: 'flying', team: [528, 521, 581] },
+  ],
+  bug: [
+    { name: 'Burgh', type: 'bug', team: [544, 557, 542] },
+    { name: 'Katy', type: 'bug', team: [919, 917, 216] },
+  ],
+  rock: [
+    { name: 'Roark', type: 'rock', team: [74, 95, 408] },
+    { name: 'Gordie', type: 'rock', team: [689, 874, 839] },
+  ],
+  grass: [
+    { name: 'Gardenia', type: 'grass', team: [420, 387, 407] },
+    { name: 'Ramos', type: 'grass', team: [189, 70, 673] },
+  ],
+  water: [
+    { name: 'Wallace', type: 'water', team: [340, 364, 350] },
+    { name: 'Crasher Wake', type: 'water', team: [130, 195, 419] },
+  ],
+  electric: [
+    { name: 'Wattson', type: 'electric', team: [100, 82, 310] },
+    { name: 'Volkner', type: 'electric', team: [26, 224, 405] },
+  ],
+  poison: [{ name: 'Janine', type: 'poison', team: [169, 110, 49] }],
+  fairy: [{ name: 'Opal', type: 'fairy', team: [303, 468, 869] }],
+  fighting: [
+    { name: 'Maylene', type: 'fighting', team: [307, 67, 448] },
+    { name: 'Bea', type: 'fighting', team: [237, 865, 68] },
+  ],
+  ground: [{ name: 'Giovanni', type: 'ground', team: [51, 34, 112] }],
+  fire: [
+    { name: 'Flannery', type: 'fire', team: [218, 323, 324] },
+    { name: 'Kabu', type: 'fire', team: [38, 59, 851] },
+  ],
+  steel: [{ name: 'Byron', type: 'steel', team: [436, 208, 411] }],
+  ghost: [
+    { name: 'Allister', type: 'ghost', team: [778, 864, 94] },
+    { name: 'Ryme', type: 'ghost', team: [354, 778, 972] },
+  ],
+  ice: [
+    { name: 'Candice', type: 'ice', team: [215, 308, 460] },
+    { name: 'Wulfric', type: 'ice', team: [460, 615, 713] },
+    { name: 'Grusha', type: 'ice', team: [873, 975, 334] },
+  ],
+  psychic: [
+    { name: 'Olympia', type: 'psychic', team: [561, 199, 678] },
+    { name: 'Tulip', type: 'psychic', team: [981, 956, 282] },
+  ],
+  dragon: [
+    { name: 'Drayden', type: 'dragon', team: [611, 621, 612] },
+    { name: 'Raihan', type: 'dragon', team: [330, 844, 884] },
+  ],
+};
+
 /** Sprites the player can pick for their trainer card (Pokémon Showdown avatars). */
 export const PLAYER_SPRITES = [
   'ethan',

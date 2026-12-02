@@ -1,7 +1,13 @@
 import { typeMultiplier } from '@/lib/type-effectiveness';
 import type { GameMon, GamesIndex } from './data';
 import { seededRandom } from './daily';
-import { LEAGUES, type CareerRegion, type Trainer } from './career-data';
+import {
+  LEAGUES,
+  MAGNARA_ROTATION,
+  type CareerRegion,
+  type League,
+  type Trainer,
+} from './career-data';
 
 /*
  * Mestre Pokémon: build a team from random offers, then a simulation takes it through the
@@ -267,9 +273,26 @@ function regionScale(data: GamesIndex, region: CareerRegion) {
   return ((average || 485) / 485) * (REGION_TUNING[region] ?? 1);
 }
 
+/**
+ * The league of a journey. In Magnara each gym's leader is drawn (by the seed) among the
+ * gym's own and the other leaders of its type; elsewhere the league is fixed.
+ */
+export function leagueFor(region: CareerRegion, seed: string): League {
+  const league = LEAGUES[region];
+  if (region !== 'nacional') return league;
+  const random = seededRandom(`ginasios:${seed}`);
+  return {
+    ...league,
+    gyms: league.gyms.map((gym) => {
+      const leaders = [gym, ...(MAGNARA_ROTATION[gym.type!] ?? [])];
+      return { ...leaders[Math.floor(random() * leaders.length)], badge: gym.badge };
+    }),
+  };
+}
+
 /** The whole journey, until the champion or the first lost battle. */
 export function simulate(data: GamesIndex, team: GameMon[], region: CareerRegion, seed: string) {
-  const league = LEAGUES[region];
+  const league = leagueFor(region, seed);
   const scale = regionScale(data, region);
   const random = seededRandom(`jornada:${seed}:${team.map((m) => m.id).join('-')}`);
   const steps: [Trainer, Stage, number, number][] = [
@@ -353,6 +376,9 @@ export interface SilverTrip {
   picks: number[];
   shinies?: number[];
 }
+
+/** Red's result after a journey (true: beaten), once he was faced; null before that. */
+export const silverResultKey = (seed: string) => `mestre:prateado:${seed}`;
 
 /** How strong the secret last trainer plays, above the champion. */
 export const MASTER_STRENGTH = 1.55;
