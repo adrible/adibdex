@@ -2459,3 +2459,9 @@ a.gm-hub-card:hover {
     height: 26px;
   }
 }
+
+.gm-silver-done {
+  margin: 12px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
