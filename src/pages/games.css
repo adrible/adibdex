@@ -1943,3 +1943,162 @@ a.gm-hub-card:hover {
     opacity: 1;
   }
 }
+
+/*
+ * Mestre Pokémon: the league's last steps stand out. Elite Four (or Legends League): a silver
+ * frame with star ornaments. Champion: a gold frame, more ornaments, a crown and a shine.
+ */
+.gm-battle-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.gm-battle--elite,
+.gm-battle--champion {
+  position: relative;
+}
+.gm-battle--elite::before,
+.gm-battle--elite::after,
+.gm-battle--champion::before,
+.gm-battle--champion::after {
+  position: absolute;
+  z-index: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.gm-battle--elite > *,
+.gm-battle--champion > * {
+  position: relative;
+  z-index: 1;
+}
+.gm-battle--elite {
+  border-color: hsl(250 25% 62%);
+  border-left-color: hsl(var(--cond));
+  box-shadow:
+    inset 0 0 0 2px hsl(0 0% 100% / 0.45),
+    0 3px 10px hsl(250 40% 30% / 0.18);
+}
+.gm-battle--elite.is-won {
+  background:
+    linear-gradient(135deg, hsl(250 60% 70% / 0.22), transparent 55%), hsl(142 55% 45% / 0.1);
+}
+.gm-battle--elite::before {
+  top: 6px;
+  right: 8px;
+  color: hsl(250 35% 55%);
+  content: '✦ ✧ ✦';
+  letter-spacing: 2px;
+}
+.gm-battle--elite::after {
+  right: 8px;
+  bottom: 6px;
+  color: hsl(250 35% 55% / 0.6);
+  content: '✧';
+}
+.gm-battle--elite .gm-battle-emblem {
+  box-shadow:
+    0 0 0 2px hsl(250 25% 70%),
+    0 0 0 4px hsl(0 0% 100% / 0.6);
+}
+.gm-battle--elite .gm-battle-stage {
+  color: hsl(250 40% 42%);
+  opacity: 1;
+}
+.gm-battle--elite .gm-battle-name {
+  font-size: 1.05rem;
+}
+
+.gm-battle--champion {
+  margin: 6px 0 2px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border: 3px solid hsl(43 85% 50%);
+  border-left-width: 8px;
+  box-shadow:
+    inset 0 0 0 2px hsl(48 100% 85% / 0.7),
+    0 0 0 2px hsl(43 85% 50% / 0.25),
+    0 6px 18px hsl(40 80% 35% / 0.28);
+}
+.gm-battle--champion.is-won {
+  background:
+    linear-gradient(110deg, transparent 35%, hsl(48 100% 90% / 0.55) 48%, transparent 62%),
+    linear-gradient(135deg, hsl(45 95% 60% / 0.35), hsl(35 90% 55% / 0.18));
+  background-size:
+    250% 100%,
+    100% 100%;
+  animation:
+    gm-slide 0.35s ease-out,
+    gm-champion-shine 3.2s ease-in-out 0.4s infinite;
+}
+.gm-battle--champion::before {
+  top: 6px;
+  right: 10px;
+  color: hsl(40 85% 42%);
+  font-size: 1.05rem;
+  content: '✦ ★ ✦';
+  letter-spacing: 3px;
+}
+.gm-battle--champion::after {
+  right: 10px;
+  bottom: 6px;
+  color: hsl(40 85% 42% / 0.7);
+  content: '✧ ✦ ✧';
+  letter-spacing: 3px;
+}
+.gm-battle--champion .gm-battle-emblem {
+  box-shadow:
+    0 0 0 3px hsl(43 85% 50%),
+    0 0 0 5px hsl(48 100% 88%),
+    0 0 14px hsl(45 100% 55% / 0.7);
+}
+.gm-battle-crown {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  color: hsl(43 90% 45%);
+  fill: hsl(48 100% 60%);
+  filter: drop-shadow(0 1px 0 hsl(0 0% 100% / 0.8));
+  transform: translateX(-50%) rotate(-8deg);
+}
+.gm-battle--champion .gm-battle-stage {
+  color: hsl(36 85% 35%);
+  font-size: 0.75rem;
+  opacity: 1;
+}
+.gm-battle--champion .gm-battle-stage::before,
+.gm-battle--champion .gm-battle-stage::after {
+  content: ' ★ ';
+}
+.gm-battle--champion .gm-battle-name {
+  font-size: 1.2rem;
+}
+.dark .gm-battle--elite .gm-battle-stage,
+.dark .gm-battle--elite::before {
+  color: hsl(250 60% 80%);
+}
+.dark .gm-battle--champion .gm-battle-stage,
+.dark .gm-battle--champion::before,
+.dark .gm-battle--champion::after {
+  color: hsl(45 90% 65%);
+}
+@keyframes gm-champion-shine {
+  0%,
+  60% {
+    background-position:
+      120% 0,
+      0 0;
+  }
+  100% {
+    background-position:
+      -120% 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-battle--champion.is-won {
+    animation: none;
+  }
+}
