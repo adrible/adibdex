@@ -2160,6 +2160,7 @@ a.gm-hub-card:hover {
  */
 .gm-tc {
   max-width: 560px;
+  font-family: 'Chakra Petch', sans-serif;
   margin: 14px auto;
   padding: 5px;
   border-radius: 14px;
@@ -2195,9 +2196,11 @@ a.gm-hub-card:hover {
 }
 .gm-tc-title,
 .gm-tc-name,
-.gm-tc-badges-label,
-.gm-tc-foot {
-  font-family: 'Press Start 2P', ui-monospace, monospace;
+.gm-tc-foot,
+.gm-tc-team small,
+.gm-tc-mvp {
+  /* Letters the pixel font lacks (accents) fall back to the site's other font. */
+  font-family: 'Press Start 2P', 'Chakra Petch', monospace;
   text-transform: uppercase;
 }
 .gm-tc-title {
@@ -2230,7 +2233,8 @@ a.gm-hub-card:hover {
   font-size: 0.85rem;
 }
 .gm-tc-ribbon strong {
-  font-weight: 800;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 .gm-tc-ribbon span {
   font-size: 0.75rem;
@@ -2288,8 +2292,8 @@ a.gm-hub-card:hover {
   border-radius: 4px;
   background: hsl(0 0% 12% / 0.75);
   color: #fff;
-  font-size: 0.6rem;
-  font-weight: 800;
+  font-size: 0.42rem;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
 .gm-tc-mvp {
@@ -2300,8 +2304,8 @@ a.gm-hub-card:hover {
   border-radius: 4px;
   background: hsl(43 90% 50%);
   color: hsl(30 60% 12%);
-  font-size: 0.55rem;
-  font-weight: 800;
+  font-size: 0.42rem;
+  line-height: 1.6;
 }
 .gm-tc-trainer {
   display: grid;
@@ -2340,8 +2344,11 @@ a.gm-hub-card:hover {
 .gm-tc-badges-label {
   display: block;
   margin-bottom: 4px;
-  color: hsl(0 0% 72%);
-  font-size: 0.6rem;
+  color: hsl(0 0% 78%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .gm-tc-badges ol {
   display: flex;
