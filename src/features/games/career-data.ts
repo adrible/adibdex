@@ -129,7 +129,7 @@ export const playerSpriteUrl = (sprite: string) =>
 
 /**
  * Badge images from PokéAPI's sprites (badges/<n>.png), by region in gym order; Magnara (the
- * mega region) has its own, one per type. Alola has trials, not badges: drawn in CSS.
+ * mega region) has its own, one per type; Alola's trials give Z-Crystals instead.
  */
 const range = (from: number) => Array.from({ length: 8 }, (_, i) => from + i);
 const BADGE_SPRITES: Partial<Record<string, number[]>> = {
@@ -142,14 +142,36 @@ const BADGE_SPRITES: Partial<Record<string, number[]>> = {
   galar: [51, 52, 53, 54, 56, 57, 59, 60],
   paldea: range(70),
 };
+const POKEAPI_SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites';
+/** Z-Crystal item names by type (PokéAPI's item sprites). */
+const Z_CRYSTALS: Record<string, string> = {
+  normal: 'normalium',
+  fire: 'firium',
+  water: 'waterium',
+  electric: 'electrium',
+  grass: 'grassium',
+  ice: 'icium',
+  fighting: 'fightinium',
+  poison: 'poisonium',
+  ground: 'groundium',
+  flying: 'flyinium',
+  psychic: 'psychium',
+  bug: 'buginium',
+  rock: 'rockium',
+  ghost: 'ghostium',
+  dragon: 'dragonium',
+  dark: 'darkinium',
+  steel: 'steelium',
+  fairy: 'fairium',
+};
 export const badgeSpriteUrl = (region: string, index: number, type?: string) => {
   // Magnara's own badges, one per type.
   if (region === 'nacional' && type)
     return `${import.meta.env.BASE_URL}games/insignias/${type}.png`;
+  // Alola has trials, not badges: each one gives the Z-Crystal of its type.
+  if (region === 'alola' && type) return `${POKEAPI_SPRITES}/items/${Z_CRYSTALS[type]}-z--bag.png`;
   const id = BADGE_SPRITES[region]?.[index];
-  return id
-    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/${id}.png`
-    : null;
+  return id ? `${POKEAPI_SPRITES}/badges/${id}.png` : null;
 };
 
 export type CareerRegion = Exclude<Region, 'hisui'> | 'nacional';

@@ -2465,3 +2465,8 @@ a.gm-hub-card:hover {
   font-weight: 700;
   text-align: center;
 }
+/* Alola's Z-Crystals are small pixel sprites: scaled up without blur. */
+.gm-tc-badges img.is-pixel,
+.gm-battle-badge.is-pixel {
+  image-rendering: pixelated;
+}
