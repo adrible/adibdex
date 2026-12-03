@@ -32,7 +32,7 @@ function Branch({
   const { step, children } = node;
   const split = children.length > 1;
   const childBranches = children.length > 0 && (
-    <>
+    <div className="evolution-tree-branches">
       {split && (
         <div className="evolution-tree-connector">
           <GitBranch className="h-4 w-4" aria-hidden="true" />
@@ -51,7 +51,7 @@ function Branch({
           <Branch key={child.step.id} node={child} parentName={step.name} {...context} />
         ))}
       </div>
-    </>
+    </div>
   );
   return (
     <div className="evolution-tree-node" data-species-id={step.speciesId}>

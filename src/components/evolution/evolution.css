@@ -365,8 +365,28 @@
 .evolution-outcome .evolution-requirement {
   font-size: 0.75rem;
 }
-.evolution-outcome--continued > .evolution-tree-children {
+.evolution-outcome--continued > .evolution-tree-branches > .evolution-tree-children {
   margin-top: 10px;
+}
+/*
+ * Side by side, the tiles line up: each outcome spans three shared rows (method, tile, what
+ * comes after), so a longer method above one tile doesn't push it below its neighbour.
+ */
+@supports (grid-template-rows: subgrid) {
+  .evolution-tree-children--split > .evolution-tree-node,
+  .evolution-tree-children--split > .evolution-tree-node > .evolution-outcome {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .evolution-tree-children--split {
+    row-gap: 0;
+  }
+  /* The space between rows of tiles, now that the rows are shared. */
+  .evolution-tree-children--split > .evolution-tree-node {
+    padding-bottom: 16px;
+  }
 }
 
 /* Forms: one section with the same tiles, grouped by kind. */
