@@ -224,7 +224,12 @@ function BattleRow({
         <p className="gm-battle-result">
           {battle.won ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
           {battle.won && battle.stage === 'gym' && badgeUrl && (
-            <img className="gm-battle-badge" src={badgeUrl} alt="" loading="lazy" />
+            <img
+              className={`gm-battle-badge${region === 'alola' ? ' is-pixel' : ''}`}
+              src={badgeUrl}
+              alt=""
+              loading="lazy"
+            />
           )}
           {battle.won
             ? battle.trainer.badge
@@ -360,7 +365,13 @@ function CaseBadge({
   return (
     <li className={won ? 'is-won' : undefined} title={label} aria-label={label}>
       {url && !failed ? (
-        <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          className={region === 'alola' ? 'is-pixel' : undefined}
+          onError={() => setFailed(true)}
+        />
       ) : (
         <span
           className={`gm-tc-gem gm-tc-gem--${index % 6}`}

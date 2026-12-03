@@ -281,10 +281,17 @@
   min-width: 0;
   height: 100%;
 }
+/*
+ * Every tile has the same size: a lone evolution is as wide as one of a split pair (half the
+ * row), never stretched across the whole row.
+ */
 .evolution-tree-member {
   width: 100%;
-  max-width: 200px;
+  max-width: min(200px, calc(50% - 5px));
   margin: 0 auto;
+}
+.evolution-tree-children--split .evolution-tree-member {
+  max-width: 200px;
 }
 .evolution-tree-connector {
   display: flex;
@@ -353,16 +360,14 @@
 .evolution-outcome .evolution-requirement {
   font-size: 0.75rem;
 }
-.evolution-outcome .evolution-tree-member {
-  max-width: none;
-}
-.evolution-outcome .evolution-artwork-wrap {
+/* Same tile everywhere in the tree, the first stage included. */
+.evolution-tree[data-layout='branched'] .evolution-artwork-wrap {
   height: 92px;
 }
-.evolution-outcome .evolution-artwork {
+.evolution-tree[data-layout='branched'] .evolution-artwork {
   max-height: 80px;
 }
-.evolution-outcome .evolution-name {
+.evolution-tree[data-layout='branched'] .evolution-name {
   font-size: 0.9rem;
 }
 .evolution-outcome--continued > .evolution-tree-children {
