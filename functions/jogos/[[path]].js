@@ -1,5 +1,8 @@
 // The games have no prerendered pages: give crawlers and link previews their own title and
-// description instead of the home page's (the app sets the same ones, see src/lib/seo.ts).
+// description instead of the home page's (the app sets the same ones, see src/lib/seo.ts), and the
+// game's guide as the page's content before JavaScript (see src/lib/guides.ts).
+import { renderGuideHtml } from '../../src/lib/guides';
+
 const PAGES = {
   '': [
     'Jogos de Pokémon — AdibDex',
@@ -59,6 +62,11 @@ export async function onRequestGet({ request, params, env }) {
     .on('link[rel="canonical"]', {
       element(element) {
         element.setAttribute('href', `${url.origin}${path}`);
+      },
+    })
+    .on('div#root', {
+      element(element) {
+        element.setInnerContent(renderGuideHtml(game || 'jogos', description), { html: true });
       },
     })
     .transform(page);

@@ -1,5 +1,8 @@
 // /teambuilder has no prerendered page: give crawlers its own title and description instead of
-// the home page's (the app sets the same ones in the browser, see src/lib/seo.ts).
+// the home page's (the app sets the same ones in the browser, see src/lib/seo.ts), and the guide
+// as the page's content before JavaScript (see src/lib/guides.ts).
+import { renderGuideHtml } from '../../src/lib/guides';
+
 const TITLE = 'Team Builder de Pokémon — AdibDex';
 const DESCRIPTION =
   'Monte times para qualquer jogo de Pokémon e para Pokémon Champions (VGC e simples): fraquezas, cobertura, Stat Points, funções em duplas, velocidade e sugestões de parceiros.';
@@ -27,6 +30,11 @@ export async function onRequestGet({ request, env }) {
     .on('link[rel="canonical"]', {
       element(element) {
         element.setAttribute('href', `${url.origin}/teambuilder/`);
+      },
+    })
+    .on('div#root', {
+      element(element) {
+        element.setInnerContent(renderGuideHtml('teambuilder', DESCRIPTION), { html: true });
       },
     })
     .transform(page);

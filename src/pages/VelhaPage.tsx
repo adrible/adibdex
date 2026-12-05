@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Circle, Flag, RotateCcw, SkipForward, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { ConditionBadge } from '@/components/games/ConditionBadge';
 import { GuessInput } from '@/components/games/GuessInput';
@@ -309,6 +310,7 @@ export default function VelhaPage() {
             'Online matches, each on their own device: coming soon.',
           )}
         </p>
+        <GameGuide id="tic-poke-toe" />
       </div>
     </PokedexFrame>
   );

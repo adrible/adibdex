@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { GuessInput } from '@/components/games/GuessInput';
 import { ScopeSelect } from '@/components/games/ScopeSelect';
@@ -151,6 +152,7 @@ export default function WhoIsThatPage() {
             onBack={actions.backToDaily}
           />
         )}
+        <GameGuide id="quem-e-esse-pokemon" />
       </div>
     </PokedexFrame>
   );

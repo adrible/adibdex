@@ -46,6 +46,16 @@ describe('generated Pokémon search pages', () => {
       expect(squirtleText).toContain('Fraquezas: Planta (2×), Elétrico (2×)');
       expect(squirtleText).toMatch(/Ataques aprendidos \(\d+\)/);
       expect(squirtleText).toContain('Red / Blue');
+      // "Na AdibDex": the site's own comparisons, Champions legality and the games' fame.
+      expect(squirtleText).toContain('Na AdibDex');
+      expect(squirtleText).toMatch(
+        /Com 314 pontos de atributos base no total, Squirtle supera \d+%/,
+      );
+      expect(squirtleText).toContain('Outros Pokémon só do tipo Água');
+      expect(squirtleText).toMatch(/Squirtle tem fama \d+ de 100/);
+      const incineroar = await readFile(join(outDir, 'pokemon/727/index.html'), 'utf8');
+      expect(incineroar).toContain('pode ser usado no Pokémon Champions');
+      expect(incineroar).toMatch(/No VGC \(duplas\), apareceu em [\d,]+% dos times/);
       expect(doc.querySelector('#root a[href="/generation/1/"]')).not.toBeNull();
       const megaCharizard = new DOMParser().parseFromString(
         await readFile(join(outDir, 'pokemon/10034/index.html'), 'utf8'),
@@ -70,6 +80,12 @@ describe('generated Pokémon search pages', () => {
         'https://adibdex.com/',
       );
       expect(home.querySelector('a[href="/pokemon/7/"]')).not.toBeNull();
+      // The site's own tools are described and linked on the home before JavaScript.
+      expect(home.querySelector('#root a[href="/teambuilder/"]')).not.toBeNull();
+      expect(home.querySelector('#root a[href="/jogos/sudomon/"]')).not.toBeNull();
+      // Portuguese pages: the region of Meltan and Melmetal is not named in English.
+      expect(home.querySelector('#root')!.textContent).toContain('Desconhecida');
+      expect(home.querySelector('#root')!.textContent).not.toContain('Unknown');
       const sitemap = new DOMParser().parseFromString(
         await readFile(join(outDir, 'sitemap.xml'), 'utf8'),
         'text/xml',

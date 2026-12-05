@@ -22,8 +22,10 @@ import {
   checkBuiltPages,
   origin,
   readSeoRoutes,
+  regionName,
   renderSitemap,
 } from './seo-routes.mjs';
+import { loadInsightData, pokemonInsights } from './pokemon-insights.mjs';
 const artwork = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const safeJson = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -89,7 +91,7 @@ const typeList = (items) =>
     .map(({ type, multiplier: value }) => `${escape(searchTypeName(type))} (${multiplier(value)})`)
     .join(', ');
 
-function pokemonSummary(entry, description, byId, entries, gameSets) {
+function pokemonSummary(entry, description, byId, entries, gameSets, insights) {
   const name = displayName(entry.name);
   const speciesId = entry.baseId || entry.id;
   const number = String(speciesId).padStart(4, '0');
@@ -144,7 +146,7 @@ function pokemonSummary(entry, description, byId, entries, gameSets) {
     .map((other) => `<a href="/pokemon/${other.id}/">${escape(displayName(other.name))}</a>`)
     .join(' · ');
   // This visible initial content is replaced by React, so users never see duplicate facts.
-  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(region.region)}</a>` : ''}</nav>
+  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(regionName(region))}</a>` : ''}</nav>
     <article><h1>${escape(name)} #${number}</h1><p>${escape(description)}</p>
     <img src="${artwork(entry.id)}" alt="${escape(name)}" width="240" height="240" />
     <h2>Perfil</h2><ul>${profile}</ul>
@@ -154,6 +156,7 @@ function pokemonSummary(entry, description, byId, entries, gameSets) {
     ${forms ? `<h2>Outras formas</h2><ul>${forms}</ul>` : ''}
     ${games ? `<h2>Jogos com ataques registrados</h2><p>${games}</p>` : ''}
     ${moves.length ? `<h2>Ataques aprendidos (${moves.length})</h2><p>${moves.map((move) => escape(displayName(move))).join(', ')}</p>` : ''}
+    ${pokemonInsights(name, entry, entries, insights, displayName)}
     <p>Consulte os métodos de aprendizado por jogo, a linha evolutiva e as localizações na ficha interativa.</p>
     </article><nav aria-label="Outros Pokémon">${related}</nav></main>`;
 }
@@ -165,6 +168,11 @@ const catalogDescriptions = {
   '/mega': 'Explore Mega Evoluções e formas Primal na AdibDex.',
   '/gmax': 'Explore as formas Gigantamax na AdibDex.',
 };
+
+// What the home offers besides the Pokédex: the site's own tools, linked before JavaScript too.
+const HOME_FEATURES = `<section><h2>Pokédex</h2><p>Fichas de todos os Pokémon da Pokédex Nacional, das formas regionais, das Mega Evoluções e das formas Gigantamax, com tipos, fraquezas e resistências, atributos base, habilidades, ataques aprendidos em cada jogo, linha evolutiva e localizações. Use a busca para encontrar um Pokémon, um ataque, uma habilidade ou um tipo, ou navegue pelas regiões, de Kanto a Paldea.</p></section>
+    <section><h2><a href="/teambuilder/">Team Builder</a></h2><p>Monte times para qualquer jogo da série ou para o Pokémon Champions, em duplas (VGC) ou simples (BSS). A AdibDex analisa a defesa por tipo, a cobertura dos golpes, a velocidade no nível 50 e as funções de cada membro, e sugere parceiros, golpes e itens. O time fica salvo no próprio link, sem precisar de conta.</p></section>
+    <section><h2><a href="/jogos/">Jogos diários</a></h2><p>Desafios novos todo dia, iguais para todo mundo: <a href="/jogos/sudomon/">Sudomon</a>, uma grade em que cada quadrado pede um Pokémon que cumpra duas condições; <a href="/jogos/quem-e-esse-pokemon/">Quem é esse Pokémon?</a>, pela silhueta; <a href="/jogos/dailymon/">Dailymon</a>, pelas pistas; <a href="/jogos/pokrillion/">Pokrillion</a>, em que a resposta mais rara vale mais; <a href="/jogos/tic-poke-toe/">Tic Poke Toe</a>, um jogo da velha para duas pessoas; e <a href="/jogos/mestre-pokemon/">Mestre Pokémon</a>, em que o seu time enfrenta ginásios, liga e campeão.</p></section>`;
 
 function catalogSummary(route, title, description, entries, catalogs) {
   const { path, category, pokemonRange } = route;
@@ -183,6 +191,7 @@ function catalogSummary(route, title, description, entries, catalogs) {
     )
     .join(' · ');
   return `<main class="container prerender"><h1>${escape(title)}</h1><p>${escape(description)}</p>
+    ${path === '/' ? HOME_FEATURES : ''}
     <nav aria-label="Catálogos">${links}</nav>
     <nav aria-label="Informações"><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav>
     <ul>${items.map((entry) => `<li><a href="/pokemon/${entry.id}/">${escape(displayName(entry.name))}</a> — ${entry.types.map((type) => escape(searchTypeName(type))).join(' / ')}</li>`).join('')}</ul></main>`;
@@ -237,6 +246,7 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
   const html = await readFile(join(outDir, 'index.html'), 'utf8');
   const { entries, catalogs, routes, gameSets } = await readSeoRoutes(catalogPath);
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const insights = await loadInsightData(entries);
 
   for (const route of routes) {
     const { path, entry } = route;
@@ -286,7 +296,7 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
     );
     page = page.replace('</head>', `  <link rel="canonical" href="${canonical}" />\n  </head>`);
     const content = entry
-      ? pokemonSummary(entry, description, byId, entries, gameSets)
+      ? pokemonSummary(entry, description, byId, entries, gameSets, insights)
       : route.info
         ? infoSummary(route)
         : catalogSummary(route, title, description, entries, catalogs);

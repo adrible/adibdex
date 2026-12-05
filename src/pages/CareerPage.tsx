@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { TypeBadge } from '@/components/TypeBadge';
 import { BallTeam } from '@/components/games/BallTeam';
@@ -1015,6 +1016,7 @@ export default function CareerPage() {
             )}
           </p>
         </details>
+        <GameGuide id="mestre-pokemon" />
       </div>
     </PokedexFrame>
   );
