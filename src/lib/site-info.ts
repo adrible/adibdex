@@ -126,6 +126,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
           heading: 'Dados que coletamos',
           paragraphs: [
             'A AdibDex não tem cadastro nem login e não pede nome, e-mail ou outros dados pessoais para ser usada. Se você nos escrever por e-mail, usamos seu endereço e sua mensagem só para responder.',
+            'Se você usar o formulário "Enviar feedback", recebemos por e-mail a mensagem, os prints que você anexar, o e-mail (se você informar), a página em que estava, o idioma e o navegador. Usamos isso só para entender e corrigir o que foi relatado e para responder. O envio passa pela Cloudflare, que hospeda o site. Por isso, não coloque nos prints informações pessoais que não queira compartilhar.',
           ],
         },
         {
@@ -206,6 +207,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
           heading: 'Data we collect',
           paragraphs: [
             'AdibDex has no sign-up or login and does not ask for your name, email or other personal data. If you email us, we use your address and message only to reply.',
+            'If you use the "Send feedback" form, we receive by email the message, any screenshots you attach, your email (if you give it), the page you were on, the language and the browser. We use this only to understand and fix what was reported and to reply. It is sent through Cloudflare, which hosts the site. So keep personal information you do not want to share out of the screenshots.',
           ],
         },
         {

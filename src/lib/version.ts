@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Team Builder casual: "O que achei do seu time", com nota de 0 a 100 (força, cobertura, defesa e equilíbrio), pontos fortes, pontos fracos e dicas.',
       'Cada jogo ganhou uma seção "Como jogar" com as regras e a pontuação, e o Team Builder, uma seção "Como usar".',
       'Ao voltar da ficha de um Pokémon (pelo botão Lista ou pelo voltar do navegador), a lista reabre na mesma página e na mesma altura, inclusive quando o toque vem logo depois de rolar.',
+      'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -40,6 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Casual Team Builder: "What I think of your team", with a 0–100 score (power, coverage, defense and balance), strengths, weak spots and tips.',
       'Each game now has a "How to play" section with its rules and scoring, and the Team Builder a "How to use" section.',
       'Coming back from a Pokémon page (with the List button or the browser back button) reopens the list on the same page and at the same height, even when the tap comes right after scrolling.',
+      'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
     ],
   },
   {
