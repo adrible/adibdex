@@ -11,7 +11,7 @@ Arquivos em `/assets` possuem hash e podem ter cache imutável longo. HTML preci
 
 ## Política de conteúdo
 
-A CSP permite scripts locais, estilos locais/inline necessários ao React, Google Fonts, imagens de `raw.githubusercontent.com` e consultas à PokeAPI. Bloqueia objetos, enquadramento e destinos inesperados. Se trocar fontes, servidor de sprites ou adicionar uma integração, revise a política junto com a alteração. O preview do Vite não aplica arquivos `_headers`: os cabeçalhos precisam ser verificados no host real.
+A CSP permite scripts locais, estilos locais/inline necessários ao React, Google Fonts, imagens de `raw.githubusercontent.com` e do Pokémon Showdown, consultas à PokeAPI e os domínios do Google AdSense (scripts, imagens, conexões e iframes de anúncio). Bloqueia objetos, enquadramento e destinos inesperados. Se trocar fontes, servidor de sprites ou adicionar uma integração, revise a política junto com a alteração. O preview do Vite não aplica arquivos `_headers`: os cabeçalhos precisam ser verificados no host real.
 
 ## Checklist depois da publicação
 

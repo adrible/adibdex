@@ -76,7 +76,23 @@ describe('generated Pokémon search pages', () => {
       );
       expect(sitemap.querySelector('parsererror')).toBeNull();
       const urls = [...sitemap.querySelectorAll('url > loc')].map((loc) => loc.textContent);
-      expect(urls).toHaveLength(entries.length + 16);
+      // 16 catalogs, "Sobre" and "Privacidade", and 7 pages served by Cloudflare Functions.
+      expect(urls).toHaveLength(entries.length + 25);
+      expect(urls).toEqual(
+        expect.arrayContaining([
+          'https://adibdex.com/privacidade/',
+          'https://adibdex.com/sobre/',
+          'https://adibdex.com/teambuilder/',
+          'https://adibdex.com/jogos/sudomon/',
+        ]),
+      );
+      const privacy = new DOMParser().parseFromString(
+        await readFile(join(outDir, 'privacidade/index.html'), 'utf8'),
+        'text/html',
+      );
+      expect(privacy.querySelector('#root h1')!.textContent).toBe('Política de Privacidade');
+      expect(privacy.querySelector('#root')!.textContent).toContain('Google AdSense');
+      expect(privacy.querySelector('a[href^="mailto:contato@adibdex.com"]')).not.toBeNull();
       expect(new Set(urls).size).toBe(urls.length);
       expect(urls).toEqual(expect.arrayContaining([...canonicals, 'https://adibdex.com/']));
       const regional = await readFile(join(outDir, 'regional-forms/index.html'), 'utf8');

@@ -34,7 +34,7 @@ export async function onRequestGet({ request, params, env }) {
   const meta = PAGES[game];
   if (!meta) return page;
   const [title, description] = meta;
-  const path = game ? `/jogos/${game}` : '/jogos';
+  const path = game ? `/jogos/${game}/` : '/jogos/';
   const content = (value) => ({
     element(element) {
       element.setAttribute('content', value);

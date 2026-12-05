@@ -51,7 +51,8 @@ describe('search metadata', () => {
     expect(document.querySelector('parsererror')).toBeNull();
     const urls = [...document.querySelectorAll('loc')].map((loc) => loc.textContent!);
     const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
-    expect(urls).toHaveLength(catalog.entries.length + 16);
+    // 16 catalogs, "Sobre", "Privacidade" and 7 pages served by Cloudflare Functions.
+    expect(urls).toHaveLength(catalog.entries.length + 25);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => new URL(url).origin === SITE_URL && !new URL(url).search)).toBe(
       true,
