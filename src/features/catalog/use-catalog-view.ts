@@ -2,6 +2,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +18,10 @@ import type { FilterState } from './filter-state';
 import { loadCatalogView, viewStateKey, type CatalogViewState } from './view-state';
 
 export const PAGE_SIZE = 50;
+/** How long the saved scroll must hold before the catalog stops re-applying it. */
+const RESTORE_SETTLE_MS = 250;
+/** Upper bound for re-applying the saved scroll while the list lays out. */
+const RESTORE_MAX_MS = 1500;
 
 /** Router state for links that open a catalog with an empty search. */
 export const FRESH_SEARCH_STATE = { freshSearch: true } as const;
@@ -122,19 +127,61 @@ export function useCatalogView(
     if (ready && state.page >= totalPages) setPage(totalPages - 1);
   }, [ready, state.page, totalPages, setPage]);
 
+  // The catalog restores its own scroll; the browser's automatic restoration (Safari's above all)
+  // can run late, against a shorter page, and undo it.
   useEffect(() => {
-    if (!ready || restoredRef.current) return;
-    const frame = requestAnimationFrame(() => {
-      window.scrollTo(0, scrollRef.current);
-      restoredRef.current = true;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [ready]);
+    if (!('scrollRestoration' in window.history)) return;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
 
   useEffect(() => {
+    if (!ready || restoredRef.current) return;
+    const target = scrollRef.current;
+    const started = performance.now();
+    let frame = 0;
+    let settledSince: number | null = null;
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      for (const name of events) window.removeEventListener(name, finish);
+      restoredRef.current = true;
+      scrollRef.current = window.scrollY;
+    };
+    // Keep applying the saved position while the grid lays out, then hand control to the user.
+    const step = () => {
+      window.scrollTo(0, target);
+      const now = performance.now();
+      if (Math.abs(window.scrollY - target) <= 1) settledSince ??= now;
+      else settledSince = null;
+      if (
+        (settledSince !== null && now - settledSince >= RESTORE_SETTLE_MS) ||
+        now - started >= RESTORE_MAX_MS
+      ) {
+        finish();
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    for (const name of events) window.addEventListener(name, finish, { passive: true });
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const name of events) window.removeEventListener(name, finish);
+    };
+  }, [ready]);
+
+  // A layout effect, so leaving the list (a tap on a card) saves the scroll before the list's DOM is
+  // removed, even when the last scroll event has not been dispatched yet.
+  useLayoutEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const persist = () =>
+    const persist = () => {
+      if (restoredRef.current) scrollRef.current = window.scrollY;
       writeSessionJson(storageKey, { ...stateRef.current, scrollY: scrollRef.current });
+    };
     const onScroll = () => {
       if (!restoredRef.current) return;
       scrollRef.current = window.scrollY;
