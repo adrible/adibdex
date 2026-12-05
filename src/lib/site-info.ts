@@ -43,7 +43,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
       description:
         'Conheça a AdibDex: uma Pokédex brasileira com visual de aparelho, Team Builder e jogos diários de Pokémon. Saiba de onde vêm os dados e como enviar sugestões.',
       intro:
-        'A AdibDex é uma Pokédex feita no Brasil, pensada para consulta rápida no celular e no computador, com o visual de um aparelho Pokédex. É um projeto independente e gratuito de Gabriel Adib, estudante de Engenharia de Computação no Rio de Janeiro.',
+        'A AdibDex é uma Pokédex feita no Brasil, pensada para consulta rápida no celular e no computador, com o visual de um aparelho Pokédex. É um projeto independente e gratuito de Adib.',
       sections: [
         {
           heading: 'O que tem no site',
@@ -81,7 +81,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
       description:
         'Meet AdibDex: a Brazilian Pokédex that looks like the device, with a Team Builder and daily Pokémon games. See where the data comes from and how to send feedback.',
       intro:
-        'AdibDex is a Pokédex made in Brazil, built for quick lookups on phones and computers, with the look of a Pokédex device. It is a free, independent project by Gabriel Adib, a Computer Engineering student in Rio de Janeiro.',
+        'AdibDex is a Pokédex made in Brazil, built for quick lookups on phones and computers, with the look of a Pokédex device. It is a free, independent project by Adib.',
       sections: [
         {
           heading: "What's on the site",
