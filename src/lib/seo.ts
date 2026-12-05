@@ -150,8 +150,8 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
                   ? 'Tic Poke Toe — AdibDex'
                   : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
     description = localized(
-      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
-      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon? (by silhouette), Dailymon (by clues), Pokémon Master (build a team and face gyms, league and champion) and Tic Poke Toe.",
+      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Tic Poke Toe (jogo da velha) e Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão).',
+      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon? (by silhouette), Dailymon (by clues), Tic Poke Toe and Pokémon Master (build a team and face gyms, league and champion).",
     );
     canonicalPath = game ? `/jogos/${game}` : '/jogos';
     // Deeper pages (the secret Mt. Silver battle) stay out of search.
@@ -163,8 +163,8 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
           'quem-e-esse-pokemon',
           'dailymon',
           'pokrillion',
-          'mestre-pokemon',
           'tic-poke-toe',
+          'mestre-pokemon',
         ].includes(game));
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');

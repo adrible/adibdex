@@ -91,6 +91,18 @@ export default function GamesPage() {
       dailyKeys: [`pokrillion:${day}`],
     },
     {
+      to: '/jogos/tic-poke-toe',
+      icon: Users,
+      game: 'tic-poke-toe',
+      accent: '212 70% 46%',
+      sprites: [106, 107, 237],
+      title: 'Tic Poke Toe',
+      text: localized(
+        'Jogo da velha de Pokémon: Vermelho contra Azul numa grade do Sudomon. Três em linha vence; se der velha, ganha quem deu as respostas mais raras.',
+        'Pokémon tic-tac-toe: Red against Blue on a Sudomon grid. Three in a row wins; in a tie, the rarer answers win.',
+      ),
+    },
+    {
       to: '/jogos/mestre-pokemon',
       icon: Swords,
       game: 'mestre',
@@ -113,18 +125,6 @@ export default function GamesPage() {
         'paldea',
         'nacional',
       ].map((r) => `mestre:${day}:${r}`),
-    },
-    {
-      to: '/jogos/tic-poke-toe',
-      icon: Users,
-      game: 'tic-poke-toe',
-      accent: '212 70% 46%',
-      sprites: [106, 107, 237],
-      title: 'Tic Poke Toe',
-      text: localized(
-        'Jogo da velha de Pokémon: Vermelho contra Azul numa grade do Sudomon. Três em linha vence; se der velha, ganha quem deu as respostas mais raras.',
-        'Pokémon tic-tac-toe: Red against Blue on a Sudomon grid. Three in a row wins; in a tie, the rarer answers win.',
-      ),
     },
   ];
   const done = (keys?: string[]) =>
