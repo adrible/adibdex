@@ -3,7 +3,7 @@
 const PAGES = {
   '': [
     'Jogos de Pokémon — AdibDex',
-    'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon?, Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
+    'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
   ],
   'mestre-pokemon': [
     'Mestre Pokémon: será que você consegue? — AdibDex',
@@ -23,7 +23,11 @@ const PAGES = {
   ],
   'quem-e-esse-pokemon': [
     'Quem é esse Pokémon? Desafio diário — AdibDex',
-    'Descubra o Pokémon do dia pela silhueta, que se afasta a cada erro, ou pelas pistas: tipos, região, estágio, altura, peso e número.',
+    'Descubra o Pokémon do dia pela silhueta, que começa bem de perto e se afasta a cada erro. Na Nacional ou numa região.',
+  ],
+  dailymon: [
+    'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
+    'Um Pokémon secreto por dia: cada palpite revela pistas de tipos, região, estágio, altura, peso e número. Na Nacional ou numa região.',
   ],
 };
 

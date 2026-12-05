@@ -131,31 +131,41 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
               'Quem é esse Pokémon? Desafio diário — AdibDex',
               "Who's that Pokémon? Daily challenge — AdibDex",
             )
-          : game === 'pokrillion'
+          : game === 'dailymon'
             ? localized(
-                'Pokrillion, perguntas diárias de Pokémon — AdibDex',
-                'Pokrillion, daily Pokémon questions — AdibDex',
+                'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
+                "Dailymon, today's Pokémon from clues — AdibDex",
               )
-            : game === 'mestre-pokemon'
+            : game === 'pokrillion'
               ? localized(
-                  'Mestre Pokémon: será que você consegue? — AdibDex',
-                  'Pokémon Master: can you make it? — AdibDex',
+                  'Pokrillion, perguntas diárias de Pokémon — AdibDex',
+                  'Pokrillion, daily Pokémon questions — AdibDex',
                 )
-              : game === 'tic-poke-toe'
-                ? 'Tic Poke Toe — AdibDex'
-                : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
+              : game === 'mestre-pokemon'
+                ? localized(
+                    'Mestre Pokémon: será que você consegue? — AdibDex',
+                    'Pokémon Master: can you make it? — AdibDex',
+                  )
+                : game === 'tic-poke-toe'
+                  ? 'Tic Poke Toe — AdibDex'
+                  : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
     description = localized(
-      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon?, Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
-      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon?, Pokémon Master (build a team and face gyms, league and champion) and Tic Poke Toe.",
+      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
+      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon? (by silhouette), Dailymon (by clues), Pokémon Master (build a team and face gyms, league and champion) and Tic Poke Toe.",
     );
     canonicalPath = game ? `/jogos/${game}` : '/jogos';
     // Deeper pages (the secret Mt. Silver battle) stay out of search.
     indexable =
       !game ||
       (!path.split('/')[3] &&
-        ['sudomon', 'quem-e-esse-pokemon', 'pokrillion', 'mestre-pokemon', 'tic-poke-toe'].includes(
-          game,
-        ));
+        [
+          'sudomon',
+          'quem-e-esse-pokemon',
+          'dailymon',
+          'pokrillion',
+          'mestre-pokemon',
+          'tic-poke-toe',
+        ].includes(game));
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
     description = localized(

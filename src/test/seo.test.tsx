@@ -15,6 +15,11 @@ describe('search metadata', () => {
     expect(getPageMetadata('/generation/999').indexable).toBe(false);
     expect(getPageMetadata('/pokemon/invalid').indexable).toBe(false);
     expect(getPageMetadata('/not-found').indexable).toBe(false);
+    expect(getPageMetadata('/jogos/dailymon')).toMatchObject({
+      title: 'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
+      canonical: `${SITE_URL}/jogos/dailymon/`,
+      indexable: true,
+    });
     expect(getPageMetadata('/pokemon/25').canonical).toBe(`${SITE_URL}/pokemon/25/`);
   });
   it('updates metadata across navigation without duplicating tags or keeping a stale noindex', () => {
@@ -51,8 +56,8 @@ describe('search metadata', () => {
     expect(document.querySelector('parsererror')).toBeNull();
     const urls = [...document.querySelectorAll('loc')].map((loc) => loc.textContent!);
     const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
-    // 16 catalogs, "Sobre", "Privacidade" and 7 pages served by Cloudflare Functions.
-    expect(urls).toHaveLength(catalog.entries.length + 25);
+    // 16 catalogs, "Sobre", "Privacidade" and 8 pages served by Cloudflare Functions.
+    expect(urls).toHaveLength(catalog.entries.length + 26);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => new URL(url).origin === SITE_URL && !new URL(url).search)).toBe(
       true,

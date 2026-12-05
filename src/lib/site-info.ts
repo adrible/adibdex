@@ -52,7 +52,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
             'Pokédex Nacional completa, com fichas de cada Pokémon: tipos, fraquezas, atributos, habilidades, ataques por jogo e linha evolutiva.',
             'Catálogos por geração, formas regionais, Mega Evoluções, formas Primal e Gigantamax.',
             'Team Builder com modo casual (qualquer jogo) e competitivo (Pokémon Champions), com análise de fraquezas, cobertura e sugestões. Os times ficam salvos no próprio link, sem precisar de conta.',
-            'Jogos diários: Sudomon, Pokrillion, Quem é esse Pokémon?, Mestre Pokémon e Tic Poke Toe.',
+            'Jogos diários: Sudomon, Pokrillion, Quem é esse Pokémon?, Dailymon, Mestre Pokémon e Tic Poke Toe.',
           ],
         },
         {
@@ -90,7 +90,7 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
             'The full National Pokédex, with a page for each Pokémon: types, weaknesses, stats, abilities, moves by game and evolution line.',
             'Catalogs by generation, regional forms, Mega Evolutions, Primal and Gigantamax forms.',
             'A Team Builder with casual (any game) and competitive (Pokémon Champions) modes, with weakness and coverage analysis and suggestions. Teams are saved in the link itself, no account needed.',
-            "Daily games: Sudomon, Pokrillion, Who's that Pokémon?, Pokémon Master and Tic Poke Toe.",
+            "Daily games: Sudomon, Pokrillion, Who's that Pokémon?, Dailymon, Pokémon Master and Tic Poke Toe.",
           ],
         },
         {

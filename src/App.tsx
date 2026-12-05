@@ -18,6 +18,7 @@ const GamesPage = lazy(() => import('./pages/GamesPage'));
 const SudomonPage = lazy(() => import('./pages/SudomonPage'));
 const MtSilverPage = lazy(() => import('./pages/MtSilverPage'));
 const WhoIsThatPage = lazy(() => import('./pages/WhoIsThatPage'));
+const DailymonPage = lazy(() => import('./pages/DailymonPage'));
 const PokrillionPage = lazy(() => import('./pages/PokrillionPage'));
 const VelhaPage = lazy(() => import('./pages/VelhaPage'));
 const CareerPage = lazy(() => import('./pages/CareerPage'));
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/jogos" element={<GamesPage />} />
               <Route path="/jogos/sudomon" element={<SudomonPage />} />
               <Route path="/jogos/quem-e-esse-pokemon" element={<WhoIsThatPage />} />
+              <Route path="/jogos/dailymon" element={<DailymonPage />} />
               <Route path="/jogos/pokrillion" element={<PokrillionPage />} />
               <Route path="/jogos/tic-poke-toe" element={<VelhaPage />} />
               <Route path="/jogos/mestre-pokemon" element={<CareerPage />} />

@@ -145,8 +145,8 @@ export default function Index() {
             <strong>{localized('Jogos diários', 'Daily games')}</strong>
             <small>
               {localized(
-                'Sudomon, Quem é esse Pokémon? e mais · novos todo dia',
-                "Sudomon, Who's that Pokémon? and more · new every day",
+                'Sudomon, Dailymon e mais · novos todo dia',
+                'Sudomon, Dailymon and more · new every day',
               )}
             </small>
           </span>
