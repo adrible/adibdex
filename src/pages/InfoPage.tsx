@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Mail } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { getSiteLanguage, localized } from '@/lib/language';
-import { CONTACT_EMAIL, FEEDBACK_MAILTO, INFO_PAGES, type InfoPageId } from '@/lib/site-info';
+import { FeedbackLink } from '@/components/FeedbackDialog';
+import { CONTACT_EMAIL, INFO_PAGES, type InfoPageId } from '@/lib/site-info';
 import './info-page.css';
 
 export default function InfoPage({ page }: { page: InfoPageId }) {
@@ -42,11 +43,11 @@ export default function InfoPage({ page }: { page: InfoPageId }) {
             )}
           </section>
         ))}
-        <a className="info-feedback" href={FEEDBACK_MAILTO}>
+        <FeedbackLink className="info-feedback">
           <Mail aria-hidden="true" />
           {localized('Enviar feedback', 'Send feedback')}
           <span>{CONTACT_EMAIL}</span>
-        </a>
+        </FeedbackLink>
       </article>
     </PokedexFrame>
   );

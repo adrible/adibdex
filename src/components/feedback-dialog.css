@@ -1,0 +1,211 @@
+/* Feedback form: a Pokédex-red frame around a screen that follows night mode. */
+.feedback-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: hsl(0 0% 0% / 0.6);
+}
+.feedback-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  padding: 22px 20px 20px;
+  border: 6px solid hsl(354 85% 44%);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 12px 40px hsl(0 0% 0% / 0.35);
+}
+.feedback-dialog:focus {
+  outline: none;
+}
+.feedback-title {
+  padding-right: 32px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.feedback-description {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: hsl(var(--muted-foreground));
+}
+.feedback-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+.feedback-close:hover {
+  opacity: 1;
+}
+.feedback-close:focus-visible,
+.feedback-dialog :is(textarea, input, button, a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.feedback-close svg {
+  width: 18px;
+  height: 18px;
+}
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+.feedback-form > label,
+.feedback-shots-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.feedback-form textarea,
+.feedback-form input[type='email'] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 1rem;
+}
+.feedback-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.feedback-count {
+  align-self: flex-end;
+  margin-top: -2px;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.feedback-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.feedback-shots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+.feedback-shots ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feedback-shots ul:empty {
+  display: none;
+}
+.feedback-shots li {
+  position: relative;
+  width: 96px;
+  height: 72px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+.feedback-shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feedback-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: hsl(0 0% 0% / 0.7);
+  color: white;
+}
+.feedback-remove svg {
+  width: 14px;
+  height: 14px;
+}
+.feedback-hint {
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+}
+.feedback-error {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-left: 3px solid hsl(354 85% 44%);
+  background: hsl(354 85% 44% / 0.08);
+  font-size: 0.9rem;
+}
+.feedback-error a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Same look as the list buttons (light blue with the device's red border). */
+.feedback-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 2px solid hsl(354 85% 44%);
+  border-radius: 3px;
+  background: hsl(201 56% 82%);
+  color: hsl(215 65% 13%);
+  font-weight: 700;
+  transition: background-color 140ms ease;
+}
+.feedback-button:hover:not(:disabled) {
+  background: hsl(201 60% 88%);
+}
+.feedback-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.feedback-button svg {
+  width: 16px;
+  height: 16px;
+}
+.dark .feedback-button {
+  background: hsl(214 40% 22%);
+  color: hsl(198 75% 84%);
+}
+.dark .feedback-button:hover:not(:disabled) {
+  background: hsl(214 40% 28%);
+}
+.feedback-submit {
+  align-self: flex-end;
+  margin-top: 12px;
+  min-width: 120px;
+}
+.feedback-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  text-align: center;
+}
+.feedback-sent > svg {
+  width: 40px;
+  height: 40px;
+  color: hsl(142 60% 38%);
+}

@@ -14,7 +14,7 @@ export default tseslint.config(
   {
     // Cloudflare Pages functions (Workers runtime).
     ...js.configs.recommended,
-    files: ['functions/**/*.js'],
+    files: ['functions/**/*.js', 'workers/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

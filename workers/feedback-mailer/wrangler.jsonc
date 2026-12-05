@@ -1,0 +1,16 @@
+// Worker that emails the site's feedback form. Pages Functions cannot send email themselves, so
+// functions/api/feedback.js calls this Worker through a service binding (FEEDBACK_MAILER).
+// It has no public URL: only the Pages project can reach it.
+//
+// Deploy from this folder with `npx wrangler deploy`, then `npx wrangler secret put FEEDBACK_TO` with
+// the inbox that receives feedback (verified under Email Routing > Destination addresses). It is a
+// secret so the address stays out of this public repository and survives new deploys.
+{
+  "name": "adibdex-feedback-mailer",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "FEEDBACK_FROM": "feedback@adibdex.com" },
+}

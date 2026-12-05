@@ -63,6 +63,12 @@ As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32
 - O último time também fica no `localStorage` do aparelho (`adibdex-teambuilder-last-v1`). Abrir `/teambuilder` sem código restaura esse time; "Recomeçar" apaga.
 - Prévia para apps de conversa (Cloudflare Pages Functions, em `functions/`): `teambuilder/[code].js` troca título, descrição e imagem do HTML ("Veja meu time no AdibDex" + nomes); `teambuilder-card/[code].js` desenha um PNG 1200×630 com os seis espaços do time como Poké Balls inclinadas (3 × 2) (`src/lib/png.ts`, sem dependências) e guarda em cache para sempre, já que o código é o próprio time. `teambuilder/index.js` dá a `/teambuilder` título e descrição próprios.
 
+## Formulário de feedback
+
+- O botão "Enviar feedback" (rodapé e página Sobre) continua sendo um link `mailto:`, mas com JavaScript abre o formulário (`src/components/FeedbackDialog.tsx`): mensagem, e-mail opcional para resposta e até 3 prints (PNG, JPG, WebP ou GIF, até 5 MB cada). As regras ficam em `src/lib/feedback.ts`, usadas pelo formulário e pelo servidor.
+- `functions/api/feedback.js` confere o formulário (mesma origem, honeypot contra robôs) e repassa para o Worker `adibdex-feedback-mailer` (`workers/feedback-mailer`) por um _service binding_ `FEEDBACK_MAILER`, porque Pages Functions não têm o binding de envio de e-mail. O Worker envia pelo Email Routing do domínio para o endereço do segredo `FEEDBACK_TO`, que precisa estar verificado em Email Routing > Destination addresses.
+- Configuração (uma vez): na pasta `workers/feedback-mailer`, `npx wrangler deploy` e `npx wrangler secret put FEEDBACK_TO`; depois, em Pages > Settings > Bindings, criar o service binding `FEEDBACK_MAILER` → `adibdex-feedback-mailer` (Production) e publicar de novo. Sem o binding, o formulário avisa que o envio ainda não está disponível e oferece o e-mail.
+
 ## Limites e manutenção
 
 - Cache de transporte: até 100 respostas tipadas/sem campos não utilizados, expiração em cinco minutos. Catálogo: uma resposta, uma hora. React Query mantém dados de tela separadamente, com coleta após inatividade.
