@@ -1,9 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GENERATIONS, NATIONAL_POKEDEX_SIZE } from '../src/lib/pokemon/constants.ts';
+import { INFO_PATHS } from '../src/lib/site-info.ts';
 
 export const origin = 'https://adibdex.com';
 export const canonicalUrl = (path) => new URL(path === '/' ? path : `${path}/`, origin).href;
+// Pages without a prerendered HTML file: Cloudflare Functions (functions/) give them their own
+// title, description and canonical, so they go in the sitemap but skip the HTML checks.
+export const FUNCTION_PAGE_PATHS = [
+  '/teambuilder',
+  '/jogos',
+  '/jogos/sudomon',
+  '/jogos/quem-e-esse-pokemon',
+  '/jogos/pokrillion',
+  '/jogos/mestre-pokemon',
+  '/jogos/tic-poke-toe',
+];
+const sitemapPaths = (routes) => [...routes.map(({ path }) => path), ...FUNCTION_PAGE_PATHS];
 const catalogPath = 'public/data/catalog.json';
 
 export async function readSeoRoutes(source = catalogPath) {
@@ -42,13 +55,14 @@ export async function readSeoRoutes(source = catalogPath) {
   ];
   const routes = [
     ...catalogs,
+    ...Object.entries(INFO_PATHS).map(([info, path]) => ({ path, info })),
     ...entries.map((entry) => ({ path: `/pokemon/${entry.id}`, entry })),
   ];
   return { entries, catalogs, routes, gameSets };
 }
 
 export function renderSitemap(routes) {
-  const urls = routes.map(({ path }) => `  <url><loc>${canonicalUrl(path)}</loc></url>`);
+  const urls = sitemapPaths(routes).map((path) => `  <url><loc>${canonicalUrl(path)}</loc></url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -64,7 +78,7 @@ export function checkSitemap(xml, routes) {
   }
   const urls = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((match) => match[1]);
   const actual = new Set(urls);
-  const expected = new Set(routes.map(({ path }) => canonicalUrl(path)));
+  const expected = new Set(sitemapPaths(routes).map(canonicalUrl));
   const missing = [...expected].filter((url) => !actual.has(url));
   const unexpected = [...actual].filter((url) => !expected.has(url));
   if (missing.length || unexpected.length || actual.size !== urls.length) {

@@ -16,6 +16,7 @@ import {
   VERSION_GROUP_NAMES,
 } from '../src/lib/pokemon/constants.ts';
 
+import { CONTACT_EMAIL, FEEDBACK_MAILTO, INFO_PAGES } from '../src/lib/site-info.ts';
 import {
   canonicalUrl,
   checkBuiltPages,
@@ -183,11 +184,37 @@ function catalogSummary(route, title, description, entries, catalogs) {
     .join(' · ');
   return `<main class="container prerender"><h1>${escape(title)}</h1><p>${escape(description)}</p>
     <nav aria-label="Catálogos">${links}</nav>
+    <nav aria-label="Informações"><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav>
     <ul>${items.map((entry) => `<li><a href="/pokemon/${entry.id}/">${escape(displayName(entry.name))}</a> — ${entry.types.map((type) => escape(searchTypeName(type))).join(' / ')}</li>`).join('')}</ul></main>`;
 }
 
+// Full text of "Sobre" and "Privacidade" in the initial HTML, for crawlers and ad reviewers.
+function infoSummary(route) {
+  const text = INFO_PAGES[route.info].pt;
+  const sections = text.sections
+    .map(
+      (section) =>
+        `<section><h2>${escape(section.heading)}</h2>${section.paragraphs.map((p) => `<p>${escape(p)}</p>`).join('')}` +
+        (section.list
+          ? `<ul>${section.list.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`
+          : '') +
+        (section.links
+          ? `<ul>${section.links.map((link) => `<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`
+          : '') +
+        '</section>',
+    )
+    .join('');
+  return `<main class="container prerender"><h1>${escape(text.title)}</h1><p>${escape(text.intro)}</p>${sections}
+    <p><a href="${escape(FEEDBACK_MAILTO)}">Enviar feedback: ${escape(CONTACT_EMAIL)}</a></p>
+    <nav aria-label="Páginas"><a href="/">Início</a> · <a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav></main>`;
+}
+
 function pageMetadata(route) {
-  const { path, entry, title } = route;
+  const { path, entry, title, info } = route;
+  if (info) {
+    const text = INFO_PAGES[info].pt;
+    return { title: `${text.title} — AdibDex`, description: text.description, imageId: 25 };
+  }
   if (entry) {
     const name = displayName(entry.name);
     const number = String(entry.baseId || entry.id).padStart(4, '0');
@@ -260,7 +287,9 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
     page = page.replace('</head>', `  <link rel="canonical" href="${canonical}" />\n  </head>`);
     const content = entry
       ? pokemonSummary(entry, description, byId, entries, gameSets)
-      : catalogSummary(route, title, description, entries, catalogs);
+      : route.info
+        ? infoSummary(route)
+        : catalogSummary(route, title, description, entries, catalogs);
     page = page.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
     const dir = join(outDir, path.slice(1));
     await mkdir(dir, { recursive: true });

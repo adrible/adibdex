@@ -21,6 +21,7 @@ const WhoIsThatPage = lazy(() => import('./pages/WhoIsThatPage'));
 const PokrillionPage = lazy(() => import('./pages/PokrillionPage'));
 const VelhaPage = lazy(() => import('./pages/VelhaPage'));
 const CareerPage = lazy(() => import('./pages/CareerPage'));
+const InfoPage = lazy(() => import('./pages/InfoPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -69,6 +70,11 @@ const App = () => (
               <Route path="/jogos/tic-poke-toe" element={<VelhaPage />} />
               <Route path="/jogos/mestre-pokemon" element={<CareerPage />} />
               <Route path="/jogos/mestre-pokemon/monte-prateado" element={<MtSilverPage />} />
+              <Route path="/sobre" element={<InfoPage key="sobre" page="sobre" />} />
+              <Route
+                path="/privacidade"
+                element={<InfoPage key="privacidade" page="privacidade" />}
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

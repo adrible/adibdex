@@ -1,6 +1,7 @@
 import { GENERATIONS } from '@/lib/pokemon/constants';
 import { getSiteLanguage, localized } from '@/lib/language';
 import { pokemonSearchDescription } from '@/lib/pokemon-search';
+import { INFO_PAGES, INFO_PATHS, type InfoPageId } from '@/lib/site-info';
 
 export const SITE_URL = 'https://adibdex.com';
 export const SITE_TITLE = localized(
@@ -81,11 +82,16 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
     ],
   };
   const catalog = catalogs[path];
+  const infoPage = (Object.keys(INFO_PATHS) as InfoPageId[]).find((id) => INFO_PATHS[id] === path);
   const generationMatch = /^\/generation\/(\d+)$/.exec(path);
   const pokemonMatch = /^\/pokemon\/([1-9]\d*)$/.exec(path);
   if (catalog) {
     title = `${catalog[0]} — AdibDex`;
     description = catalog[1];
+  } else if (infoPage) {
+    const text = INFO_PAGES[infoPage][getSiteLanguage()];
+    title = `${text.title} — AdibDex`;
+    description = text.description;
   } else if (generationMatch) {
     const generation = GENERATIONS.find((g) => g.id === Number(generationMatch[1]));
     if (generation) {

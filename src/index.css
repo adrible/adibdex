@@ -78,6 +78,33 @@
   .footer-version {
     @apply rounded-full border border-border bg-card/95 px-3 py-1 font-mono text-[11px] font-medium tabular-nums text-muted-foreground;
   }
+  .footer-links {
+    @apply mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm;
+  }
+  .footer-links > a:not(.footer-feedback) {
+    @apply underline-offset-4 opacity-85 hover:underline hover:opacity-100;
+  }
+  /* Same look as the list buttons (light blue with the device's red border). */
+  .footer-feedback {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 2px solid hsl(354 85% 44%);
+    border-radius: 3px;
+    background: hsl(201 56% 82%);
+    color: hsl(215 65% 13%);
+    font-weight: 700;
+    transition: background-color 140ms ease;
+  }
+  .footer-feedback:hover {
+    background: hsl(201 60% 88%);
+  }
+  .footer-feedback svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 
 /* Shared home and release styles. Evolution styles are loaded with the detail page. */
