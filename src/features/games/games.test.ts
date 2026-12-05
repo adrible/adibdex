@@ -3,7 +3,7 @@ import { indexGames, monName, searchMons, type GamesData } from './data';
 import { seededRandom, todayKey } from './daily';
 import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
 import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
-import { compare, dailyTarget, poolFor, edgePoint } from './whos-that';
+import { compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
 import { isBlocked, outcome, winningLine, type Claim } from './velha';
 import { LEAGUES } from './career-data';
 import {
@@ -376,5 +376,27 @@ describe('Mestre Pokémon shinies', () => {
     for (let i = 0; i < 20000; i++) if (rollShiny(random)) shiny++;
     expect(shiny / 20000).toBeGreaterThan(SHINY_CHANCE * 0.7);
     expect(shiny / 20000).toBeLessThan(SHINY_CHANCE * 1.3);
+  });
+});
+
+describe('Quem é esse Pokémon? and Dailymon sharing', () => {
+  const base = { day: '2026-12-05', scope: 'nacional' as const, guesses: [1, 25], target: 25 };
+  it('silhouette keeps the old game name and link, no mode label', () => {
+    const text = shareText({ ...base, mode: 'silhueta', won: true });
+    expect(text).toMatch(/^Quem é esse Pokémon\?/);
+    expect(text).toContain('🟥🟩 2/5');
+    expect(text).toContain('adibdex.com/jogos/quem-e-esse-pokemon');
+    expect(text).not.toMatch(/silhueta|pistas/);
+  });
+  it('clues are shared as Dailymon', () => {
+    const text = shareText({ ...base, mode: 'dados', won: false, guesses: [1] });
+    expect(text).toMatch(/^Dailymon /);
+    expect(text).toContain('🟥 X/8');
+    expect(text).toContain('adibdex.com/jogos/dailymon');
+  });
+  it('keeps the daily answer seeds of both modes', () => {
+    // Same answers as before the split: nobody loses today's game.
+    expect(dailyTarget(data, 'dados', 'nacional', '2026-12-05').id).toBe(456);
+    expect(dailyTarget(data, 'silhueta', 'nacional', '2026-12-05').id).toBe(103);
   });
 });

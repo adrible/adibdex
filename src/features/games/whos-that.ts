@@ -1,11 +1,13 @@
+import { localized } from '@/lib/language';
 import type { GameMon, GamesIndex, Region } from './data';
-import { REGIONS } from './data';
-import { seededRandom } from './daily';
+import { REGIONS, REGION_LABELS } from './data';
+import { seededRandom, shortDate } from './daily';
 
 /*
- * "Quem é esse Pokémon?": guess a species from its silhouette (zooming out at each miss) or
- * from data (each guess is compared with the answer: types, region, stage, height, weight,
- * number).
+ * Two games share this logic: "Quem é esse Pokémon?" guesses a species from its silhouette
+ * (zooming out at each miss) and Dailymon from clues (each guess is compared with the answer:
+ * types, region, stage, height, weight, number). Dailymon keeps the "dados" mode name and the
+ * "quem-e" seeds and saved keys it had when it was a mode of the first game.
  */
 
 export type WhoMode = 'silhueta' | 'dados';
@@ -108,4 +110,31 @@ export function compare(guess: GameMon, answer: GameMon): Comparison[] {
     { key: 'weight', value: guess.weight, verdict: numeric(guess.weight, answer.weight) },
     { key: 'number', value: guess.id, verdict: numeric(guess.id, answer.id) },
   ];
+}
+
+/** The result to paste elsewhere: game, date, Pokédex, one square per guess and the link. */
+export function shareText({
+  mode,
+  day,
+  scope,
+  guesses,
+  target,
+  won,
+}: {
+  mode: WhoMode;
+  day: string;
+  scope: Scope;
+  guesses: number[];
+  target: number;
+  won: boolean;
+}) {
+  const tries = MAX_TRIES[mode];
+  const marks = guesses.map((id) => (id === target ? '🟩' : '🟥')).join('');
+  const where = scope === 'nacional' ? 'Nacional' : REGION_LABELS[scope];
+  const [title, path] =
+    mode === 'silhueta'
+      ? [localized('Quem é esse Pokémon?', "Who's that Pokémon?"), 'quem-e-esse-pokemon']
+      : ['Dailymon', 'dailymon'];
+  const score = won ? `${guesses.length}/${tries}` : `X/${tries}`;
+  return `${title} ${shortDate(day)} · ${where}\n${marks} ${score}\nadibdex.com/jogos/${path}`;
 }
