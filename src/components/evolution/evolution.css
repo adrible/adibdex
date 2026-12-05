@@ -87,16 +87,17 @@
   outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
+/* One tile size everywhere (chains, branches and forms): the art, the name and the width. */
 .evolution-artwork-wrap {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 108px;
+  height: 96px;
   padding: 8px 6px 2px;
 }
 .evolution-artwork {
   max-width: 100%;
-  max-height: 96px;
+  max-height: 84px;
   object-fit: contain;
   transition: transform 180ms ease;
 }
@@ -155,7 +156,8 @@
   justify-items: center;
 }
 .evolution-stage {
-  width: min(100%, 220px);
+  /* As wide as one of two tiles side by side, like in the branches and the forms. */
+  width: min(calc(50% - 5px), 200px);
   min-width: 0;
 }
 .evolution-stage-cards {
@@ -210,6 +212,9 @@
   .evolution-stages {
     grid-template-columns: var(--evolution-columns);
     column-gap: 8px;
+  }
+  .evolution-stage {
+    width: min(100%, 200px);
   }
   .evolution-transition--linear .evolution-arrow-down {
     display: none;
@@ -281,10 +286,17 @@
   min-width: 0;
   height: 100%;
 }
+/*
+ * Every tile has the same size: a lone evolution is as wide as one of a split pair (half the
+ * row), never stretched across the whole row.
+ */
 .evolution-tree-member {
   width: 100%;
-  max-width: 200px;
+  max-width: min(200px, calc(50% - 5px));
   margin: 0 auto;
+}
+.evolution-tree-children--split .evolution-tree-member {
+  max-width: 200px;
 }
 .evolution-tree-connector {
   display: flex;
@@ -353,20 +365,28 @@
 .evolution-outcome .evolution-requirement {
   font-size: 0.75rem;
 }
-.evolution-outcome .evolution-tree-member {
-  max-width: none;
-}
-.evolution-outcome .evolution-artwork-wrap {
-  height: 92px;
-}
-.evolution-outcome .evolution-artwork {
-  max-height: 80px;
-}
-.evolution-outcome .evolution-name {
-  font-size: 0.9rem;
-}
-.evolution-outcome--continued > .evolution-tree-children {
+.evolution-outcome--continued > .evolution-tree-branches > .evolution-tree-children {
   margin-top: 10px;
+}
+/*
+ * Side by side, the tiles line up: each outcome spans three shared rows (method, tile, what
+ * comes after), so a longer method above one tile doesn't push it below its neighbour.
+ */
+@supports (grid-template-rows: subgrid) {
+  .evolution-tree-children--split > .evolution-tree-node,
+  .evolution-tree-children--split > .evolution-tree-node > .evolution-outcome {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .evolution-tree-children--split {
+    row-gap: 0;
+  }
+  /* The space between rows of tiles, now that the rows are shared. */
+  .evolution-tree-children--split > .evolution-tree-node {
+    padding-bottom: 16px;
+  }
 }
 
 /* Forms: one section with the same tiles, grouped by kind. */
