@@ -43,7 +43,10 @@ test("Who's that Pokémon: silhouette zooms out", async ({ page }) => {
 });
 
 test('Dailymon: each guess becomes a row of clues', async ({ page }) => {
-  await page.goto('/jogos/dailymon');
+  await page.goto('/jogos');
+  await page.getByRole('link', { name: /^Dailymon/ }).click();
+  await expect(page).toHaveURL(/\/jogos\/dailymon$/);
+  await expect(page).toHaveTitle('Dailymon, o Pokémon do dia pelas pistas — AdibDex');
   await expect(page.getByRole('heading', { name: 'Dailymon' })).toBeVisible();
   const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
   await input.fill('pikachu');

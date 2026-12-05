@@ -6,6 +6,7 @@ import {
   Clock,
   Grid3x3,
   HelpCircle,
+  Search,
   Swords,
   Trophy,
   Users,
@@ -57,10 +58,24 @@ export default function GamesPage() {
       sprites: [92, 570, 778],
       title: localized('Quem é esse Pokémon?', "Who's that Pokémon?"),
       text: localized(
-        'Pela silhueta, que se afasta a cada erro, ou pelas pistas: tipos, região, estágio, altura, peso e número. Na Nacional ou numa região.',
-        'By silhouette, zooming out at each miss, or by clues: types, region, stage, height, weight and number. National or one region.',
+        'Descubra o Pokémon pela silhueta, que começa bem de perto e se afasta a cada erro. Na Nacional ou numa região.',
+        'Find the Pokémon from its silhouette, which starts very close and zooms out at each miss. National or one region.',
       ),
-      dailyKeys: [`quem-e:${day}:silhueta:nacional`, `quem-e:${day}:dados:nacional`],
+      dailyKeys: [`quem-e:${day}:silhueta:nacional`],
+    },
+    {
+      to: '/jogos/dailymon',
+      icon: Search,
+      game: 'dailymon',
+      accent: '330 65% 48%',
+      sprites: [133, 132, 201],
+      title: 'Dailymon',
+      text: localized(
+        'Um Pokémon secreto por dia: cada palpite revela pistas de tipos, região, estágio, altura, peso e número. Na Nacional ou numa região.',
+        'One secret Pokémon a day: each guess reveals clues on types, region, stage, height, weight and number. National or one region.',
+      ),
+      // Saved under the name it had as a mode of "Quem é esse Pokémon?".
+      dailyKeys: [`quem-e:${day}:dados:nacional`],
     },
     {
       to: '/jogos/pokrillion',

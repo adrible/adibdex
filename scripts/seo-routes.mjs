@@ -12,6 +12,7 @@ export const FUNCTION_PAGE_PATHS = [
   '/jogos',
   '/jogos/sudomon',
   '/jogos/quem-e-esse-pokemon',
+  '/jogos/dailymon',
   '/jogos/pokrillion',
   '/jogos/mestre-pokemon',
   '/jogos/tic-poke-toe',
