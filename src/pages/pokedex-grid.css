@@ -39,6 +39,11 @@
   background-color: hsl(var(--pokedex-surround));
 }
 
+/* The footer sits on the dark surround, outside the display, in both themes: light text. */
+.home-pokedex-page > footer,
+.pokedex-page > footer {
+  color: hsl(201 40% 88%);
+}
 .home-pokedex-page > footer .footer-version,
 .pokedex-page > footer .footer-version {
   background: hsl(218 25% 16%);
