@@ -81,6 +81,40 @@ test('filters, search, shiny and page survive detail navigation and return', asy
   await expect(page.getByText('Ordem:', { exact: false })).toBeVisible();
 });
 
+for (const [origin, back] of [
+  ['/national', 'button'],
+  ['/generation/1', 'history'],
+] as const) {
+  test(`${origin} keeps page and scroll after returning with the ${back}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin);
+    await expect(cards(page)).toHaveCount(50);
+    await page.getByRole('button', { name: 'Próxima página' }).first().click();
+    await page.getByRole('button', { name: 'Próxima página' }).first().click();
+    const card = cards(page).nth(30);
+    await card.scrollIntoViewIfNeeded();
+    const href = await card.getAttribute('href');
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    const key = origin === '/national' ? 'national' : 'gen-1';
+    await expect(page.getByRole('button', { name: 'Voltar à lista' })).toBeVisible();
+    const saved = await page.evaluate(
+      (k) => JSON.parse(sessionStorage.getItem(`pokedex-view-v3-${k}`)!).scrollY as number,
+      key,
+    );
+    expect(saved).toBeGreaterThan(1000);
+    if (back === 'button') await page.getByRole('button', { name: 'Voltar à lista' }).click();
+    else await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${origin}$`));
+    await expect(page.getByRole('textbox', { name: 'Número da página' }).first()).toHaveAttribute(
+      'placeholder',
+      '3',
+    );
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(saved);
+    await expect(page.locator(`main a.group[href="${href}"]`)).toBeInViewport();
+  });
+}
+
 test('national catalog with a trailing slash remains the return target', async ({ page }) => {
   await page.goto('/national/');
   await expect(cards(page)).toHaveCount(50);
