@@ -28,9 +28,10 @@ test('daily games: hub, Sudomon guesses and answers', async ({ page }) => {
   await expect(page.locator('.gm-counters')).toContainText('Palpites: 9');
 });
 
-test("Who's that Pokémon: silhouette zooms out and data mode compares", async ({ page }) => {
+test("Who's that Pokémon: silhouette zooms out", async ({ page }) => {
   await page.goto('/jogos/quem-e-esse-pokemon');
   await expect(page.locator('.gm-zoom')).toHaveText('Zoom 1/5');
+  await expect(page.getByRole('radio', { name: 'Pistas' })).toHaveCount(0);
   const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
   for (const name of ['zubat', 'unown', 'smeargle', 'luvdisc', 'spinda']) {
     if (await page.locator('.gm-result').isVisible()) break;
@@ -39,12 +40,18 @@ test("Who's that Pokémon: silhouette zooms out and data mode compares", async (
   }
   await expect(page.locator('.gm-result')).toBeVisible();
   await expect(page.locator('.gm-silhouette img')).toHaveClass(/is-revealed/);
+});
 
-  await page.getByRole('radio', { name: 'Pistas' }).click();
+test('Dailymon: each guess becomes a row of clues', async ({ page }) => {
+  await page.goto('/jogos/dailymon');
+  await expect(page.getByRole('heading', { name: 'Dailymon' })).toBeVisible();
+  const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
   await input.fill('pikachu');
   await input.press('Enter');
   await expect(page.locator('.gm-clue')).toHaveCount(1);
   await expect(page.locator('.gm-clue-tile')).toHaveCount(7);
+  await page.reload();
+  await expect(page.locator('.gm-clue')).toHaveCount(1);
 });
 
 test('Pokrillion: one question at a time, wrong answers score zero', async ({ page }) => {
