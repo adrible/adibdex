@@ -6,7 +6,7 @@ import { renderGuideHtml } from '../../src/lib/guides';
 const PAGES = {
   '': [
     'Jogos de Pokémon — AdibDex',
-    'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão) e Tic Poke Toe (jogo da velha).',
+    'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Tic Poke Toe (jogo da velha) e Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão).',
   ],
   'mestre-pokemon': [
     'Mestre Pokémon: será que você consegue? — AdibDex',

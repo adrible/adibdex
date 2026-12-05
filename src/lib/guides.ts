@@ -59,11 +59,11 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
           list: [
             'Sudomon: uma grade 3 × 3 em que cada quadrado pede um Pokémon que cumpra duas condições.',
-            'Pokrillion: seis perguntas com muitas respostas certas; a resposta rara vale mais.',
             'Quem é esse Pokémon?: a silhueta começa bem de perto e se afasta a cada erro.',
             'Dailymon: cada palpite revela pistas sobre o Pokémon secreto.',
-            'Mestre Pokémon: monte um time entre opções aleatórias e enfrente ginásios, liga e campeão.',
+            'Pokrillion: seis perguntas com muitas respostas certas; a resposta rara vale mais.',
             'Tic Poke Toe: jogo da velha para duas pessoas numa grade do Sudomon.',
+            'Mestre Pokémon: monte um time entre opções aleatórias e enfrente ginásios, liga e campeão.',
           ],
         },
         {
@@ -86,11 +86,11 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
           list: [
             'Sudomon: a 3 × 3 grid where each square asks for a Pokémon that meets two conditions.',
-            'Pokrillion: six questions with many right answers; the rare answer is worth more.',
             "Who's That Pokémon?: the silhouette starts very close and zooms out at each miss.",
             'Dailymon: each guess reveals clues about the secret Pokémon.',
-            'Pokémon Master: build a team from random picks and face gyms, league and champion.',
+            'Pokrillion: six questions with many right answers; the rare answer is worth more.',
             'Tic Poke Toe: tic-tac-toe for two people on a Sudomon grid.',
+            'Pokémon Master: build a team from random picks and face gyms, league and champion.',
           ],
         },
         {

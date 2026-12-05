@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'X para limpar de uma vez as caixas de busca.',
       'Team Builder casual: "O que achei do seu time", com nota de 0 a 100 (força, cobertura, defesa e equilíbrio), pontos fortes, pontos fracos e dicas.',
       'Cada jogo ganhou uma seção "Como jogar" com as regras e a pontuação, e o Team Builder, uma seção "Como usar".',
+      'Ao voltar da ficha de um Pokémon (pelo botão Lista ou pelo voltar do navegador), a lista reabre na mesma página e na mesma altura, inclusive quando o toque vem logo depois de rolar.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -38,6 +39,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'An X to clear search boxes in one tap.',
       'Casual Team Builder: "What I think of your team", with a 0–100 score (power, coverage, defense and balance), strengths, weak spots and tips.',
       'Each game now has a "How to play" section with its rules and scoring, and the Team Builder a "How to use" section.',
+      'Coming back from a Pokémon page (with the List button or the browser back button) reopens the list on the same page and at the same height, even when the tap comes right after scrolling.',
     ],
   },
   {
