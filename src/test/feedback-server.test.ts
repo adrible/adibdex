@@ -98,7 +98,12 @@ describe('feedback mailer Worker', () => {
       text: 'Oi',
       replyTo: 'fã@exemplo.com',
       attachments: [
-        { filename: 'print-1.png', type: 'image/png', content: 'AAAA', disposition: 'attachment' },
+        {
+          filename: 'print-1.png',
+          type: 'image/png',
+          content: new Uint8Array([0, 0, 0]),
+          disposition: 'attachment',
+        },
       ],
     });
   });

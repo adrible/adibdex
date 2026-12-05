@@ -19,6 +19,7 @@ import {
   type FeedbackError,
 } from '@/lib/feedback';
 import { localized } from '@/lib/language';
+import { shrinkScreenshot } from '@/lib/shrink-screenshot';
 import { CONTACT_EMAIL, FEEDBACK_MAILTO } from '@/lib/site-info';
 import './feedback-dialog.css';
 
@@ -103,8 +104,14 @@ function FeedbackForm({ onDone }: { onDone: () => void }) {
   async function addFiles(files: File[]) {
     if (!files.length) return;
     const room = FEEDBACK_MAX_SCREENSHOTS - screenshots.length;
-    const accepted = files.filter((file) => !checkScreenshot(file)).slice(0, room);
-    const rejected = files.find((file) => checkScreenshot(file));
+    // Shrink first, so a large phone screenshot still fits the size limit and uploads quickly.
+    const prepared = await Promise.all(
+      files.map((file) =>
+        checkScreenshot(file) === 'bad_file_type' ? file : shrinkScreenshot(file),
+      ),
+    );
+    const accepted = prepared.filter((file) => !checkScreenshot(file)).slice(0, room);
+    const rejected = prepared.find((file) => checkScreenshot(file));
     if (rejected) setError(checkScreenshot(rejected));
     else if (files.length > room) setError('too_many_files');
     else setError(null);

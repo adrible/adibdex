@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FeedbackLink } from '@/components/FeedbackDialog';
 import { checkFeedback, feedbackEmail, toBase64 } from '@/lib/feedback';
+import { shrinkScreenshot } from '@/lib/shrink-screenshot';
 
 const MB = 1024 * 1024;
 const png = (size = 10) => new File([new Uint8Array(size)], 'print.png', { type: 'image/png' });
@@ -42,6 +43,37 @@ describe('feedback rules', () => {
     expect(text).toContain('Página: /pokemon/25');
     expect(text).toContain('Prints: 2');
     expect(toBase64(new TextEncoder().encode('AdibDex').buffer)).toBe(btoa('AdibDex'));
+  });
+});
+
+describe('shrinking screenshots', () => {
+  it('keeps the original when the browser cannot re-encode it, and always for GIFs', async () => {
+    const shot = png();
+    expect(await shrinkScreenshot(shot)).toBe(shot);
+    const gif = new File([new Uint8Array(10)], 'a.gif', { type: 'image/gif' });
+    expect(await shrinkScreenshot(gif)).toBe(gif);
+  });
+
+  it('re-encodes large screenshots as a smaller JPEG', async () => {
+    const close = vi.fn();
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn().mockResolvedValue({ width: 4000, height: 1000, close }),
+    );
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      fillRect: vi.fn(),
+      drawImage,
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (callback) {
+      callback(new Blob([new Uint8Array(5)], { type: 'image/jpeg' }));
+    });
+    const result = await shrinkScreenshot(png(1000));
+    expect(result.type).toBe('image/jpeg');
+    expect(result.name).toBe('print.jpg');
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2000, 500);
+    expect(close).toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
 
