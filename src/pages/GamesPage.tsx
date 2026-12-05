@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { localized } from '@/lib/language';
 import { loadState, todayKey } from '@/features/games/daily';
 import { spriteUrl } from '@/features/games/data';
@@ -209,6 +210,7 @@ export default function GamesPage() {
             );
           })}
         </ul>
+        <GameGuide id="jogos" />
       </div>
     </PokedexFrame>
   );

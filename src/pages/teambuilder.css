@@ -1041,3 +1041,32 @@
 .tb-verdict-list.is-tip svg {
   color: hsl(38 90% 45%);
 }
+
+/* "Como jogar" / "Como usar": readable text below the games and the Team Builder. */
+.tb-guide {
+  max-width: 640px;
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 2px dashed var(--tb-line);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.tb-guide h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.tb-guide h4 {
+  margin: 14px 0 4px;
+  font-weight: 700;
+}
+.tb-guide p + p {
+  margin-top: 8px;
+}
+.tb-guide ul {
+  margin-top: 6px;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.tb-guide li + li {
+  margin-top: 3px;
+}

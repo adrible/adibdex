@@ -1,0 +1,499 @@
+// "Como jogar" guides of the games and the Team Builder. Shared by the app (GameGuide) and the
+// Cloudflare Functions that serve these pages to crawlers (functions/), so keep this file free of
+// '@/' imports and browser APIs.
+
+export type GuideId =
+  | 'jogos'
+  | 'sudomon'
+  | 'pokrillion'
+  | 'quem-e-esse-pokemon'
+  | 'dailymon'
+  | 'mestre-pokemon'
+  | 'tic-poke-toe'
+  | 'teambuilder';
+
+export interface GuideSection {
+  heading: string;
+  paragraphs: string[];
+  list?: string[];
+}
+
+export interface GuideText {
+  /** Page heading in the HTML served before JavaScript. */
+  name: string;
+  heading: string;
+  sections: GuideSection[];
+}
+
+export const GUIDE_PATHS: Record<GuideId, string> = {
+  jogos: '/jogos/',
+  sudomon: '/jogos/sudomon/',
+  pokrillion: '/jogos/pokrillion/',
+  'quem-e-esse-pokemon': '/jogos/quem-e-esse-pokemon/',
+  dailymon: '/jogos/dailymon/',
+  'mestre-pokemon': '/jogos/mestre-pokemon/',
+  'tic-poke-toe': '/jogos/tic-poke-toe/',
+  teambuilder: '/teambuilder/',
+};
+
+const RARITY_PT =
+  'A raridade vai de 0 (todo mundo lembra) a 100 e não depende do que outras pessoas responderam: ela mistura o quanto o Pokémon é conhecido (em quantos jogos apareceu, geração, se é inicial, lendário ou um ícone, uso no competitivo) com o quanto é fácil esquecer que ele cumpre a condição, como um tipo secundário, uma habilidade oculta, uma forma regional, o peso ou a cor.';
+const RARITY_EN =
+  'Rarity goes from 0 (everyone remembers it) to 100 and does not depend on what other people answered: it mixes how well known the Pokémon is (how many games it appeared in, generation, starter, legendary or icon, competitive usage) with how easy it is to forget that it meets the condition, such as a secondary type, a hidden ability, a regional form, its weight or its color.';
+const DAILY_PT =
+  'O desafio muda todo dia à meia-noite (horário de Brasília) e é o mesmo para todo mundo. O progresso fica salvo neste aparelho, sem conta nem login.';
+const DAILY_EN =
+  'The challenge changes every day at midnight (Brasília time) and is the same for everyone. Progress is saved on this device, with no account or login.';
+
+export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
+  jogos: {
+    pt: {
+      name: 'Jogos de Pokémon',
+      heading: 'Sobre os jogos',
+      sections: [
+        {
+          heading: 'Desafios diários feitos na AdibDex',
+          paragraphs: [
+            'Os jogos usam a mesma base de dados da Pokédex: tipos, habilidades, regiões, estágios de evolução, altura, peso e cor de mais de mil Pokémon e formas regionais. Cada um testa uma coisa diferente: memória de tipos e habilidades, reconhecer silhuetas, deduzir pelas pistas ou montar um time que aguente uma liga inteira.',
+            DAILY_PT,
+          ],
+          list: [
+            'Sudomon: uma grade 3 × 3 em que cada quadrado pede um Pokémon que cumpra duas condições.',
+            'Pokrillion: seis perguntas com muitas respostas certas; a resposta rara vale mais.',
+            'Quem é esse Pokémon?: a silhueta começa bem de perto e se afasta a cada erro.',
+            'Dailymon: cada palpite revela pistas sobre o Pokémon secreto.',
+            'Mestre Pokémon: monte um time entre opções aleatórias e enfrente ginásios, liga e campeão.',
+            'Tic Poke Toe: jogo da velha para duas pessoas numa grade do Sudomon.',
+          ],
+        },
+        {
+          heading: 'Raridade das respostas',
+          paragraphs: [
+            `No Sudomon, no Pokrillion e no Tic Poke Toe, cada resposta certa tem uma raridade. ${RARITY_PT}`,
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokémon games',
+      heading: 'About the games',
+      sections: [
+        {
+          heading: 'Daily challenges made by AdibDex',
+          paragraphs: [
+            'The games use the same data as the Pokédex: types, abilities, regions, evolution stages, height, weight and color of over a thousand Pokémon and regional forms. Each one tests something different: memory of types and abilities, recognizing silhouettes, deducing from clues or building a team that survives a whole league.',
+            DAILY_EN,
+          ],
+          list: [
+            'Sudomon: a 3 × 3 grid where each square asks for a Pokémon that meets two conditions.',
+            'Pokrillion: six questions with many right answers; the rare answer is worth more.',
+            "Who's That Pokémon?: the silhouette starts very close and zooms out at each miss.",
+            'Dailymon: each guess reveals clues about the secret Pokémon.',
+            'Pokémon Master: build a team from random picks and face gyms, league and champion.',
+            'Tic Poke Toe: tic-tac-toe for two people on a Sudomon grid.',
+          ],
+        },
+        {
+          heading: 'Answer rarity',
+          paragraphs: [
+            `In Sudomon, Pokrillion and Tic Poke Toe, each right answer has a rarity. ${RARITY_EN}`,
+          ],
+        },
+      ],
+    },
+  },
+  sudomon: {
+    pt: {
+      name: 'Sudomon',
+      heading: 'Como jogar o Sudomon',
+      sections: [
+        {
+          heading: 'Regras',
+          paragraphs: [
+            'Cada linha e cada coluna da grade têm uma condição, como “tipo Fogo”, “de Kanto” ou “Pokémon inicial”. Escolha um quadrado e diga um Pokémon que cumpra a condição da linha e a da coluna ao mesmo tempo.',
+            'São 9 palpites para 9 quadrados: um palpite errado também gasta uma tentativa. Cada Pokémon só pode ser usado uma vez na grade, e as formas regionais contam como Pokémon próprios (Vulpix e Vulpix de Alola são respostas diferentes).',
+          ],
+        },
+        {
+          heading: 'Modos normal e difícil',
+          paragraphs: [
+            'No modo normal, as condições são tipos, regiões, estágios de evolução e grupos fáceis de lembrar. No difícil, entram também habilidades, cor, peso, altura, atributos base e grupos especiais, como lendários, Ultracriaturas e Pokémon Paradoxo.',
+          ],
+        },
+        {
+          heading: 'Pontuação',
+          paragraphs: [
+            `Cada acerto soma a raridade do Pokémon escolhido. ${RARITY_PT} Responder Pikachu num quadrado de tipo Elétrico vale pouco; lembrar de um Pokémon esquecido vale muito mais.`,
+            'Ao terminar, toque num quadrado para ver as respostas possíveis, das mais raras às mais comuns, e compartilhe o resultado em forma de grade colorida.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Sudomon',
+      heading: 'How to play Sudomon',
+      sections: [
+        {
+          heading: 'Rules',
+          paragraphs: [
+            'Each row and each column of the grid has a condition, such as “Fire type”, “from Kanto” or “starter Pokémon”. Pick a square and name a Pokémon that meets the row and the column at the same time.',
+            'You have 9 guesses for 9 squares: a wrong guess also uses up a try. Each Pokémon counts only once on the grid, and regional forms count as their own Pokémon (Vulpix and Alolan Vulpix are different answers).',
+          ],
+        },
+        {
+          heading: 'Normal and hard modes',
+          paragraphs: [
+            'In normal mode, conditions are types, regions, evolution stages and easy-to-remember groups. Hard mode adds abilities, color, weight, height, base stats and special groups, such as legendaries, Ultra Beasts and Paradox Pokémon.',
+          ],
+        },
+        {
+          heading: 'Scoring',
+          paragraphs: [
+            `Each right answer adds the rarity of the chosen Pokémon. ${RARITY_EN} Naming Pikachu for an Electric square is worth little; remembering a forgotten Pokémon is worth much more.`,
+            'When you finish, tap a square to see the possible answers, from the rarest to the most common, and share your result as a colored grid.',
+          ],
+        },
+      ],
+    },
+  },
+  pokrillion: {
+    pt: {
+      name: 'Pokrillion',
+      heading: 'Como jogar o Pokrillion',
+      sections: [
+        {
+          heading: 'Regras',
+          paragraphs: [
+            'São seis perguntas por dia, cada uma com dezenas de respostas certas, como “um Pokémon do tipo Água e Voador” ou “um Pokémon com a habilidade Levitate”. Você tem uma única chance por pergunta.',
+            'O desafio não é só acertar, é acertar com a resposta que pouca gente lembraria. Se o Pokémon não cumprir a pergunta, ela vale zero.',
+          ],
+        },
+        {
+          heading: 'Como os pontos são calculados',
+          paragraphs: [
+            `Cada resposta certa vale a raridade dela, de 0 a 100: a mesma escala do Sudomon. ${RARITY_PT}`,
+            'A pontuação máxima do dia é 600. Depois de responder, a AdibDex mostra as respostas mais raras e as mais comuns de cada pergunta, para você descobrir o que deixou passar.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokrillion',
+      heading: 'How to play Pokrillion',
+      sections: [
+        {
+          heading: 'Rules',
+          paragraphs: [
+            'There are six questions a day, each with dozens of right answers, such as “a Water and Flying Pokémon” or “a Pokémon with the Levitate ability”. You get a single shot per question.',
+            'The challenge is not only to be right, but to be right with an answer few people would remember. If the Pokémon does not fit the question, it is worth zero.',
+          ],
+        },
+        {
+          heading: 'How points are calculated',
+          paragraphs: [
+            `Each right answer is worth its rarity, from 0 to 100: the same scale as Sudomon. ${RARITY_EN}`,
+            "The day's top score is 600. After you answer, AdibDex shows the rarest and the most common answers to each question, so you find out what you missed.",
+          ],
+        },
+      ],
+    },
+  },
+  'quem-e-esse-pokemon': {
+    pt: {
+      name: 'Quem é esse Pokémon?',
+      heading: 'Como jogar o Quem é esse Pokémon?',
+      sections: [
+        {
+          heading: 'Regras',
+          paragraphs: [
+            'Todo dia há um Pokémon secreto, mostrado só como silhueta. No começo, a imagem está bem de perto e mostra apenas um pedaço do contorno. A cada palpite errado, ela se afasta um pouco e revela mais do formato.',
+            'São 5 tentativas. Quanto antes você acertar, melhor o resultado, que pode ser compartilhado sem revelar a resposta.',
+          ],
+        },
+        {
+          heading: 'Nacional ou uma região',
+          paragraphs: [
+            'Escolha jogar com todos os Pokémon da Pokédex Nacional ou só com os de uma região, de Kanto a Paldea. Cada escolha tem o seu próprio Pokémon do dia, então dá para jogar várias vezes.',
+            'Dica: preste atenção em detalhes do contorno, como orelhas, caudas e asas. Pokémon da mesma linha evolutiva costumam ter formas parecidas.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: "Who's That Pokémon?",
+      heading: "How to play Who's That Pokémon?",
+      sections: [
+        {
+          heading: 'Rules',
+          paragraphs: [
+            'Every day there is a secret Pokémon, shown only as a silhouette. At first the image is very close and shows just part of the outline. After each wrong guess it zooms out a bit and reveals more of the shape.',
+            'You have 5 tries. The sooner you get it right, the better the result, which you can share without giving away the answer.',
+          ],
+        },
+        {
+          heading: 'National or one region',
+          paragraphs: [
+            'Choose to play with every Pokémon in the National Pokédex or only those of one region, from Kanto to Paldea. Each choice has its own Pokémon of the day, so you can play several times.',
+            'Tip: watch the details of the outline, such as ears, tails and wings. Pokémon of the same evolution line often have similar shapes.',
+          ],
+        },
+      ],
+    },
+  },
+  dailymon: {
+    pt: {
+      name: 'Dailymon',
+      heading: 'Como jogar o Dailymon',
+      sections: [
+        {
+          heading: 'Regras',
+          paragraphs: [
+            'Todo dia há um Pokémon secreto. Diga qualquer Pokémon como palpite: a AdibDex compara o seu palpite com o secreto e mostra uma pista para cada característica. São 8 tentativas.',
+          ],
+          list: [
+            'Tipos: verde se o tipo está certo, amarelo se o tipo existe mas na outra posição.',
+            'Região: se errou, uma seta diz se a região do secreto é mais nova ou mais antiga.',
+            'Estágio de evolução, altura, peso e número da Pokédex: uma seta indica se o secreto é maior ou menor.',
+          ],
+        },
+        {
+          heading: 'Estratégia',
+          paragraphs: [
+            'Os primeiros palpites servem para cortar possibilidades: um Pokémon de tipo duplo e número no meio da Pokédex dá muita informação. Depois, use as setas de número, altura e peso para fechar o cerco.',
+            'Como no Quem é esse Pokémon?, dá para jogar com a Pokédex Nacional ou com uma região só, e cada escolha tem o seu Pokémon do dia.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Dailymon',
+      heading: 'How to play Dailymon',
+      sections: [
+        {
+          heading: 'Rules',
+          paragraphs: [
+            'Every day there is a secret Pokémon. Name any Pokémon as a guess: AdibDex compares it with the secret one and shows a clue for each trait. You have 8 tries.',
+          ],
+          list: [
+            'Types: green if the type is right, yellow if it exists but in the other slot.',
+            "Region: if wrong, an arrow tells whether the secret one's region is newer or older.",
+            'Evolution stage, height, weight and Pokédex number: an arrow tells whether the secret one is higher or lower.',
+          ],
+        },
+        {
+          heading: 'Strategy',
+          paragraphs: [
+            'The first guesses are for ruling things out: a dual-type Pokémon with a number in the middle of the Pokédex gives a lot of information. Then use the number, height and weight arrows to close in.',
+            "As in Who's That Pokémon?, you can play with the National Pokédex or a single region, and each choice has its own Pokémon of the day.",
+          ],
+        },
+      ],
+    },
+  },
+  'mestre-pokemon': {
+    pt: {
+      name: 'Mestre Pokémon',
+      heading: 'Como jogar o Mestre Pokémon',
+      sections: [
+        {
+          heading: 'Monte o time',
+          paragraphs: [
+            'Escolha uma região e monte um time de 6 Pokémon. A cada rodada aparecem 3 opções aleatórias daquela região e você fica com uma. Se nenhuma servir, dá para sortear de novo duas vezes por jornada.',
+            'Pense no time inteiro: tipos que se cobrem, atributos equilibrados e Pokémon que aguentem os líderes daquela região. De vez em quando aparece um lendário, uma Mega Evolução ou um Pokémon Paradoxo, e às vezes um shiny (1,25% de chance por Pokémon).',
+          ],
+        },
+        {
+          heading: 'A jornada',
+          paragraphs: [
+            'Com o time pronto, ele enfrenta os ginásios, a Elite Four e o campeão da região, em batalhas simuladas a partir dos tipos e dos atributos base de cada Pokémon. No fim, o time recebe uma nota de 0 a 100 e um destaque (MVP), o Pokémon que mais nocauteou.',
+            'Na mega região (Nacional), o modo difícil, só aparecem Pokémon totalmente evoluídos, não há novos sorteios e o caminho tem 18 ginásios e uma liga de campeões históricos. Em algumas regiões, quem vira campeão é chamado para um desafio secreto no Monte Prateado.',
+          ],
+        },
+        {
+          heading: 'Desafio do dia ou jornada livre',
+          paragraphs: [
+            'O desafio do dia tem as mesmas opções para todo mundo, então dá para comparar times com os amigos. A jornada livre sorteia opções novas a cada vez.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokémon Master',
+      heading: 'How to play Pokémon Master',
+      sections: [
+        {
+          heading: 'Build the team',
+          paragraphs: [
+            'Choose a region and build a team of 6 Pokémon. Each round shows 3 random options from that region and you keep one. If none fits, you can reroll twice per journey.',
+            'Think about the whole team: types that cover each other, balanced stats and Pokémon that can handle that region’s leaders. Now and then a legendary, a Mega Evolution or a Paradox Pokémon shows up, and sometimes a shiny (1.25% chance per Pokémon).',
+          ],
+        },
+        {
+          heading: 'The journey',
+          paragraphs: [
+            "Once the team is ready, it faces the region's gyms, Elite Four and champion, in battles simulated from each Pokémon's types and base stats. At the end, the team gets a score from 0 to 100 and an MVP, the Pokémon with the most knockouts.",
+            'In the mega region (National), the hard mode, only fully evolved Pokémon show up, there are no rerolls and the path has 18 gyms and a league of historic champions. In some regions, whoever becomes champion is called to a secret challenge on Mt. Silver.',
+          ],
+        },
+        {
+          heading: 'Daily challenge or free journey',
+          paragraphs: [
+            'The daily challenge has the same options for everyone, so you can compare teams with friends. A free journey draws new options each time.',
+          ],
+        },
+      ],
+    },
+  },
+  'tic-poke-toe': {
+    pt: {
+      name: 'Tic Poke Toe',
+      heading: 'Como jogar o Tic Poke Toe',
+      sections: [
+        {
+          heading: 'Regras',
+          paragraphs: [
+            'É um jogo da velha para duas pessoas no mesmo aparelho: Vermelho contra Azul. O tabuleiro é uma grade do Sudomon, com uma condição em cada linha e em cada coluna.',
+            'Na sua vez, escolha um quadrado livre e diga um Pokémon que cumpra a linha e a coluna. Acertou, o quadrado é seu; errou, perde a vez. Cada Pokémon só vale uma vez na partida.',
+          ],
+        },
+        {
+          heading: 'Quem vence',
+          paragraphs: [
+            'Três quadrados em linha, coluna ou diagonal vencem. Se ninguém conseguir mais fechar uma linha (deu velha), ganha quem tiver a maior soma de raridade nos seus quadrados: responder com Pokémon pouco lembrados também é estratégia.',
+            RARITY_PT,
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Tic Poke Toe',
+      heading: 'How to play Tic Poke Toe',
+      sections: [
+        {
+          heading: 'Rules',
+          paragraphs: [
+            'It is tic-tac-toe for two people on the same device: Red against Blue. The board is a Sudomon grid, with a condition on each row and each column.',
+            'On your turn, pick a free square and name a Pokémon that meets its row and column. Get it right and the square is yours; get it wrong and you lose your turn. Each Pokémon counts only once per match.',
+          ],
+        },
+        {
+          heading: 'Who wins',
+          paragraphs: [
+            'Three squares in a row, column or diagonal win. If nobody can complete a line anymore (a tie), the player with the highest total rarity on their squares wins: answering with forgotten Pokémon is a strategy too.',
+            RARITY_EN,
+          ],
+        },
+      ],
+    },
+  },
+  teambuilder: {
+    pt: {
+      name: 'Team Builder de Pokémon',
+      heading: 'Como usar o Team Builder',
+      sections: [
+        {
+          heading: 'Dois modos',
+          paragraphs: [
+            'No modo casual, monte um time para qualquer jogo da série: escolha o jogo e só aparecem os Pokémon e os golpes disponíveis nele. No modo competitivo, o time segue as regras do Pokémon Champions, em VGC (duplas) ou BSS (simples), no nível 50.',
+          ],
+        },
+        {
+          heading: 'Análise do time',
+          paragraphs: [
+            'Enquanto você escolhe Pokémon, golpes, habilidades e itens, a AdibDex analisa o time inteiro:',
+          ],
+          list: [
+            'Defesa por tipo: quantos membros são fracos, resistentes ou imunes a cada um dos 18 tipos.',
+            'Cobertura ofensiva: quais tipos os golpes escolhidos acertam com vantagem e quais ficam sem resposta.',
+            'Velocidade no nível 50, para saber quem age primeiro.',
+            'Funções em duplas e em simples, como quem controla a velocidade, quem dá suporte e quem causa dano.',
+            'Pontos fortes, pontos fracos e as ameaças mais comuns do formato.',
+          ],
+        },
+        {
+          heading: 'Sugestões e estatísticas de uso',
+          paragraphs: [
+            'O Team Builder sugere parceiros que cobrem as fraquezas do time e, no competitivo, golpes, itens, naturezas e distribuições de Stat Points mais usados, a partir de estatísticas agregadas de uso de partidas ranqueadas. As regras e a legalidade de cada Pokémon seguem o Pokémon Showdown.',
+          ],
+        },
+        {
+          heading: 'Salvar e compartilhar',
+          paragraphs: [
+            'Não precisa de conta: o time fica salvo no próprio link. Copie o link para guardar o time ou mandar para um amigo; ao abrir, o time aparece completo, com prévia nos aplicativos de mensagem.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokémon Team Builder',
+      heading: 'How to use the Team Builder',
+      sections: [
+        {
+          heading: 'Two modes',
+          paragraphs: [
+            'In casual mode, build a team for any game in the series: pick the game and only the Pokémon and moves available in it show up. In competitive mode, the team follows Pokémon Champions rules, in VGC (doubles) or BSS (singles), at level 50.',
+          ],
+        },
+        {
+          heading: 'Team analysis',
+          paragraphs: [
+            'As you pick Pokémon, moves, abilities and items, AdibDex analyzes the whole team:',
+          ],
+          list: [
+            'Defense by type: how many members are weak, resistant or immune to each of the 18 types.',
+            'Offensive coverage: which types the chosen moves hit super effectively and which are left unanswered.',
+            'Speed at level 50, to know who moves first.',
+            'Roles in doubles and singles, such as speed control, support and damage.',
+            'Strengths, weaknesses and the most common threats of the format.',
+          ],
+        },
+        {
+          heading: 'Suggestions and usage stats',
+          paragraphs: [
+            'The Team Builder suggests partners that cover the team’s weaknesses and, in competitive mode, the most used moves, items, natures and Stat Point spreads, from aggregated usage statistics of ranked battles. Rules and legality of each Pokémon follow Pokémon Showdown.',
+          ],
+        },
+        {
+          heading: 'Save and share',
+          paragraphs: [
+            'No account needed: the team is saved in the link itself. Copy the link to keep the team or send it to a friend; when opened, the whole team shows up, with a preview in messaging apps.',
+          ],
+        },
+      ],
+    },
+  },
+};
+
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+
+/**
+ * The page's content in the HTML served before JavaScript (Portuguese, like the other prerendered
+ * pages): heading, summary, the guide and links to the other games. React replaces it on load.
+ */
+export function renderGuideHtml(id: GuideId, description: string): string {
+  const text = GUIDES[id].pt;
+  const sections = text.sections
+    .map(
+      (section) =>
+        `<section><h2>${escapeHtml(section.heading)}</h2>` +
+        section.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('') +
+        (section.list
+          ? `<ul>${section.list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+          : '') +
+        '</section>',
+    )
+    .join('');
+  const links = (Object.keys(GUIDES) as GuideId[])
+    .filter((other) => other !== id)
+    .map((other) => `<a href="${GUIDE_PATHS[other]}">${escapeHtml(GUIDES[other].pt.name)}</a>`)
+    .join(' · ');
+  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a></nav>
+    <article><h1>${escapeHtml(text.name)}</h1><p>${escapeHtml(description)}</p><h2>${escapeHtml(text.heading)}</h2>${sections}</article>
+    <nav aria-label="Jogos e Team Builder">${links}</nav>
+    <nav aria-label="Informações"><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav></main>`;
+}

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { GuessInput } from '@/components/games/GuessInput';
 import { ScopeSelect } from '@/components/games/ScopeSelect';
@@ -180,6 +181,7 @@ export default function DailymonPage() {
             onBack={actions.backToDaily}
           />
         )}
+        <GameGuide id="dailymon" />
       </div>
     </PokedexFrame>
   );

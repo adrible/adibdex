@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Flag, Share2 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { AnswerList } from '@/components/games/AnswerList';
 import { ConditionBadge } from '@/components/games/ConditionBadge';
@@ -329,6 +330,7 @@ export default function SudomonPage() {
             )}
           </p>
         </details>
+        <GameGuide id="sudomon" />
       </div>
     </PokedexFrame>
   );

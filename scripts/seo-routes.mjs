@@ -19,6 +19,9 @@ export const FUNCTION_PAGE_PATHS = [
 ];
 const sitemapPaths = (routes) => [...routes.map(({ path }) => path), ...FUNCTION_PAGE_PATHS];
 const catalogPath = 'public/data/catalog.json';
+// The prerendered pages are in Portuguese, but Node's navigator.language may make the shared
+// constants English: name Meltan and Melmetal's "region" explicitly.
+export const regionName = ({ id, region }) => (id === 10 ? 'Desconhecida' : region);
 
 export async function readSeoRoutes(source = catalogPath) {
   const { entries, gameSets = [] } = JSON.parse(await readFile(source, 'utf8'));
@@ -50,7 +53,7 @@ export async function readSeoRoutes(source = catalogPath) {
     { path: '/gmax', title: 'Gigantamax', category: 'gmax' },
     ...generations.map(({ id, region, pokemonRange }) => ({
       path: `/generation/${id}`,
-      title: region,
+      title: regionName({ id, region }),
       pokemonRange,
     })),
   ];

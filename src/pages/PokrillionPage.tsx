@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Share2, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { AnswerList } from '@/components/games/AnswerList';
 import { ConditionBadge } from '@/components/games/ConditionBadge';
@@ -404,6 +405,7 @@ export default function PokrillionPage() {
             )}
           </p>
         </details>
+        <GameGuide id="pokrillion" />
       </div>
     </PokedexFrame>
   );

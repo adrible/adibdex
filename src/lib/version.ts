@@ -24,6 +24,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Raridade calculada pela fama do Pokémon e por quão fácil é esquecer que ele cumpre a condição, sem depender do que outras pessoas escolheram.',
       'X para limpar de uma vez as caixas de busca.',
       'Team Builder casual: "O que achei do seu time", com nota de 0 a 100 (força, cobertura, defesa e equilíbrio), pontos fortes, pontos fracos e dicas.',
+      'Cada jogo ganhou uma seção "Como jogar" com as regras e a pontuação, e o Team Builder, uma seção "Como usar".',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -36,6 +37,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Rarity worked out from how famous the Pokémon is and how easy it is to forget that it fits, not from what other people picked.',
       'An X to clear search boxes in one tap.',
       'Casual Team Builder: "What I think of your team", with a 0–100 score (power, coverage, defense and balance), strengths, weak spots and tips.',
+      'Each game now has a "How to play" section with its rules and scoring, and the Team Builder a "How to use" section.',
     ],
   },
   {

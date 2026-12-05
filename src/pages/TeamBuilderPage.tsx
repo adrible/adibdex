@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Lock, Plus, RotateCcw } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
+import { GameGuide } from '@/components/GameGuide';
 import { localized, siteLocale } from '@/lib/language';
 import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import {
@@ -448,6 +449,7 @@ export default function TeamBuilderPage() {
                 : '.')
             : localized('Pokémon, golpes e itens: PokeAPI.', 'Pokémon, moves and items: PokeAPI.')}
         </p>
+        <GameGuide id="teambuilder" />
       </div>
     </PokedexFrame>
   );

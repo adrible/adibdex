@@ -8,8 +8,10 @@ test('daily games: hub, Sudomon guesses and answers', async ({ page }) => {
   await expect(page).toHaveURL(/\/jogos$/);
   await expect(page.getByRole('heading', { name: 'Jogos diários' })).toBeVisible();
   await page.getByRole('link', { name: /^Sudomon/ }).click();
-  await expect(page.getByRole('heading', { name: 'Sudomon' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sudomon', exact: true })).toBeVisible();
   await expect(page.getByRole('gridcell')).toHaveCount(9);
+  // The rules are on the page, for players and for search engines.
+  await expect(page.getByRole('heading', { name: 'Como jogar o Sudomon' })).toBeVisible();
 
   await page.getByRole('gridcell').first().click();
   await page.getByRole('searchbox', { name: 'Nome do Pokémon' }).fill('a');
@@ -47,7 +49,7 @@ test('Dailymon: each guess becomes a row of clues', async ({ page }) => {
   await page.getByRole('link', { name: /^Dailymon/ }).click();
   await expect(page).toHaveURL(/\/jogos\/dailymon$/);
   await expect(page).toHaveTitle('Dailymon, o Pokémon do dia pelas pistas — AdibDex');
-  await expect(page.getByRole('heading', { name: 'Dailymon' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dailymon', exact: true })).toBeVisible();
   const input = page.getByRole('searchbox', { name: 'Nome do Pokémon' });
   await input.fill('pikachu');
   await input.press('Enter');
