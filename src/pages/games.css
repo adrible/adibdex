@@ -1432,6 +1432,38 @@ a.gm-hub-card:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Small type badges under the name, on one line within the slot's width (even on phones). */
+.gm-ball-types {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+.gm-ball-types > span {
+  min-width: 0;
+  padding: 1px 7px;
+  overflow: hidden;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .gm-ball-types {
+    gap: 2px;
+  }
+  .gm-ball-types > span {
+    padding: 1px 3px;
+    font-size: 0.6rem;
+  }
+}
+@media (max-width: 350px) {
+  .gm-ball-types > span {
+    padding: 1px 2px;
+    font-size: 0.54rem;
+  }
+}
 .gm-trainer {
   image-rendering: pixelated;
   object-fit: contain;
