@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Check,
@@ -126,6 +126,8 @@ const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal') =>
  * page and coming back picks it up where it was, instead of starting over.
  */
 const CURRENT_KEY = 'mestre:atual';
+/** Where the page was scrolled when the journey started: a new journey goes back there. */
+const START_SCROLL_KEY = 'mestre:posicao';
 interface Current {
   run: Run;
   shown: number;
@@ -573,6 +575,18 @@ export default function CareerPage() {
     [data, run, team],
   );
 
+  // A new journey (or a change of region) brings the screen back to where it started.
+  const [returning, setReturning] = useState(false);
+  const backToStart = () => {
+    setRun(null);
+    setReturning(true);
+  };
+  useLayoutEffect(() => {
+    if (!returning || run || !data) return;
+    setReturning(false);
+    window.scrollTo({ top: loadState<number>(START_SCROLL_KEY) ?? 0, behavior: 'instant' });
+  }, [returning, run, data]);
+
   // Becoming Master in Hard opens the next region.
   const hardMaster = run?.mode === 'hard' && isMaster(battles) && shown >= battles.length;
   useEffect(() => {
@@ -644,6 +658,7 @@ export default function CareerPage() {
 
   const start = (daily: boolean) => {
     if (mode === 'hard' && !isHardOpen(region)) return;
+    saveState(START_SCROLL_KEY, window.scrollY);
     const saved = daily ? loadState<Run>(runKey(day, region, mode)) : null;
     if (saved) {
       // Today's challenge goes on where it stopped; a journey already seen shows up whole.
@@ -899,7 +914,7 @@ export default function CareerPage() {
                 ? localized('desafio do dia', 'daily challenge')
                 : localized('jogo livre', 'free play')}
             </span>
-            <button type="button" className="gm-link-button" onClick={() => setRun(null)}>
+            <button type="button" className="gm-link-button" onClick={backToStart}>
               {localized('Trocar região', 'Change region')}
             </button>
           </div>
@@ -1087,7 +1102,7 @@ export default function CareerPage() {
                       ? localized('Resultado copiado', 'Result copied')
                       : localized('Compartilhar', 'Share')}
                   </button>
-                  <button type="button" className="tb-button" onClick={() => setRun(null)}>
+                  <button type="button" className="tb-button" onClick={backToStart}>
                     <RotateCcw aria-hidden="true" />
                     {localized('Nova jornada', 'New journey')}
                   </button>
