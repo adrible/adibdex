@@ -580,16 +580,18 @@ export default function CareerPage() {
 
   // A new journey (or a change of region) brings the screen back to where it started.
   const [returning, setReturning] = useState(false);
-  /** Starting a journey brings the game's title to the top of the screen. */
+  /**
+   * Starting a journey, or coming back to the page in the middle of one, brings the game's title
+   * to the top of the screen.
+   */
   const pageRef = useRef<HTMLDivElement>(null);
-  const [entering, setEntering] = useState(false);
+  const [entering, setEntering] = useState(() => Boolean(current?.run));
   useLayoutEffect(() => {
-    if (!entering || !run) return;
+    if (!entering || !run || !data || !pageRef.current) return;
     setEntering(false);
-    const top = pageRef.current?.getBoundingClientRect().top;
-    if (top !== undefined)
-      window.scrollTo({ top: Math.max(0, window.scrollY + top - 8), behavior: 'instant' });
-  }, [entering, run]);
+    const top = pageRef.current.getBoundingClientRect().top;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 8), behavior: 'instant' });
+  }, [entering, run, data]);
   const backToStart = () => {
     setRun(null);
     setReturning(true);

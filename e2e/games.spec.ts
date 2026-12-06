@@ -109,6 +109,22 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
   await expect(page.locator('.gm-final')).toBeVisible();
 });
 
+test('Mestre Pokémon: coming back in the middle of a journey shows the game at the top', async ({
+  page,
+}) => {
+  await page.goto('/jogos/mestre-pokemon');
+  await page.getByRole('button', { name: 'Desafio do dia' }).click();
+  await page.locator('.gm-offer').first().click();
+  await page.goto('/jogos');
+  await page.getByRole('link', { name: /^Mestre Pokémon/ }).click();
+  await expect(page.locator('.gm-offer').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator('.gm-page').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBeLessThanOrEqual(8);
+});
+
 test('Mestre Pokémon Hard: regions unlock one by one, also by password', async ({ page }) => {
   await page.goto('/jogos/mestre-pokemon');
   await page.getByRole('radio', { name: 'Hard', exact: true }).click();
