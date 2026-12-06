@@ -65,10 +65,9 @@ import {
   HARD_ORDER,
   HARD_PASSWORDS,
   PERFECT_KEY,
-  PERFECT_PASSWORD,
   PERFECT_TEAM,
   hardPrevious,
-  normalizePassword,
+  isPerfectPassword,
   isHardOpen,
   redeemPassword,
   unlockAfter,
@@ -698,8 +697,8 @@ export default function CareerPage() {
     });
   };
 
-  const tryPassword = () => {
-    if (normalizePassword(password) === PERFECT_PASSWORD) {
+  const tryPassword = async () => {
+    if (await isPerfectPassword(password)) {
       saveState(PERFECT_KEY, true);
       setPassword('');
       setPasswordNote(

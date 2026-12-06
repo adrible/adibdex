@@ -67,7 +67,17 @@ export const normalizePassword = (text: string) =>
  * A cheat, as in the old games: the next free journey starts with a perfect team (Mega
  * Rayquaza, Mega Mewtwo X, Primal Kyogre, Primal Groudon, Mega Metagross and Eternatus).
  */
-export const PERFECT_PASSWORD = 'MESTRE';
+/** Only its SHA-256 is kept (letters and digits, uppercase), so reading the code won't tell it. */
+export const PERFECT_HASH = '1e65643e9e8ff3e6eee7dc1c584f100017e5a171d8c0fce1094e971614b8ef84';
+
+export async function sha256(text: string) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Whether a typed text is the special password (spaces, dashes and case don't matter). */
+export const isPerfectPassword = async (text: string) =>
+  (await sha256(normalizePassword(text).replace(/[^A-Z0-9]/g, ''))) === PERFECT_HASH;
 export const PERFECT_TEAM = [10079, 10043, 10077, 10078, 10076, 890];
 export const PERFECT_KEY = 'mestre:time-perfeito';
 

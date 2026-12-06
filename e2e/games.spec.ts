@@ -137,19 +137,6 @@ test('Mestre Pokémon Hard: regions unlock one by one, also by password', async 
   await expect(page.getByRole('button', { name: /Trocar opções/ })).toHaveCount(0);
 });
 
-test('Mestre Pokémon: the special password gives a perfect team once', async ({ page }) => {
-  await page.goto('/jogos/mestre-pokemon');
-  await page.getByLabel('Tenho uma senha').fill('mestre');
-  await page.getByRole('button', { name: 'Usar senha' }).click();
-  await expect(page.getByRole('status')).toContainText('time perfeito');
-  await page.getByRole('button', { name: 'Jogo livre' }).click();
-  await expect(page.locator('.gm-ball-team li.is-filled')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: 'Partir para a jornada' })).toBeVisible();
-  await page.getByRole('button', { name: 'Trocar região' }).click();
-  await page.getByRole('button', { name: 'Jogo livre' }).click();
-  await expect(page.locator('.gm-ball-team li.is-filled')).toHaveCount(0);
-});
-
 test('Mestre Pokémon: the Arceus battle opens only after beating Red in Hard', async ({ page }) => {
   await page.goto('/jogos/mestre-pokemon/monte-prateado/arceus');
   await expect(page).toHaveURL(/\/jogos\/mestre-pokemon\/$/);
