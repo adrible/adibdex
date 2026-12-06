@@ -10,7 +10,10 @@ import { normalizePassword } from './hard-progress';
  * strongest trainers of the games (lose once and it is over).
  */
 
-/** The strongest trainers, with a team of 6 from the games (ace last). */
+/**
+ * The tournament's 16: the champions of every region (and Red, the first one), with a team of
+ * 6 from the games (ace last), plus two of the most famous Elite Four members.
+ */
 export const MADNESS_TRAINERS: Trainer[] = [
   // Pokémon World Tournament, Champions tournament (Black 2/White 2).
   { name: 'Blue', team: [142, 103, 130, 65, 59, 68] },
@@ -21,27 +24,28 @@ export const MADNESS_TRAINERS: Trainer[] = [
   { name: 'Alder', team: [534, 579, 553, 609, 628, 637] },
   // Red on Mt. Silver (HeartGold/SoulSilver).
   { name: 'Red', team: [196, 143, 3, 6, 9, 25] },
-  // Champions and rivals of their own games.
+  // The other champions, with their teams from their own games.
   { name: 'Iris', team: [621, 567, 306, 131, 612, 635] },
   { name: 'Diantha', team: [701, 697, 699, 711, 706, 10051] },
-  { name: 'Kukui', team: [745, 38, 628, 462, 143, 727] },
+  { name: 'Hau', team: [26, 136, 128, 715, 740, 730] },
   { name: 'Leon', team: [681, 887, 612, 464, 812, 6] },
   { name: 'Geeta', team: [956, 673, 976, 713, 983, 970] },
   { name: 'Nemona', team: [745, 706, 982, 968, 908, 923] },
-  { name: 'N', team: [565, 584, 567, 571, 601, 644] },
-  { name: 'Volo', team: [442, 407, 468, 448, 445, 487] },
   { name: 'Kieran', team: [1019, 1018, 149, 727, 983, 1017] },
+  // Elite Four: Karen (HeartGold/SoulSilver) and Agatha (Kanto), completed with their type.
+  { name: 'Karen', team: [45, 94, 198, 248, 229, 197] },
+  { name: 'Agatha', team: [169, 24, 429, 623, 93, 94] },
 ];
 
 /**
- * About 4 offers in 10 are rare: legendary or mythical, Mega, Paradox/Ultra Beast or
- * pseudo-legendary (Dragonite, Tyranitar, Garchomp…).
+ * About 2 offers in 3 are special: legendary or mythical, Paradox/Ultra Beast, pseudo-legendary
+ * (Dragonite, Tyranitar, Garchomp…) or Mega; everyday Pokémon are only about 1 in 3.
  */
 export const MADNESS_SHARES: RareShares = {
-  legendary: 0.13,
+  legendary: 0.24,
   mega: 0.12,
-  paradox: 0.08,
-  pseudo: 0.07,
+  paradox: 0.15,
+  pseudo: 0.14,
 };
 
 /** Every fully evolved Pokémon and every Mega, as in Magnara. */
@@ -56,7 +60,7 @@ export const ROUNDS = 4;
  * How strong the trainers play against the player, from simulations (always keeping the
  * strongest offer): about 10% of drafts win the tournament. Each round is a bit harder.
  */
-export const MADNESS_STRENGTH = 1.22;
+export const MADNESS_STRENGTH = 1.3;
 const roundFactor = (round: number) => MADNESS_STRENGTH * (1 + 0.05 * round);
 
 /** One match of the bracket; the player is `null`. */

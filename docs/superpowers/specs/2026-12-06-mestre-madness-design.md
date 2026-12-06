@@ -22,13 +22,12 @@ mais fortes conhecidos num torneio mata-mata.
   próprio (escuro com detalhes dourados) e o nome. Libera ao vencer o Arceus (salvo no aparelho) ou com a senha
   `ARCEUS` no campo de senha (o campo passa a aparecer também no Normal para isso).
 - **Draft**: Pokémon finais de todas as regiões e Megas, sem trocas de opção. Raros com muito
-  mais chance: cerca de 4 em cada 10 opções são lendário/mítico, Mega, Paradoxo/Ultracriatura ou pseudo-lendário (pedido do Gabriel).
+  mais chance: cerca de 2 em cada 3 opções são lendário/mítico, Mega, Paradoxo/Ultracriatura ou pseudo-lendário; Pokémon comuns só cerca de 1 em 3 (pedido do Gabriel).
 - **Torneio**: 16 treinadores, chave sorteada pela semente; você entra no lugar de um deles.
   Quatro rodadas (oitavas, quartas, semifinal, final), mata-mata: perdeu, acabou. As outras
   partidas da chave também são simuladas (treinador contra treinador) e aparecem na chave.
-- **Treinadores** (times de 6 dos jogos; PWT para quem tem): Red, Blue, Lance, Steven, Wallace,
-  Cynthia, Alder, Iris, Diantha, Kukui, Leon, Geeta, Nemona, N, Volo e Kieran (lista pode
-  mudar se faltar dado).
+- **Treinadores** (times de 6 dos jogos; PWT para quem tem; pedido do Gabriel: principalmente campeões e alguns Elite Four famosos): os campeões Red, Blue, Lance, Steven, Wallace,
+  Cynthia, Alder, Iris, Diantha, Hau, Leon, Geeta, Nemona e Kieran, mais Karen e Agatha da Elite Four.
 - **Força**: acima do Hard, calibrada por simulação para cerca de 10% dos drafts (escolhendo
   sempre a opção mais forte) vencerem o torneio, já que os drafts do Madness são fortes.
 - **Tela**: chave do torneio preenchendo rodada a rodada, na mesma velocidade/automático do

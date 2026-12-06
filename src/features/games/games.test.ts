@@ -722,18 +722,22 @@ describe('Mestre Pokémon Madness', () => {
     expect(madnessBracket('m-1')).toEqual(bracket);
   });
 
-  it('offers rare Pokémon about 1 time in 3, pseudo-legendaries too', () => {
+  it('offers special Pokémon about 2 times in 3, everyday ones about 1 in 3', () => {
     const pool = madnessPool(data);
     const shown = Array.from({ length: 300 }, (_, i) => madnessOffers(pool, `r${i}`, 0, [])).flat();
-    const rare = shown.filter((m) =>
-      ['legendary', 'mythical', 'mega-form', 'paradox', 'ultra-beast'].some((f) =>
-        m.flags.includes(f),
-      ),
-    ).length;
-    expect(rare / shown.length).toBeGreaterThan(0.25);
-    expect(rare / shown.length).toBeLessThan(0.45);
-    const pseudo = shown.filter((m) => m.flags.includes('pseudo')).length;
-    expect(pseudo / shown.length).toBeGreaterThan(0.05);
+    const share = (flags: string[]) =>
+      shown.filter((m) => flags.some((f) => m.flags.includes(f))).length / shown.length;
+    const special = share([
+      'legendary',
+      'mythical',
+      'mega-form',
+      'paradox',
+      'ultra-beast',
+      'pseudo',
+    ]);
+    expect(1 - special).toBeGreaterThan(0.25);
+    expect(1 - special).toBeLessThan(0.42);
+    expect(share(['pseudo'])).toBeGreaterThan(0.1);
   });
 
   it('plays a knockout: rounds halve, the player stops at the first loss', () => {
