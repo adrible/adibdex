@@ -18,6 +18,19 @@ export interface WhoRound {
 }
 
 /**
+ * Today's saved round, if any, even when the rules changed during the day (a new release can pick
+ * another daily answer): nobody loses a game in progress. Otherwise a new round.
+ */
+export function restoreRound(
+  saved: WhoRound | null,
+  daily: GameMon,
+  byId: Map<number, GameMon> | undefined,
+): WhoRound {
+  if (saved && byId?.has(saved.target)) return saved;
+  return { target: daily.id, guesses: [], done: false, won: false };
+}
+
+/**
  * The round of "Quem é esse Pokémon?" or Dailymon: today's challenge (saved on this device) or a
  * free round after it (not saved). Changing the Pokédex loads that Pokédex's saved round.
  */
@@ -35,19 +48,14 @@ export function useWhoRound(mode: WhoMode, scope: Scope) {
   const [round, setRound] = useState<WhoRound | null>(null);
   useEffect(() => {
     if (!daily) return;
-    const saved = loadState<WhoRound>(key);
-    setRound(
-      saved && saved.target === daily.id
-        ? saved
-        : { target: daily.id, guesses: [], done: false, won: false },
-    );
+    setRound(restoreRound(loadState<WhoRound>(key), daily, data?.byId));
     setFree(null);
-  }, [daily, key]);
+  }, [daily, key, data]);
   useEffect(() => {
     if (round) saveState(key, round);
   }, [round, key]);
 
-  const pool = useMemo(() => (data ? poolFor(data, scope) : []), [data, scope]);
+  const pool = useMemo(() => (data ? poolFor(data, scope, mode) : []), [data, scope, mode]);
   const current = free ?? round;
   const target: GameMon | undefined = current ? data?.byId.get(current.target) : undefined;
   const guessed = (current?.guesses ?? [])

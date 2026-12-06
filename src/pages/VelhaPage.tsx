@@ -3,7 +3,7 @@ import { Circle, Flag, RotateCcw, SkipForward, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
-import { ConditionBadge } from '@/components/games/ConditionBadge';
+import { ConditionBadge, ConditionRules } from '@/components/games/ConditionBadge';
 import { GuessInput } from '@/components/games/GuessInput';
 import { localized } from '@/lib/language';
 import { monName, spriteUrl, useGamesData, type GameMon } from '@/features/games/data';
@@ -236,8 +236,11 @@ export default function VelhaPage() {
               <span aria-hidden="true">×</span>
               <ConditionBadge condition={puzzle.cols[selected % 3]} />
             </h3>
+            <ConditionRules
+              conditions={[puzzle.rows[Math.floor(selected / 3)], puzzle.cols[selected % 3]]}
+            />
             <GuessInput
-              pool={data.pokemon}
+              pool={data.grid}
               used={used}
               onPick={play}
               placeholder={localized(

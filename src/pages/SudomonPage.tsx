@@ -4,7 +4,7 @@ import { PokedexFrame } from '@/components/PokedexFrame';
 import { GameGuide } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { AnswerList } from '@/components/games/AnswerList';
-import { ConditionBadge } from '@/components/games/ConditionBadge';
+import { ConditionBadge, ConditionRules } from '@/components/games/ConditionBadge';
 import { GuessInput } from '@/components/games/GuessInput';
 import { localized } from '@/lib/language';
 import { monName, spriteUrl, useGamesData, type GameMon } from '@/features/games/data';
@@ -190,12 +190,12 @@ export default function SudomonPage() {
         <p className="tb-note">
           {mode === 'hard'
             ? localized(
-                'Difícil: entram habilidades, cor, peso, altura, atributos e grupos especiais.',
-                'Hard: abilities, color, weight, height, stats and special groups too.',
+                'Difícil: entram habilidades, cor, peso, altura, atributos, Gigantamax, evolução com item ou ramificada e grupos especiais.',
+                'Hard: abilities, color, weight, height, stats, Gigantamax, item or branched evolution and special groups too.',
               )
             : localized(
-                'Escolha um quadrado e diga um Pokémon que cumpra a linha e a coluna. Cada Pokémon vale uma vez; formas regionais contam como Pokémon próprios.',
-                'Pick a square and name a Pokémon that meets its row and column. Each Pokémon counts once; regional forms count as their own.',
+                'Escolha um quadrado e diga um Pokémon que cumpra a linha e a coluna. Cada Pokémon vale uma vez; formas regionais, Megas e Gigantamax contam como Pokémon próprios.',
+                'Pick a square and name a Pokémon that meets its row and column. Each Pokémon counts once; regional forms, Megas and Gigantamax count as their own.',
               )}
         </p>
 
@@ -251,7 +251,8 @@ export default function SudomonPage() {
               <span aria-hidden="true">×</span>
               <ConditionBadge condition={selectedCol} />
             </h3>
-            <GuessInput pool={data.pokemon} used={used} onPick={guess} autoFocus />
+            <ConditionRules conditions={[selectedRow, selectedCol]} />
+            <GuessInput pool={data.grid} used={used} onPick={guess} autoFocus />
             {miss !== null && (
               <p className="tb-bad gm-miss" role="status">
                 {localized('Não cumpre as duas condições.', 'It does not meet both conditions.')}
@@ -304,7 +305,7 @@ export default function SudomonPage() {
                 </h4>
                 <AnswerList
                   list={answers(
-                    data.pokemon,
+                    data.grid,
                     puzzle.rows[Math.floor(showAnswers / 3)],
                     puzzle.cols[showAnswers % 3],
                   )}

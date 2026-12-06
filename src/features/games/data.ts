@@ -18,7 +18,14 @@ export interface GameMon {
   stage: number;
   final: boolean;
   evolves: boolean;
+  /** How it is reached from its pre-evolution (empty for a first stage). */
+  evolvedBy: EvolutionMethod[];
+  /** Its family splits somewhere (Eevee, Oddish, Slowpoke…). */
+  branched: boolean;
+  /** Roles ("legendary", "starter"…) and, for forms, "regional-form", "mega-form" (Megas and
+   * Primal forms), "primal" and "gmax-form". */
   flags: string[];
+  /** The species has a Mega Evolution / a Gigantamax form (false on the forms themselves). */
   mega: boolean;
   gmax: boolean;
   /** Decimeters and hectograms, like PokeAPI. */
@@ -30,19 +37,14 @@ export interface GameMon {
   fame: number;
 }
 
-/** A Mega Evolution (or Primal form): only Mestre Pokémon offers them. */
-export interface MegaForm {
-  id: number;
-  baseId: number;
-  label: string;
-  types: string[];
-  bst: number;
-}
+export type EvolutionMethod = 'level' | 'stone' | 'trade' | 'friendship' | 'item' | 'other';
 
 export interface GamesData {
   abilities: Record<string, string>;
+  /** Species and regional forms. */
   pokemon: GameMon[];
-  megas?: MegaForm[];
+  /** Mega Evolutions, Primal forms and Gigantamax, with their base Pokémon's region and roles. */
+  forms?: GameMon[];
 }
 
 export type Region =
@@ -85,37 +87,22 @@ export const REGION_LABELS: Record<Region, string> = {
 
 export interface GamesIndex extends GamesData {
   byId: Map<number, GameMon>;
-  /** Base species only (no regional forms). */
+  /** Base species only (no forms). */
   species: GameMon[];
-  /** Mega Evolutions and Primal forms, built on their base Pokémon. */
+  /** Every answer of the grids: species, regional forms, Megas, Primal forms and Gigantamax. */
+  grid: GameMon[];
+  /** Mega Evolutions and Primal forms (Mestre Pokémon offers them). */
   megaForms: GameMon[];
 }
 
 export function indexGames(data: GamesData): GamesIndex {
-  const byId = new Map(data.pokemon.map((p) => [p.id, p]));
-  // Megas look like their base Pokémon (region, generation, fame) with their own types and
-  // stats; they are only in byId and megaForms, never in the grids' pools.
-  const megaForms: GameMon[] = [];
-  for (const mega of data.megas ?? []) {
-    const base = byId.get(mega.baseId);
-    if (!base) continue;
-    megaForms.push({
-      ...base,
-      id: mega.id,
-      name: `${base.name}-mega`,
-      label: mega.label,
-      types: mega.types,
-      bst: mega.bst,
-      final: true,
-      evolves: false,
-      flags: [...base.flags, 'mega-form'],
-    });
-  }
-  for (const mega of megaForms) byId.set(mega.id, mega);
+  const forms = data.forms ?? [];
+  const grid = [...data.pokemon, ...forms];
   return {
     ...data,
-    byId,
-    megaForms,
+    byId: new Map(grid.map((p) => [p.id, p])),
+    grid,
+    megaForms: forms.filter((m) => m.flags.includes('mega-form')),
     species: data.pokemon.filter((p) => !p.flags.includes('regional-form')),
   };
 }
@@ -134,14 +121,16 @@ export function useGamesData() {
 
 /** "Mr. Mime"; regional forms like the Pokédex: "Raichu de Alola" / "Alola Raichu". */
 export const monName = (mon: GameMon) =>
-  mon.flags.includes('mega-form')
-    ? mon.label
-    : mon.flags.includes('regional-form')
-      ? localized(
-          `${mon.label} de ${REGION_LABELS[mon.region]}`,
-          `${REGION_LABELS[mon.region]} ${mon.label}`,
-        )
-      : mon.label;
+  mon.flags.includes('gmax-form')
+    ? localized(mon.label.replace(/^Gigantamax (\S+)/, '$1 Gigantamax'), mon.label)
+    : mon.flags.includes('mega-form')
+      ? mon.label
+      : mon.flags.includes('regional-form')
+        ? localized(
+            `${mon.label} de ${REGION_LABELS[mon.region]}`,
+            `${REGION_LABELS[mon.region]} ${mon.label}`,
+          )
+        : mon.label;
 
 const searchKey = (text: string) => normalizeSearch(text).replace(/[^a-z0-9 ]/g, '');
 

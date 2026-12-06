@@ -1,6 +1,12 @@
 import { localized } from '@/lib/language';
 import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
-import { REGIONS, REGION_LABELS, type GameMon, type GamesIndex } from './data';
+import {
+  REGIONS,
+  REGION_LABELS,
+  type EvolutionMethod,
+  type GameMon,
+  type GamesIndex,
+} from './data';
 import { seededRandom } from './daily';
 
 /*
@@ -17,6 +23,8 @@ export interface Condition {
   /** Conditions of the same kind never cross (two regions can't both hold). */
   kind: string;
   label: string;
+  /** The whole rule in a sentence, for hints and the chosen square. */
+  description: string;
   /** Short label for the share text and small screens. */
   short?: string;
   hard?: boolean;
@@ -61,11 +69,31 @@ const TYPES = [
   'fairy',
 ];
 
-const flag =
-  (name: string): Condition['test'] =>
-  (mon) =>
-    mon.flags.includes(name);
 const fixed = (value: number) => () => value;
+
+const has = (name: string) => (mon: GameMon) => mon.flags.includes(name);
+const evolvedBy = (method: EvolutionMethod) => (mon: GameMon) => mon.evolvedBy.includes(method);
+const isMega = (mon: GameMon) => mon.flags.includes('mega-form') && !mon.flags.includes('primal');
+/** A Mega or Gigantamax answer is a little harder to recall than its base Pokémon. */
+const formBonus = (mon: GameMon) =>
+  mon.flags.includes('mega-form') || mon.flags.includes('gmax-form') ? 0.15 : 0;
+
+const special = (
+  id: string,
+  pt: [string, string],
+  en: [string, string],
+  test: Condition['test'],
+  obscurity: number,
+  extra: Partial<Condition> = {},
+): Condition => ({
+  id: `flag:${id}`,
+  kind: 'legendary',
+  label: localized(pt[0], en[0]),
+  description: localized(pt[1], en[1]),
+  test,
+  obscurity: fixed(obscurity),
+  ...extra,
+});
 
 export function buildConditions(data: GamesIndex): Condition[] {
   const list: Condition[] = [];
@@ -75,9 +103,10 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'type',
       label: typeLabel(t),
       short: typeLabel(t),
+      description: localized(`Tem o tipo ${typeLabel(t)}`, `Has the ${typeLabel(t)} type`),
       test: (m) => m.types.includes(t),
       // A secondary type is easier to forget than the main one.
-      obscurity: (m) => (m.types[0] === t ? 0 : 0.3),
+      obscurity: (m) => (m.types[0] === t ? 0 : 0.3) + formBonus(m),
     });
   for (const r of REGIONS)
     list.push({
@@ -85,14 +114,22 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'region',
       label: REGION_LABELS[r],
       short: REGION_LABELS[r],
+      description: localized(
+        `É de ${REGION_LABELS[r]} (formas regionais contam na região da forma)`,
+        `Comes from ${REGION_LABELS[r]} (regional forms count in their form's region)`,
+      ),
       test: (m) => m.region === r,
-      obscurity: (m) => (m.flags.includes('regional-form') ? 0.4 : 0),
+      obscurity: (m) => (m.flags.includes('regional-form') ? 0.4 : 0) + formBonus(m),
     });
   list.push(
     {
       id: 'stage:single',
       kind: 'stage',
       label: localized('Não evolui', 'Does not evolve'),
+      description: localized(
+        'Não evolui nem vem de outro Pokémon',
+        'Neither evolves nor comes from another Pokémon',
+      ),
       test: (m) => !m.evolves,
       obscurity: fixed(0.1),
     },
@@ -100,6 +137,10 @@ export function buildConditions(data: GamesIndex): Condition[] {
       id: 'stage:first',
       kind: 'stage',
       label: localized('Básico que evolui', 'Basic that evolves'),
+      description: localized(
+        'Primeiro estágio de uma família que evolui',
+        'First stage of a family that evolves',
+      ),
       test: (m) => m.stage === 1 && !m.final,
       obscurity: fixed(0.05),
     },
@@ -107,6 +148,10 @@ export function buildConditions(data: GamesIndex): Condition[] {
       id: 'stage:final',
       kind: 'stage',
       label: localized('Evolução final', 'Final evolution'),
+      description: localized(
+        'Último estágio de uma família que evolui',
+        'Last stage of a family that evolves',
+      ),
       test: (m) => m.final && m.stage > 1,
       obscurity: fixed(0.05),
     },
@@ -114,48 +159,109 @@ export function buildConditions(data: GamesIndex): Condition[] {
       id: 'stage:middle',
       kind: 'stage',
       label: localized('Estágio do meio', 'Middle stage'),
+      description: localized(
+        'Já evoluiu uma vez e ainda evolui de novo',
+        'Has evolved once and still evolves again',
+      ),
       test: (m) => m.stage === 2 && !m.final,
       obscurity: fixed(0.15),
     },
     {
-      id: 'flag:legendary',
-      kind: 'legendary',
-      label: localized('Lendário', 'Legendary'),
-      test: flag('legendary'),
+      id: 'stage:nfe',
+      kind: 'stage',
+      label: localized('Ainda evolui', 'Not fully evolved'),
+      description: localized(
+        'Ainda pode evoluir (não é o último estágio)',
+        'Can still evolve (not the last stage)',
+      ),
+      test: (m) => !m.final,
       obscurity: fixed(0.05),
     },
     {
-      id: 'flag:mythical',
-      kind: 'legendary',
-      label: localized('Mítico', 'Mythical'),
-      test: flag('mythical'),
-      obscurity: fixed(0.1),
+      id: 'evo:stone',
+      kind: 'evolution',
+      label: localized('Evoluiu por pedra', 'Evolved by stone'),
+      description: localized(
+        'Chega a esse estágio com uma pedra evolutiva (Pedra do Fogo, da Lua…)',
+        'Reached with an evolution stone (Fire Stone, Moon Stone…)',
+      ),
+      test: evolvedBy('stone'),
+      obscurity: fixed(0.2),
     },
+    {
+      id: 'evo:trade',
+      kind: 'evolution',
+      label: localized('Evoluiu por troca', 'Evolved by trade'),
+      description: localized(
+        'Chega a esse estágio ao ser trocado (com ou sem item)',
+        'Reached by being traded (with or without an item)',
+      ),
+      test: evolvedBy('trade'),
+      obscurity: fixed(0.2),
+    },
+    {
+      id: 'evo:friendship',
+      kind: 'evolution',
+      label: localized('Evoluiu por amizade', 'Evolved by friendship'),
+      description: localized(
+        'Chega a esse estágio com amizade alta',
+        'Reached with high friendship',
+      ),
+      test: evolvedBy('friendship'),
+      obscurity: fixed(0.25),
+    },
+    special(
+      'legendary',
+      ['Lendário', 'Pokémon lendário'],
+      ['Legendary', 'Legendary Pokémon'],
+      has('legendary'),
+      0.05,
+    ),
+    special(
+      'mythical',
+      ['Mítico', 'Pokémon mítico'],
+      ['Mythical', 'Mythical Pokémon'],
+      has('mythical'),
+      0.1,
+    ),
     {
       id: 'flag:starter',
       kind: 'starter',
       label: localized('Inicial', 'Starter'),
-      test: flag('starter'),
+      description: localized(
+        'Inicial de uma região ou uma das suas evoluções',
+        "A region's starter or one of its evolutions",
+      ),
+      test: has('starter'),
       obscurity: (m) => (m.stage === 2 ? 0.15 : 0),
     },
     {
       id: 'flag:regional-form',
       kind: 'form',
       label: localized('Forma regional', 'Regional form'),
-      test: flag('regional-form'),
+      description: localized(
+        'Forma regional (de Alola, Galar, Hisui ou Paldea)',
+        'Regional form (Alolan, Galarian, Hisuian or Paldean)',
+      ),
+      test: has('regional-form'),
       obscurity: fixed(0.1),
     },
     {
       id: 'mega',
-      kind: 'mega',
-      label: localized('Mega', 'Mega'),
-      test: (m) => m.mega,
-      obscurity: (m) => (m.final ? 0.1 : 0.2),
+      kind: 'form',
+      label: localized('Mega Evolução', 'Mega Evolution'),
+      description: localized(
+        'Uma Mega Evolução (Mega Charizard X…); formas Primais não contam',
+        'A Mega Evolution (Mega Charizard X…); Primal forms do not count',
+      ),
+      test: isMega,
+      obscurity: fixed(0.2),
     },
     {
       id: 'mono',
       kind: 'typing',
       label: localized('Tipo único', 'Single type'),
+      description: localized('Tem um tipo só', 'Has a single type'),
       test: (m) => m.types.length === 1,
       obscurity: fixed(0.1),
     },
@@ -163,63 +269,96 @@ export function buildConditions(data: GamesIndex): Condition[] {
       id: 'dual',
       kind: 'typing',
       label: localized('Dois tipos', 'Two types'),
+      description: localized('Tem dois tipos', 'Has two types'),
       test: (m) => m.types.length === 2,
       obscurity: fixed(0.05),
     },
     // Hard mode.
     {
       id: 'gmax',
-      kind: 'mega',
+      kind: 'form',
       hard: true,
       label: localized('Gigantamax', 'Gigantamax'),
-      test: (m) => m.gmax,
+      description: localized(
+        'Uma forma Gigantamax (Charizard Gigantamax…)',
+        'A Gigantamax form (Gigantamax Charizard…)',
+      ),
+      test: has('gmax-form'),
       obscurity: fixed(0.3),
     },
     {
-      id: 'flag:pseudo',
-      kind: 'legendary',
+      id: 'evo:item',
+      kind: 'evolution',
       hard: true,
-      label: localized('Pseudolendário', 'Pseudo legendary'),
-      test: flag('pseudo'),
-      obscurity: fixed(0.2),
+      label: localized('Evoluiu com item', 'Evolved by item'),
+      description: localized(
+        'Chega a esse estágio com um item que não é pedra (segurando ou usando)',
+        'Reached with an item other than a stone (held or used)',
+      ),
+      test: evolvedBy('item'),
+      obscurity: fixed(0.35),
     },
     {
-      id: 'flag:fossil',
-      kind: 'legendary',
+      id: 'evo:branched',
+      kind: 'evolution',
       hard: true,
-      label: localized('Fóssil', 'Fossil'),
-      test: flag('fossil'),
-      obscurity: fixed(0.25),
+      label: localized('Evolução ramificada', 'Branched evolution'),
+      description: localized(
+        'A família se divide em mais de um caminho (Eevee, Oddish…)',
+        'The family splits into more than one path (Eevee, Oddish…)',
+      ),
+      test: (m) => m.branched,
+      obscurity: fixed(0.3),
     },
-    {
-      id: 'flag:ultra-beast',
-      kind: 'legendary',
-      hard: true,
-      label: localized('Ultracriatura', 'Ultra Beast'),
-      test: flag('ultra-beast'),
-      obscurity: fixed(0.2),
-    },
-    {
-      id: 'flag:paradox',
-      kind: 'legendary',
-      hard: true,
-      label: localized('Paradoxo', 'Paradox'),
-      test: flag('paradox'),
-      obscurity: fixed(0.2),
-    },
-    {
-      id: 'flag:baby',
-      kind: 'legendary',
-      hard: true,
-      label: localized('Bebê', 'Baby'),
-      test: flag('baby'),
-      obscurity: fixed(0.25),
-    },
+    special(
+      'pseudo',
+      ['Pseudolendário', 'Família com atributos 600 que não é lendária (Dragonite, Garchomp…)'],
+      ['Pseudo legendary', 'Non-legendary family with 600 stats (Dragonite, Garchomp…)'],
+      has('pseudo'),
+      0.2,
+      { hard: true },
+    ),
+    special(
+      'fossil',
+      ['Fóssil', 'Revivido de um fóssil, ou sua evolução'],
+      ['Fossil', 'Revived from a fossil, or its evolution'],
+      has('fossil'),
+      0.25,
+      { hard: true },
+    ),
+    special(
+      'ultra-beast',
+      ['Ultracriatura', 'Uma das Ultracriaturas'],
+      ['Ultra Beast', 'One of the Ultra Beasts'],
+      has('ultra-beast'),
+      0.2,
+      { hard: true },
+    ),
+    special(
+      'paradox',
+      ['Paradoxo', 'Pokémon Paradoxo (do passado ou do futuro)'],
+      ['Paradox', 'Paradox Pokémon (ancient or future)'],
+      has('paradox'),
+      0.2,
+      { hard: true },
+    ),
+    special(
+      'baby',
+      ['Bebê', 'Pokémon bebê (como Pichu)'],
+      ['Baby', 'Baby Pokémon (like Pichu)'],
+      has('baby'),
+      0.25,
+      { hard: true },
+    ),
     {
       id: 'bst:600',
       kind: 'bst',
       hard: true,
       label: localized('Atributos 600+', 'Stats 600+'),
+      description: localized(
+        'Soma dos atributos base de 600 ou mais',
+        'Base stat total of 600 or more',
+      ),
       test: (m) => m.bst >= 600,
       obscurity: fixed(0.25),
     },
@@ -228,6 +367,10 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'bst',
       hard: true,
       label: localized('Atributos até 300', 'Stats up to 300'),
+      description: localized(
+        'Soma dos atributos base de até 300',
+        'Base stat total of 300 or less',
+      ),
       test: (m) => m.bst <= 300,
       obscurity: fixed(0.35),
     },
@@ -236,6 +379,7 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'weight',
       hard: true,
       label: '100 kg+',
+      description: localized('Pesa 100 kg ou mais', 'Weighs 100 kg or more'),
       test: (m) => m.weight >= 1000,
       obscurity: fixed(0.4),
     },
@@ -244,6 +388,7 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'weight',
       hard: true,
       label: localized('Até 1 kg', 'Up to 1 kg'),
+      description: localized('Pesa até 1 kg', 'Weighs 1 kg or less'),
       test: (m) => m.weight <= 10,
       obscurity: fixed(0.45),
     },
@@ -252,6 +397,7 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'height',
       hard: true,
       label: '2 m+',
+      description: localized('Mede 2 m ou mais', 'Is 2 m tall or more'),
       test: (m) => m.height >= 20,
       obscurity: fixed(0.4),
     },
@@ -260,6 +406,7 @@ export function buildConditions(data: GamesIndex): Condition[] {
       kind: 'height',
       hard: true,
       label: localized('Até 30 cm', 'Up to 30 cm'),
+      description: localized('Mede até 30 cm', 'Is 30 cm tall or less'),
       test: (m) => m.height <= 3,
       obscurity: fixed(0.45),
     },
@@ -271,6 +418,10 @@ export function buildConditions(data: GamesIndex): Condition[] {
       hard: true,
       label: localized(`Cor: ${label[0]}`, `Color: ${label[1]}`),
       short: localized(label[0], label[1]),
+      description: localized(
+        `A cor da Pokédex é ${label[0].toLowerCase()}`,
+        `Its Pokédex color is ${label[1].toLowerCase()}`,
+      ),
       test: (m) => m.color === color,
       obscurity: fixed(0.35),
     });
@@ -280,16 +431,22 @@ export function buildConditions(data: GamesIndex): Condition[] {
     for (const a of new Set([...mon.abilities, mon.hidden].filter(Boolean) as string[]))
       holders.set(a, (holders.get(a) ?? 0) + 1);
   for (const [ability, count] of holders)
-    if (count >= 10 && count <= 45)
+    if (count >= 10 && count <= 45) {
+      const name = data.abilities[ability] ?? ability;
       list.push({
         id: `ability:${ability}`,
         kind: 'ability',
         hard: true,
-        label: data.abilities[ability] ?? ability,
-        short: data.abilities[ability] ?? ability,
+        label: name,
+        short: name,
+        description: localized(
+          `Pode ter a habilidade ${name} (oculta também vale)`,
+          `Can have the ${name} ability (hidden counts too)`,
+        ),
         test: (m) => m.abilities.includes(ability) || m.hidden === ability,
         obscurity: (m) => (m.hidden === ability && !m.abilities.includes(ability) ? 0.55 : 0.2),
       });
+    }
   return list;
 }
 
@@ -339,7 +496,7 @@ export function buildPuzzle(data: GamesIndex, mode: SudomonMode, seed: string): 
     if (!cache.has(key))
       cache.set(
         key,
-        data.pokemon.filter((m) => a.test(m) && b.test(m)),
+        data.grid.filter((m) => a.test(m) && b.test(m)),
       );
     return cache.get(key)!;
   };

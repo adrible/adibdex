@@ -56,7 +56,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Desafios diários feitos na AdibDex',
           paragraphs: [
-            'Os jogos usam a mesma base de dados da Pokédex: tipos, habilidades, regiões, estágios de evolução, altura, peso e cor de mais de mil Pokémon e formas regionais. Cada um testa uma coisa diferente: memória de tipos e habilidades, reconhecer silhuetas, deduzir pelas pistas ou montar um time que aguente uma liga inteira.',
+            'Os jogos usam a mesma base de dados da Pokédex: tipos, habilidades, regiões, estágios e formas de evolução, altura, peso e cor de mais de mil Pokémon, formas regionais, Megas e Gigantamax. Cada um testa uma coisa diferente: memória de tipos e habilidades, reconhecer silhuetas, deduzir pelas pistas ou montar um time que aguente uma liga inteira.',
             DAILY_PT,
           ],
           list: [
@@ -83,7 +83,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Daily challenges made by AdibDex',
           paragraphs: [
-            'The games use the same data as the Pokédex: types, abilities, regions, evolution stages, height, weight and color of over a thousand Pokémon and regional forms. Each one tests something different: memory of types and abilities, recognizing silhouettes, deducing from clues or building a team that survives a whole league.',
+            'The games use the same data as the Pokédex: types, abilities, regions, evolution stages and methods, height, weight and color of over a thousand Pokémon, regional forms, Megas and Gigantamax. Each one tests something different: memory of types and abilities, recognizing silhouettes, deducing from clues or building a team that survives a whole league.',
             DAILY_EN,
           ],
           list: [
@@ -113,13 +113,14 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Regras',
           paragraphs: [
             'Cada linha e cada coluna da grade têm uma condição, como “tipo Fogo”, “de Kanto” ou “Pokémon inicial”. Escolha um quadrado e diga um Pokémon que cumpra a condição da linha e a da coluna ao mesmo tempo.',
-            'São 9 palpites para 9 quadrados: um palpite errado também gasta uma tentativa. Cada Pokémon só pode ser usado uma vez na grade, e as formas regionais contam como Pokémon próprios (Vulpix e Vulpix de Alola são respostas diferentes).',
+            'São 9 palpites para 9 quadrados: um palpite errado também gasta uma tentativa. Cada Pokémon só pode ser usado uma vez na grade, e as formas contam como Pokémon próprios: Vulpix e Vulpix de Alola, Charizard, Mega Charizard X e Charizard Gigantamax são respostas diferentes, cada uma com os seus tipos. Megas e Gigantamax mantêm a região, a evolução e a categoria do Pokémon base.',
+            'Cada bloco de condição diz o que pede (tipo, região, evolução, categoria…) e, ao passar o mouse ou escolher o quadrado, mostra a regra completa. As condições de evolução valem para como o Pokémon chegou àquele estágio: Raichu “evoluiu por pedra”, Alakazam “por troca”. A condição Mega Evolução não aceita formas Primais.',
           ],
         },
         {
           heading: 'Modos normal e difícil',
           paragraphs: [
-            'No modo normal, as condições são tipos, regiões, estágios de evolução e grupos fáceis de lembrar. No difícil, entram também habilidades, cor, peso, altura, atributos base e grupos especiais, como lendários, Ultracriaturas e Pokémon Paradoxo.',
+            'No modo normal, as condições são tipos, regiões, estágios e formas de evolução (pedra, troca, amizade), Mega Evolução e grupos fáceis de lembrar. No difícil, entram também habilidades, cor, peso, altura, atributos base, Gigantamax, evolução com item, evolução ramificada e grupos especiais, como Ultracriaturas e Pokémon Paradoxo.',
           ],
         },
         {
@@ -139,13 +140,14 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Rules',
           paragraphs: [
             'Each row and each column of the grid has a condition, such as “Fire type”, “from Kanto” or “starter Pokémon”. Pick a square and name a Pokémon that meets the row and the column at the same time.',
-            'You have 9 guesses for 9 squares: a wrong guess also uses up a try. Each Pokémon counts only once on the grid, and regional forms count as their own Pokémon (Vulpix and Alolan Vulpix are different answers).',
+            'You have 9 guesses for 9 squares: a wrong guess also uses up a try. Each Pokémon counts only once on the grid, and forms count as their own Pokémon: Vulpix and Alolan Vulpix, Charizard, Mega Charizard X and Gigantamax Charizard are different answers, each with its own types. Megas and Gigantamax keep their base Pokémon’s region, evolution and category.',
+            'Each condition block says what it asks for (type, region, evolution, category…) and shows the full rule when you hover it or pick the square. Evolution conditions are about how the Pokémon reached that stage: Raichu “evolved by stone”, Alakazam “by trade”. The Mega Evolution condition does not accept Primal forms.',
           ],
         },
         {
           heading: 'Normal and hard modes',
           paragraphs: [
-            'In normal mode, conditions are types, regions, evolution stages and easy-to-remember groups. Hard mode adds abilities, color, weight, height, base stats and special groups, such as legendaries, Ultra Beasts and Paradox Pokémon.',
+            'In normal mode, conditions are types, regions, evolution stages and methods (stone, trade, friendship), Mega Evolution and easy-to-remember groups. Hard mode adds abilities, color, weight, height, base stats, Gigantamax, evolution by item, branched evolution and special groups, such as Ultra Beasts and Paradox Pokémon.',
           ],
         },
         {
@@ -254,14 +256,16 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
           list: [
             'Tipos: verde se o tipo está certo, amarelo se o tipo existe mas na outra posição.',
-            'Região: se errou, uma seta diz se a região do secreto é mais nova ou mais antiga.',
-            'Estágio de evolução, altura, peso e número da Pokédex: uma seta indica se o secreto é maior ou menor.',
+            'Região: se errou, uma seta diz se a região do secreto é mais nova ou mais antiga. Formas regionais contam na região da forma (Raichu de Alola é de Alola).',
+            'Evoluiu por: como o Pokémon chegou a esse estágio (nível, pedra, troca, amizade, item ou outro). Amarelo se uma das formas coincide.',
+            'Categoria: lendário, mítico, Ultracriatura, Paradoxo, pseudolendário, inicial, fóssil, bebê ou comum.',
+            'Estágio de evolução, altura e peso: uma seta indica se o secreto é maior ou menor.',
           ],
         },
         {
           heading: 'Estratégia',
           paragraphs: [
-            'Os primeiros palpites servem para cortar possibilidades: um Pokémon de tipo duplo e número no meio da Pokédex dá muita informação. Depois, use as setas de número, altura e peso para fechar o cerco.',
+            'Os primeiros palpites servem para cortar possibilidades: um Pokémon de tipo duplo de uma região do meio dá muita informação. Depois, use a categoria, a evolução e as setas de altura e peso para fechar o cerco.',
             'Como no Quem é esse Pokémon?, dá para jogar com a Pokédex Nacional ou com uma região só, e cada escolha tem o seu Pokémon do dia.',
           ],
         },
@@ -278,14 +282,16 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
           list: [
             'Types: green if the type is right, yellow if it exists but in the other slot.',
-            "Region: if wrong, an arrow tells whether the secret one's region is newer or older.",
-            'Evolution stage, height, weight and Pokédex number: an arrow tells whether the secret one is higher or lower.',
+            "Region: if wrong, an arrow tells whether the secret one's region is newer or older. Regional forms count in their form's region (Alolan Raichu is from Alola).",
+            'Evolved by: how the Pokémon reached its stage (level, stone, trade, friendship, item or other). Yellow if one of the ways matches.',
+            'Category: legendary, mythical, Ultra Beast, Paradox, pseudo legendary, starter, fossil, baby or common.',
+            'Evolution stage, height and weight: an arrow tells whether the secret one is higher or lower.',
           ],
         },
         {
           heading: 'Strategy',
           paragraphs: [
-            'The first guesses are for ruling things out: a dual-type Pokémon with a number in the middle of the Pokédex gives a lot of information. Then use the number, height and weight arrows to close in.',
+            'The first guesses are for ruling things out: a dual-type Pokémon from a middle region gives a lot of information. Then use the category, the evolution and the height and weight arrows to close in.',
             "As in Who's That Pokémon?, you can play with the National Pokédex or a single region, and each choice has its own Pokémon of the day.",
           ],
         },
