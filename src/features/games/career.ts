@@ -1,6 +1,7 @@
 import { typeMultiplier } from '@/lib/type-effectiveness';
 import type { GameMon, GamesIndex } from './data';
 import { seededRandom } from './daily';
+import { hardLeague } from './career-hard';
 import {
   LEAGUES,
   MAGNARA_ROTATION,
@@ -18,8 +19,11 @@ import {
 export const TEAM_SIZE = 6;
 export const OFFERS = 3;
 export const REROLLS = 2;
-/** The mega region is the HARD MODE: no new options, you keep one of the 3 shown. */
-export const rerollsFor = (region: CareerRegion) => (region === 'nacional' ? 0 : REROLLS);
+/** Normal, or HARD: every trainer with 6 Pokémon, regions unlocked one by one. */
+export type Mode = 'normal' | 'hard';
+/** Magnara and the Hard mode: no new options, you keep one of the 3 shown. */
+export const rerollsFor = (region: CareerRegion, mode: Mode = 'normal') =>
+  region === 'nacional' || mode === 'hard' ? 0 : REROLLS;
 /** Chance of an offered Pokémon coming shiny (cosmetic, like in the games but kinder). */
 export const SHINY_CHANCE = 0.0125;
 
@@ -190,6 +194,25 @@ function strength(stage: Stage, index: number, count: number) {
   return 1.18;
 }
 
+/**
+ * The trainer's next Pokémon: the one the player's team handles worst (the lowest of the
+ * player's best answers), with a little luck among near ties; the ace (last of the team, as in
+ * the games) waits until it is alone. Returns an index into `foes`.
+ */
+export function pickFoe(
+  foes: GameMon[],
+  left: number[],
+  answer: (foe: GameMon) => number,
+  random: () => number,
+) {
+  const ace = foes.length - 1;
+  const options = left.length > 1 ? left.filter((i) => i !== ace) : left;
+  const scores = options.map((i) => answer(foes[i]));
+  const best = Math.min(...scores);
+  const close = options.filter((_, k) => scores[k] <= best * 1.1);
+  return close[Math.floor(random() * close.length)];
+}
+
 function battle(
   team: GameMon[],
   trainer: Trainer,
@@ -206,16 +229,37 @@ function battle(
   const ratio = (mine: GameMon, foe: GameMon, foeHp: number) =>
     ((mine.bst * (0.35 + 0.65 * hp.get(mine.id)!)) / (foe.bst * factor * (0.35 + 0.65 * foeHp))) *
     Math.sqrt(attack(mine, foe) / attack(foe, mine));
+  const alive = () => team.filter((m) => hp.get(m.id)! > 0);
+  /** The player's pick against a foe: best matchup, but keeping the only answer to a threat. */
+  const score = (mine: GameMon, foe: GameMon, foeHp: number, waiting: GameMon[]) => {
+    const standing = alive();
+    const onlyAnswer = waiting.some(
+      (w) => attack(mine, w) >= 2 && standing.filter((m) => attack(m, w) >= 2).length === 1,
+    );
+    return ratio(mine, foe, foeHp) * (onlyAnswer ? 0.85 : 1);
+  };
 
-  let foeIndex = 0;
+  const left = foes.map((_, i) => i);
+  let current = -1;
   let foeHp = 1;
-  while (foeIndex < foes.length) {
-    const foe = foes[foeIndex];
-    const alive = team.filter((m) => hp.get(m.id)! > 0);
-    if (!alive.length) break;
+  while (left.length) {
+    const standing = alive();
+    if (!standing.length) break;
+    if (current < 0) {
+      // A new Pokémon from the trainer: the one the player's team answers worst.
+      current = pickFoe(
+        foes,
+        left,
+        (foe) => Math.max(...standing.map((m) => ratio(m, foe, 1))),
+        random,
+      );
+      foeHp = 1;
+    }
+    const foe = foes[current];
+    const waiting = left.filter((i) => i !== current).map((i) => foes[i]);
     // The player sends the best matchup still standing.
-    const mine = alive.reduce((best, m) =>
-      ratio(m, foe, foeHp) > ratio(best, foe, foeHp) ? m : best,
+    const mine = standing.reduce((best, m) =>
+      score(m, foe, foeHp, waiting) > score(best, foe, foeHp, waiting) ? m : best,
     );
     const r = ratio(mine, foe, foeHp);
     const chance = r ** 3 / (1 + r ** 3);
@@ -223,8 +267,8 @@ function battle(
     if (won) {
       hp.set(mine.id, Math.max(0.05, hp.get(mine.id)! - (1 - chance) * 0.9 - 0.05));
       knockouts.set(mine.id, (knockouts.get(mine.id) ?? 0) + 1);
-      foeIndex++;
-      foeHp = 1;
+      left.splice(left.indexOf(current), 1);
+      current = -1;
     } else {
       foeHp = Math.max(0.05, foeHp - chance * 0.9 - 0.05);
       hp.set(mine.id, 0);
@@ -239,7 +283,7 @@ function battle(
     });
   }
   const mvp = [...knockouts].sort((a, b) => b[1] - a[1])[0]?.[0];
-  return { trainer, stage, index, won: foeIndex >= foes.length, duels, mvp };
+  return { trainer, stage, index, won: left.length === 0, duels, mvp };
 }
 
 /**
@@ -248,16 +292,16 @@ function battle(
  * beat Blue, and about a third of those beat Red.
  */
 export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
-  kanto: 0.98,
+  kanto: 0.965,
   johto: 0.93,
-  hoenn: 0.95,
-  sinnoh: 0.98,
-  unova: 1.07,
-  kalos: 1.03,
+  hoenn: 0.935,
+  sinnoh: 0.965,
+  unova: 1.06,
+  kalos: 1.01,
   alola: 0.95,
-  galar: 1.03,
-  paldea: 1.01,
-  nacional: 1.045,
+  galar: 1.01,
+  paldea: 0.985,
+  nacional: 1.04,
 };
 
 /**
@@ -290,10 +334,42 @@ export function leagueFor(region: CareerRegion, seed: string): League {
   };
 }
 
-/** The whole journey, until the champion or the first lost battle. */
-export function simulate(data: GamesIndex, team: GameMon[], region: CareerRegion, seed: string) {
+/**
+ * Hard fine-tuning per region, from simulations (always picking the strongest offer, no
+ * rerolls): about 6% of drafts become Pokémon Master in each region; in Magnara about 3% beat
+ * Blue.
+ */
+export const HARD_TUNING: Partial<Record<CareerRegion, number>> = {
+  kanto: 1.005,
+  johto: 1.027,
+  hoenn: 1.002,
+  sinnoh: 1.002,
+  unova: 0.892,
+  kalos: 0.93,
+  alola: 1.005,
+  galar: 0.986,
+  paldea: 0.973,
+  nacional: 0.98,
+};
+const hardScale = (region: CareerRegion, mode: Mode) =>
+  mode === 'hard' ? (HARD_TUNING[region] ?? 1) : 1;
+
+/** The league a journey faces: in Hard, every trainer with 6 Pokémon. */
+export function journeyLeague(data: GamesIndex, region: CareerRegion, seed: string, mode: Mode) {
   const league = leagueFor(region, seed);
-  const scale = regionScale(data, region);
+  return mode === 'hard' ? hardLeague(region, league, data) : league;
+}
+
+/** The whole journey, until the champion or the first lost battle. */
+export function simulate(
+  data: GamesIndex,
+  team: GameMon[],
+  region: CareerRegion,
+  seed: string,
+  mode: Mode = 'normal',
+) {
+  const league = journeyLeague(data, region, seed, mode);
+  const scale = regionScale(data, region) * hardScale(region, mode);
   const random = seededRandom(`jornada:${seed}:${team.map((m) => m.id).join('-')}`);
   const steps: [Trainer, Stage, number, number][] = [
     ...league.gyms.map(
@@ -375,6 +451,8 @@ export interface SilverTrip {
   day: string;
   picks: number[];
   shinies?: number[];
+  /** Missing in trips saved before the Hard mode: normal. */
+  mode?: Mode;
 }
 
 /** Red's result after a journey (true: beaten), once he was faced; null before that. */
@@ -389,10 +467,170 @@ export function simulateMaster(
   team: GameMon[],
   region: CareerRegion,
   seed: string,
+  mode: Mode = 'normal',
 ): Battle | null {
-  const master = LEAGUES[region].master;
+  const master = journeyLeague(data, region, seed, mode).master;
   if (!master) return null;
   const random = seededRandom(`monte-prateado:${seed}:${team.map((m) => m.id).join('-')}`);
-  const factor = MASTER_STRENGTH * regionScale(data, region);
+  const factor = MASTER_STRENGTH * regionScale(data, region) * hardScale(region, mode);
   return battle(team, master, 'master', 0, factor, data.byId, random);
+}
+
+/**
+ * Share of simulated journeys (always keeping the strongest of the offers, no rerolls) that
+ * beat the champion and, where there is one, the secret last trainer. Used to tune difficulty.
+ */
+export function simulationRates(
+  data: GamesIndex,
+  region: CareerRegion,
+  runs: number,
+  mode: Mode = 'normal',
+) {
+  const pool = careerPool(data, region);
+  let champion = 0;
+  let master = 0;
+  for (let i = 0; i < runs; i++) {
+    const seed = `sim-${region}-${i}`;
+    const picks: GameMon[] = [];
+    for (let round = 0; round < TEAM_SIZE; round++) {
+      const options = offers(
+        pool,
+        seed,
+        round,
+        0,
+        picks.map((m) => m.id),
+      );
+      picks.push(options.reduce((best, m) => (m.bst > best.bst ? m : best)));
+    }
+    if (!isMaster(simulate(data, picks, region, seed, mode))) continue;
+    champion++;
+    if (simulateMaster(data, picks, region, seed, mode)?.won) master++;
+  }
+  return { champion: champion / runs, master: master / runs };
+}
+
+/** Arceus, the secret last battle of Magnara in Hard: you and Red together against it. */
+export const ARCEUS = 493;
+/** How hard Arceus hits and how much it takes, tuned so that it stays rare. */
+export const ARCEUS_POWER = 0.41;
+export const ARCEUS_BULK = 1.5;
+
+export interface ArceusTurn {
+  /** Your Pokémon and Red's in the field (Red's is null once his team is down). */
+  mine: number;
+  red: number | null;
+  /** Arceus' type this turn (the plate it took) and who it hit. */
+  type: string;
+  target: 'mine' | 'red';
+  /** Multiplier of Arceus' hit and of each attack on it. */
+  hit: number;
+  mineHit: number;
+  redHit: number;
+  /** HP after the turn, 0 to 1. */
+  mineHp: number;
+  redHp: number;
+  arceusHp: number;
+  fainted?: 'mine' | 'red';
+  /** From half its HP on, Arceus judges for real: a new plate every turn, harder hits. */
+  judging: boolean;
+}
+
+/** Arceus' result after a Hard journey (true: beaten), once faced; null before that. */
+export const arceusResultKey = (seed: string) => `mestre:arceus:${seed}`;
+
+/**
+ * The double battle: your Pokémon and Red's against Arceus. Each turn Arceus takes the type
+ * that hits one of the two hardest while taking the least from both, and hits it; then both
+ * attack it. A fainted Pokémon is replaced by the next of its trainer. You win when Arceus
+ * falls and lose when your 6 are down, even if Red still has Pokémon.
+ */
+export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) {
+  const random = seededRandom(`arceus:${seed}:${team.map((m) => m.id).join('-')}`);
+  const reds = (journeyLeague(data, 'nacional', seed, 'hard').master?.team ?? [])
+    .map((id) => data.byId.get(id))
+    .filter(Boolean) as GameMon[];
+  const arceus = data.byId.get(ARCEUS)!;
+  const hp = new Map<GameMon, number>([...team, ...reds].map((m) => [m, 1]));
+  const hitOn = (type: string, mon: GameMon) => typeMultiplier(type, mon.types);
+  const attackOn = (mon: GameMon, type: string) =>
+    Math.max(...mon.types.map((t) => typeMultiplier(t, [type])), 0.25);
+  /**
+   * Who comes in next, for you and for Red alike: the best type matchup against Arceus' current
+   * plate (hits it hard, takes little from it), with base stats; at the start, the strongest.
+   */
+  const pick = (side: GameMon[], plate: string | null) =>
+    side
+      .filter((m) => hp.get(m)! > 0)
+      .reduce<GameMon | null>((best, m) => {
+        const value = (x: GameMon) =>
+          plate ? x.bst * Math.sqrt(attackOn(x, plate) / Math.max(0.25, hitOn(plate, x))) : x.bst;
+        return !best || value(m) > value(best) ? m : best;
+      }, null);
+  const next = (side: GameMon[]) => pick(side, plate);
+  const nextRed = () => pick(reds, plate);
+  let plate: string | null = null;
+
+  let mine = next(team);
+  let red = nextRed();
+  let arceusHp = 1;
+  const turns: ArceusTurn[] = [];
+  while (mine && arceusHp > 0 && turns.length < 200) {
+    const field = [mine, red].filter(Boolean) as GameMon[];
+    const judging = arceusHp <= 0.5;
+    // The plate: best hit on one of the two, against what both can do to it. Before the
+    // judgment Arceus keeps a plate for two turns; then it changes every turn.
+    const keep: boolean = !judging && plate !== null && turns.length % 2 === 1;
+    const type: string = keep
+      ? plate!
+      : TYPES.reduce((best, t) => {
+          const score = (x: string) =>
+            Math.max(...field.map((m) => hitOn(x, m))) /
+            Math.sqrt(field.reduce((sum, m) => sum + attackOn(m, x), 0) / field.length);
+          return score(t) > score(best) ? t : best;
+        });
+    plate = type;
+    // Arceus aims at both: whoever takes more from this plate (type and base stats) is hit more
+    // often, but the other one is never safe (a neutral hit on Snorlax still comes).
+    const harm = (m: GameMon) => hitOn(type, m) / m.bst;
+    const target: 'mine' | 'red' =
+      red && random() < harm(red) / (harm(red) + harm(mine)) ? 'red' : 'mine';
+    const victim = target === 'red' ? red! : mine;
+    const hit = hitOn(type, victim);
+    const luck = () => 0.85 + 0.3 * random();
+    hp.set(
+      victim,
+      Math.max(
+        0,
+        hp.get(victim)! -
+          0.42 * ARCEUS_POWER * (judging ? 1.15 : 1) * (arceus.bst / victim.bst) * hit * luck(),
+      ),
+    );
+    const mineHit = attackOn(mine, type);
+    const redHit = red ? attackOn(red, type) : 0;
+    for (const [mon, mult] of [
+      [mine, mineHit],
+      [red, redHit],
+    ] as [GameMon | null, number][])
+      if (mon && hp.get(mon)! > 0)
+        arceusHp -= (0.05 / ARCEUS_BULK) * (mon.bst / arceus.bst) * mult * luck();
+    arceusHp = Math.max(0, arceusHp);
+    const fainted = hp.get(victim)! <= 0 ? target : undefined;
+    turns.push({
+      mine: mine.id,
+      red: red?.id ?? null,
+      type,
+      target,
+      hit,
+      mineHit,
+      redHit,
+      mineHp: hp.get(mine)!,
+      redHp: red ? hp.get(red)! : 0,
+      arceusHp,
+      fainted,
+      judging,
+    });
+    if (fainted === 'mine') mine = next(team);
+    if (fainted === 'red') red = nextRed();
+  }
+  return { won: arceusHp <= 0, turns };
 }

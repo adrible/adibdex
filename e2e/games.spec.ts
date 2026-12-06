@@ -109,6 +109,76 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
   await expect(page.locator('.gm-final')).toBeVisible();
 });
 
+test('Mestre Pokémon: coming back in the middle of a journey shows the game at the top', async ({
+  page,
+}) => {
+  await page.goto('/jogos/mestre-pokemon');
+  await page.getByRole('button', { name: 'Desafio do dia' }).click();
+  await page.locator('.gm-offer').first().click();
+  await page.goto('/jogos');
+  await page.getByRole('link', { name: /^Mestre Pokémon/ }).click();
+  await expect(page.locator('.gm-offer').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator('.gm-page').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBeLessThanOrEqual(8);
+});
+
+test('Mestre Pokémon Hard: regions unlock one by one, also by password', async ({ page }) => {
+  await page.goto('/jogos/mestre-pokemon');
+  await page.getByRole('radio', { name: 'Hard', exact: true }).click();
+  await expect(page.getByRole('radio', { name: /^Kanto/ })).toBeEnabled();
+  const johto = page.getByRole('radio', { name: /^Johto/ });
+  await expect(johto).toBeDisabled();
+  await expect(johto).toContainText('Zere Kanto no Hard');
+  await expect(page.getByRole('radio', { name: /Magnara/ })).toContainText(
+    'Zere todas as regiões no Hard',
+  );
+
+  const password = page.getByLabel('Tenho uma senha');
+  await password.fill('xyz');
+  await page.getByRole('button', { name: 'Usar senha' }).click();
+  await expect(page.getByRole('status')).toContainText('Senha não reconhecida');
+  await password.fill(' dunsparce ');
+  await page.getByRole('button', { name: 'Usar senha' }).click();
+  await expect(page.getByRole('status')).toContainText('Johto liberada');
+  await expect(johto).toBeEnabled();
+  await expect(page.getByRole('radio', { name: /^Hoenn/ })).toBeDisabled();
+
+  // A Hard journey: no new options.
+  await johto.click();
+  await page.getByRole('button', { name: 'Jogo livre' }).click();
+  await expect(page.locator('.gm-run-head')).toContainText('Johto Hard');
+  await expect(page.getByRole('button', { name: /Trocar opções/ })).toHaveCount(0);
+});
+
+test('Mestre Pokémon: the Arceus battle opens only after beating Red in Hard', async ({ page }) => {
+  await page.goto('/jogos/mestre-pokemon/monte-prateado/arceus');
+  await expect(page).toHaveURL(/\/jogos\/mestre-pokemon\/$/);
+
+  await page.addInitScript(() => {
+    const trip = {
+      region: 'nacional',
+      seed: 'hard:e2e',
+      daily: false,
+      day: '2026-12-06',
+      picks: [350, 640, 466, 452, 866, 881],
+      mode: 'hard',
+    };
+    localStorage.setItem('adibdex-games:mestre:monte-prateado', JSON.stringify(trip));
+    localStorage.setItem('adibdex-games:mestre:prateado:hard:e2e', 'true');
+  });
+  await page.goto('/jogos/mestre-pokemon/monte-prateado/arceus');
+  await expect(page.locator('.ms-dialog')).toContainText('tremer');
+  await page.getByRole('button', { name: 'Pular a introdução' }).click();
+  await expect(page.getByRole('region', { name: 'Batalha contra Arceus' })).toBeVisible();
+  await expect(page.getByRole('meter', { name: 'Arceus' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.locator('.ar-end h1')).toContainText('Arceus');
+  await expect(page.getByRole('link', { name: 'Descer a montanha' })).toBeVisible();
+});
+
 test('Tic Poke Toe: players take turns and a wrong answer passes the turn', async ({ page }) => {
   await page.goto('/jogos/tic-poke-toe');
   await expect(page.locator('.gm-turn')).toContainText('Vez do Vermelho');

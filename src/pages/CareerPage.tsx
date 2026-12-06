@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Check,
   Crown,
   FastForward,
+  KeyRound,
+  Lock,
   Mountain,
   Play,
   RotateCcw,
@@ -48,15 +50,28 @@ import {
   rollShiny,
   careerPool,
   isMaster,
+  journeyLeague,
   journeyMvp,
-  leagueFor,
   journeyStats,
   offers,
   rateTeam,
   simulate,
   type Battle,
+  type Mode,
   type SilverTrip,
 } from '@/features/games/career';
+import { hardLeague } from '@/features/games/career-hard';
+import {
+  HARD_ORDER,
+  HARD_PASSWORDS,
+  PERFECT_KEY,
+  PERFECT_TEAM,
+  hardPrevious,
+  isPerfectPassword,
+  isHardOpen,
+  redeemPassword,
+  unlockAfter,
+} from '@/features/games/hard-progress';
 import './teambuilder.css';
 import './games.css';
 
@@ -101,15 +116,21 @@ interface Run {
   rerolls: number;
   /** Set once the journey starts. */
   started: boolean;
+  /** Missing in journeys saved before the Hard mode: normal. */
+  mode?: Mode;
 }
 
-const runKey = (day: string, region: CareerRegion) => `mestre:${day}:${region}`;
+/** Today's challenge, one per region and mode (the normal key is the one from before Hard). */
+const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal') =>
+  `mestre:${day}:${region}${mode === 'hard' ? ':hard' : ''}`;
 
 /**
  * The journey in progress (draft or battles) and how much of it was on screen: leaving the
  * page and coming back picks it up where it was, instead of starting over.
  */
 const CURRENT_KEY = 'mestre:atual';
+/** Where the page was scrolled when the journey started: a new journey goes back there. */
+const START_SCROLL_KEY = 'mestre:posicao';
 interface Current {
   run: Run;
   shown: number;
@@ -504,6 +525,11 @@ export default function CareerPage() {
   const day = todayKey();
   const [current] = useState(() => loadState<Current>(CURRENT_KEY));
   const [region, setRegion] = useState<CareerRegion>(current?.run.region ?? 'kanto');
+  const [mode, setMode] = useState<Mode>(current?.run.mode ?? 'normal');
+  /** Bumped when Hard progress changes, so the locks are read again. */
+  const [, setProgress] = useState(0);
+  const [password, setPassword] = useState('');
+  const [passwordNote, setPasswordNote] = useState<string | null>(null);
   const [player, setPlayer] = useState<Player>(() => ({
     ...DEFAULT_PLAYER,
     ...loadState<Player>(PLAYER_KEY),
@@ -536,7 +562,7 @@ export default function CareerPage() {
   }, [auto]);
 
   useEffect(() => {
-    if (run?.daily) saveState(runKey(day, run.region), run);
+    if (run?.daily) saveState(runKey(day, run.region, run.mode), run);
   }, [run, day]);
   useEffect(() => {
     saveState(CURRENT_KEY, run ? { run, shown } : null);
@@ -548,9 +574,39 @@ export default function CareerPage() {
     [data, run],
   );
   const battles = useMemo(
-    () => (data && run?.started ? simulate(data, team, run.region, run.seed) : []),
+    () => (data && run?.started ? simulate(data, team, run.region, run.seed, run.mode) : []),
     [data, run, team],
   );
+
+  // A new journey (or a change of region) brings the screen back to where it started.
+  const [returning, setReturning] = useState(false);
+  /**
+   * Starting a journey, or coming back to the page in the middle of one, brings the game's title
+   * to the top of the screen.
+   */
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState(() => Boolean(current?.run));
+  useLayoutEffect(() => {
+    if (!entering || !run || !data || !pageRef.current) return;
+    setEntering(false);
+    const top = pageRef.current.getBoundingClientRect().top;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 8), behavior: 'instant' });
+  }, [entering, run, data]);
+  const backToStart = () => {
+    setRun(null);
+    setReturning(true);
+  };
+  useLayoutEffect(() => {
+    if (!returning || run || !data) return;
+    setReturning(false);
+    window.scrollTo({ top: loadState<number>(START_SCROLL_KEY) ?? 0, behavior: 'instant' });
+  }, [returning, run, data]);
+
+  // Becoming Master in Hard opens the next region.
+  const hardMaster = run?.mode === 'hard' && isMaster(battles) && shown >= battles.length;
+  useEffect(() => {
+    if (hardMaster && run && unlockAfter(run.region)) setProgress((n) => n + 1);
+  }, [hardMaster, run]);
 
   // Reveal the journey one battle at a time.
   useEffect(() => {
@@ -590,7 +646,11 @@ export default function CareerPage() {
       </PokedexFrame>
     );
 
-  const league = run ? leagueFor(run.region, run.seed) : LEAGUES[region];
+  const league = run
+    ? journeyLeague(data, run.region, run.seed, run.mode ?? 'normal')
+    : mode === 'hard'
+      ? hardLeague(region, LEAGUES[region], data)
+      : LEAGUES[region];
   const pool = careerPool(data, run?.region ?? region);
   const options =
     run && run.picks.length < TEAM_SIZE
@@ -604,13 +664,18 @@ export default function CareerPage() {
   /** Red, once faced after this journey: no going back up the mountain. */
   const silverDone = run ? loadState<boolean>(silverResultKey(run.seed)) : null;
   const mvp = journeyMvp(battles);
+  /** In Hard, the region that becoming Master here opens. */
+  const nextHard = run ? HARD_ORDER[HARD_ORDER.indexOf(run.region) + 1] : undefined;
   const mvpMon = mvp ? data.byId.get(mvp.id) : undefined;
   const mvpName = mvpMon
     ? `${monName(mvpMon)}${run?.shinies?.includes(mvpMon.id) ? ' ✨' : ''}`
     : '';
 
   const start = (daily: boolean) => {
-    const saved = daily ? loadState<Run>(runKey(day, region)) : null;
+    if (mode === 'hard' && !isHardOpen(region)) return;
+    saveState(START_SCROLL_KEY, window.scrollY);
+    setEntering(true);
+    const saved = daily ? loadState<Run>(runKey(day, region, mode)) : null;
     if (saved) {
       // Today's challenge goes on where it stopped; a journey already seen shows up whole.
       setRun(saved);
@@ -618,14 +683,47 @@ export default function CareerPage() {
       return;
     }
     setShown(0);
+    // The special password: a perfect team for the next free journey, used once.
+    const perfect = !daily && loadState<boolean>(PERFECT_KEY) === true;
+    if (perfect) saveState(PERFECT_KEY, null);
     setRun({
       region,
-      seed: daily ? `${day}:${region}` : Math.random().toString(36).slice(2, 10),
+      seed: `${mode === 'hard' ? 'hard:' : ''}${
+        daily ? `${day}:${region}` : Math.random().toString(36).slice(2, 10)
+      }`,
       daily,
-      picks: [],
-      rerolls: rerollsFor(region),
+      picks: perfect ? PERFECT_TEAM : [],
+      rerolls: rerollsFor(region, mode),
       started: false,
+      mode,
     });
+  };
+
+  const tryPassword = async () => {
+    if (await isPerfectPassword(password)) {
+      saveState(PERFECT_KEY, true);
+      setPassword('');
+      setPasswordNote(
+        localized(
+          'Senha especial! A próxima jornada livre começa com um time perfeito.',
+          'Special password! Your next free journey starts with a perfect team.',
+        ),
+      );
+      return;
+    }
+    const opened = redeemPassword(password);
+    setPasswordNote(
+      opened
+        ? localized(
+            `Senha aceita: ${regionName(opened)} liberada no Hard.`,
+            `Password accepted: ${regionName(opened)} unlocked in Hard.`,
+          )
+        : localized('Senha não reconhecida.', 'Password not recognized.'),
+    );
+    if (opened) {
+      setPassword('');
+      setProgress((n) => n + 1);
+    }
   };
 
   const share = async () => {
@@ -638,7 +736,7 @@ export default function CareerPage() {
           `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
           `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
         );
-    const text = `Mestre Pokémon · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
+    const text = `Mestre Pokémon${run.mode === 'hard' ? ' HARD' : ''} · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -685,7 +783,7 @@ export default function CareerPage() {
 
   return (
     <PokedexFrame>
-      <div className="tb-page gm-page">
+      <div className="tb-page gm-page" ref={pageRef}>
         <GameHeader
           game="mestre"
           title="Mestre Pokémon"
@@ -704,20 +802,53 @@ export default function CareerPage() {
                 `Pick a region. In ${TEAM_SIZE} rounds, 3 random Pokémon from it show up and you keep one; then the team faces the gyms, the Elite Four and the champion. Lose a battle and the journey ends.`,
               )}
             </p>
+            <div className="tb-setting gm-mode">
+              <span id="gm-mode">{localized('Modo', 'Mode')}</span>
+              <div className="tb-segmented" role="radiogroup" aria-labelledby="gm-mode">
+                {(['normal', 'hard'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === m}
+                    onClick={() => {
+                      setMode(m);
+                      setPasswordNote(null);
+                      if (m === 'hard' && !isHardOpen(region)) setRegion('kanto');
+                    }}
+                  >
+                    {m === 'normal' ? 'Normal' : 'Hard'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {mode === 'hard' && (
+              <p className="tb-note gm-hard-note">
+                {localized(
+                  'No Hard, todo treinador tem 6 Pokémon e não há trocas de opção. As regiões abrem uma de cada vez: vire Mestre numa para liberar a próxima.',
+                  'In Hard, every trainer has 6 Pokémon and there are no new options. Regions open one at a time: become Master in one to unlock the next.',
+                )}
+              </p>
+            )}
             <div
               className="gm-regions"
               role="radiogroup"
               aria-label={localized('Região', 'Region')}
             >
               {REGIONS.map((r) => {
-                const saved = loadState<Run>(runKey(day, r));
+                const saved = loadState<Run>(runKey(day, r, mode));
+                const locked = mode === 'hard' && !isHardOpen(r);
+                const before = hardPrevious(r);
                 return (
                   <button
                     key={r}
                     type="button"
                     role="radio"
                     aria-checked={region === r}
-                    className={`gm-region${r === 'nacional' ? ' gm-region--mega' : ''}`}
+                    disabled={locked}
+                    className={`gm-region${r === 'nacional' ? ' gm-region--mega' : ''}${
+                      locked ? ' is-locked' : ''
+                    }`}
                     style={{ '--cond': REGION_COLORS[r] } as CSSProperties}
                     onClick={() => setRegion(r)}
                   >
@@ -729,14 +860,25 @@ export default function CareerPage() {
                     <span className="gm-region-text">
                       <strong>{regionName(r)}</strong>
                       <small>
-                        {r === 'nacional'
-                          ? localized('18 ginásios · HARD MODE', '18 gyms · HARD MODE')
-                          : localized(
-                              `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
-                              `${LEAGUES[r].gyms.length} gyms, Elite Four and champion`,
-                            )}
+                        {locked && before
+                          ? r === 'nacional'
+                            ? localized(
+                                'Zere todas as regiões no Hard',
+                                'Clear every region in Hard',
+                              )
+                            : localized(
+                                `Zere ${regionName(before)} no Hard`,
+                                `Clear ${regionName(before)} in Hard`,
+                              )
+                          : r === 'nacional'
+                            ? localized('18 ginásios · Liga das Lendas', '18 gyms · Legends League')
+                            : localized(
+                                `${LEAGUES[r].gyms.length} ginásios, Elite Four e campeão`,
+                                `${LEAGUES[r].gyms.length} gyms, Elite Four and champion`,
+                              )}
                       </small>
                     </span>
+                    {locked && <Lock className="gm-region-lock" aria-hidden="true" />}
                     {saved?.started && (
                       <span className="gm-region-done">
                         <Check aria-hidden="true" />
@@ -747,11 +889,39 @@ export default function CareerPage() {
                 );
               })}
             </div>
+            <form
+              className="gm-password"
+              onSubmit={(e) => {
+                e.preventDefault();
+                tryPassword();
+              }}
+            >
+              <label htmlFor="gm-password">
+                <KeyRound aria-hidden="true" />
+                {localized('Tenho uma senha', 'I have a password')}
+              </label>
+              <input
+                id="gm-password"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button type="submit" className="tb-button" disabled={!password.trim()}>
+                {localized('Usar senha', 'Use password')}
+              </button>
+              {passwordNote && (
+                <p className="tb-note" role="status">
+                  {passwordNote}
+                </p>
+              )}
+            </form>
             <PlayerPicker player={player} onChange={setPlayer} />
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>
                 <Trophy aria-hidden="true" />
-                {loadState<Run>(runKey(day, region))
+                {loadState<Run>(runKey(day, region, mode))
                   ? localized('Continuar o desafio do dia', "Continue today's challenge")
                   : localized('Desafio do dia', 'Daily challenge')}
               </button>
@@ -766,12 +936,13 @@ export default function CareerPage() {
         {run && !run.started && (
           <div className="gm-run-head">
             <span>
-              {regionName(run.region)} ·{' '}
+              {regionName(run.region)}
+              {run.mode === 'hard' ? ' Hard' : ''} ·{' '}
               {run.daily
                 ? localized('desafio do dia', 'daily challenge')
                 : localized('jogo livre', 'free play')}
             </span>
-            <button type="button" className="gm-link-button" onClick={() => setRun(null)}>
+            <button type="button" className="gm-link-button" onClick={backToStart}>
               {localized('Trocar região', 'Change region')}
             </button>
           </div>
@@ -839,7 +1010,7 @@ export default function CareerPage() {
                 </button>
               ))}
             </div>
-            {rerollsFor(run.region) > 0 && (
+            {rerollsFor(run.region, run.mode) > 0 && (
               <button
                 type="button"
                 className="tb-button tb-button--quiet"
@@ -936,11 +1107,11 @@ export default function CareerPage() {
                     : undefined
                 }
                 crowned={master}
-                mode={
+                mode={`${run.mode === 'hard' ? 'Hard · ' : ''}${
                   run.daily
                     ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
                     : localized('Jogo livre', 'Free play')
-                }
+                }`}
                 region={run.region}
                 seed={run.seed}
                 gyms={league.gyms}
@@ -959,11 +1130,29 @@ export default function CareerPage() {
                       ? localized('Resultado copiado', 'Result copied')
                       : localized('Compartilhar', 'Share')}
                   </button>
-                  <button type="button" className="tb-button" onClick={() => setRun(null)}>
+                  <button type="button" className="tb-button" onClick={backToStart}>
                     <RotateCcw aria-hidden="true" />
                     {localized('Nova jornada', 'New journey')}
                   </button>
                 </div>
+                {master && run.mode === 'hard' && nextHard && (
+                  <div className="gm-hard-unlock" role="status">
+                    <p>
+                      <KeyRound aria-hidden="true" />
+                      {localized(
+                        `${regionName(nextHard)} liberada no Hard! Anote a senha: `,
+                        `${regionName(nextHard)} unlocked in Hard! Write down the password: `,
+                      )}
+                      <strong>{HARD_PASSWORDS[nextHard]}</strong>
+                    </p>
+                    <small>
+                      {localized(
+                        `Ela guarda o seu progresso: em outro aparelho, ou se limpar os dados do navegador, digite-a em "Tenho uma senha" no início do jogo para liberar de novo todas as regiões do Hard até ${regionName(nextHard)}.`,
+                        `It keeps your progress: on another device, or if you clear the browser's data, type it in "I have a password" at the start of the game to unlock every Hard region up to ${regionName(nextHard)} again.`,
+                      )}
+                    </small>
+                  </div>
+                )}
                 {master && league.master && silverDone !== null && (
                   <p className="gm-silver-done">
                     {silverDone
@@ -986,6 +1175,7 @@ export default function CareerPage() {
                         day,
                         picks: run.picks,
                         shinies: run.shinies,
+                        mode: run.mode,
                       } satisfies SilverTrip);
                       setLeaving(true);
                       window.setTimeout(
@@ -1011,8 +1201,8 @@ export default function CareerPage() {
           <summary>{localized('Como a simulação funciona', 'How the simulation works')}</summary>
           <p>
             {localized(
-              'A nota do time junta força (atributos base), cobertura (quantos tipos o time acerta com vantagem) e defesa (fraquezas repetidas). Cada batalha é uma sequência de duelos: você manda o Pokémon com o melhor confronto, e quem vence depende dos atributos, da vantagem de tipo, do dano que já levou e de um pouco de sorte. Os adversários ficam mais fortes a cada ginásio.',
-              'The team rating mixes power (base stats), coverage (how many types the team hits hard) and defense (repeated weaknesses). Each battle is a row of duels: you send the best matchup, and the winner depends on stats, type advantage, damage taken and some luck. Opponents get stronger at every gym.',
+              'A nota do time junta força (atributos base), cobertura (quantos tipos o time acerta com vantagem) e defesa (fraquezas repetidas). Cada batalha é uma sequência de duelos: o treinador manda o Pokémon que o seu time enfrenta pior, você responde com o melhor confronto (guardando quem é a única resposta a uma ameaça que ainda vem), e quem vence depende dos atributos, da vantagem de tipo, do dano que já levou e de um pouco de sorte. Os adversários ficam mais fortes a cada ginásio.',
+              'The team rating mixes power (base stats), coverage (how many types the team hits hard) and defense (repeated weaknesses). Each battle is a row of duels: the trainer sends the Pokémon your team handles worst, you answer with the best matchup (keeping back the only answer to a threat still to come), and the winner depends on stats, type advantage, damage taken and some luck. Opponents get stronger at every gym.',
             )}
           </p>
         </details>

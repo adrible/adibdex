@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Check, Crown, FastForward, Share2 } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Check, Crown, FastForward, Share2, Sparkles } from 'lucide-react';
 import { localized } from '@/lib/language';
 import {
   monName,
@@ -13,6 +13,7 @@ import { loadState, saveState } from '@/features/games/daily';
 import { LEAGUES, trainerSpriteUrl } from '@/features/games/career-data';
 import {
   SILVER_KEY,
+  arceusResultKey,
   silverResultKey,
   simulateMaster,
   type Duel,
@@ -143,6 +144,9 @@ export default function MtSilverPage() {
   const [step, setStep] = useState(0);
   const [copied, setCopied] = useState(false);
   const [redFailed, setRedFailed] = useState(false);
+  const navigate = useNavigate();
+  /** The screen fades to white before Arceus. */
+  const [leaving, setLeaving] = useState(false);
 
   const team = useMemo(
     () =>
@@ -150,7 +154,10 @@ export default function MtSilverPage() {
     [data, trip],
   );
   const battle = useMemo(
-    () => (data && trip && team.length ? simulateMaster(data, team, trip.region, trip.seed) : null),
+    () =>
+      data && trip && team.length
+        ? simulateMaster(data, team, trip.region, trip.seed, trip.mode)
+        : null,
     [data, trip, team],
   );
   const frames = useMemo(
@@ -197,7 +204,7 @@ export default function MtSilverPage() {
     const result = won
       ? localized('Venci o Red! 👑', 'I beat Red! 👑')
       : localized('Red venceu…', 'Red won…');
-    const text = `Mestre Pokémon · ${localized('Monte Prateado', 'Mt. Silver')} 🏔️\n${result}\n${team
+    const text = `Mestre Pokémon${trip.mode === 'hard' ? ' HARD' : ''} · ${localized('Monte Prateado', 'Mt. Silver')} 🏔️\n${result}\n${team
       .map(shinyName)
       .join(', ')}\nadibdex.com/jogos/mestre-pokemon`;
     try {
@@ -334,8 +341,27 @@ export default function MtSilverPage() {
               {localized('Descer a montanha', 'Go down the mountain')}
             </Link>
           </div>
+          {won &&
+            trip.mode === 'hard' &&
+            loadState<boolean>(arceusResultKey(trip.seed)) === null && (
+              <button
+                type="button"
+                className="tb-button gm-silver-call ar-call"
+                onClick={() => {
+                  setLeaving(true);
+                  window.setTimeout(
+                    () => navigate('/jogos/mestre-pokemon/monte-prateado/arceus/'),
+                    1400,
+                  );
+                }}
+              >
+                <Sparkles aria-hidden="true" />
+                {localized('A montanha treme…', 'The mountain shakes…')}
+              </button>
+            )}
         </section>
       )}
+      {leaving && <div className="ar-whiteout" aria-hidden="true" />}
     </div>
   );
 }
