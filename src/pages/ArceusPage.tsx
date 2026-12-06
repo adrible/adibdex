@@ -40,10 +40,13 @@ const arceusSpriteUrl = (type?: string) =>
 
 /** Each step of the battle, in milliseconds. */
 const STEP = 1150;
-/** The intro: the shaking, the light, Arceus in the dark, lit, Red at your side, the challenge. */
-const INTRO = [1600, 1700, 1600, 1500, 1900, 1700];
+/**
+ * The intro: the mountain shakes after the battle, the light, Arceus in the dark, lit, its
+ * judgment, Red at your side, his only words, the challenge.
+ */
+const INTRO = [1900, 1700, 1500, 1400, 3200, 2000, 1900, 1700];
 
-type Phase = 'send' | 'plate' | 'hit' | 'strike' | 'faint';
+type Phase = 'send' | 'plate' | 'hit' | 'strike' | 'faint' | 'speech';
 interface Frame {
   turn: number;
   phase: Phase;
@@ -53,6 +56,8 @@ interface Frame {
   mineHp: number;
   redHp: number;
   arceusHp: number;
+  /** Arceus glows once its judgment begins (half its HP). */
+  judging?: boolean;
   /** Who is moving on screen. */
   actor?: 'arceus' | 'allies' | 'mine' | 'red';
   text: string;
@@ -67,7 +72,12 @@ const effect = (hit: number) =>
       : '';
 
 /** The battle, step by step, from the simulated turns. */
-function framesOf(turns: ArceusTurn[], byId: Map<number, GameMon>, shinies: number[]) {
+function framesOf(
+  turns: ArceusTurn[],
+  byId: Map<number, GameMon>,
+  shinies: number[],
+  redCount: number,
+) {
   const name = (id: number | null, mine: boolean) => {
     const mon = id === null ? undefined : byId.get(id);
     const text = mon ? monName(mon) : '???';
@@ -78,8 +88,25 @@ function framesOf(turns: ArceusTurn[], byId: Map<number, GameMon>, shinies: numb
   let red: number | null = -1;
   let type = '';
   let hp = { mineHp: 1, redHp: 1, arceusHp: 1 };
+  let redDown = 0;
+  let judging = false;
   turns.forEach((turn, i) => {
-    const base = { turn: i, mine: turn.mine, red: turn.red, type: turn.type };
+    const base = { turn: i, mine: turn.mine, red: turn.red, type: turn.type, judging };
+    if (turn.judging && !judging) {
+      judging = true;
+      base.judging = true;
+      frames.push({
+        ...base,
+        ...hp,
+        type: type || undefined,
+        phase: 'speech',
+        actor: 'arceus',
+        text: localized(
+          'Arceus brilha! O julgamento começa de verdade.',
+          'Arceus glows! The judgment truly begins.',
+        ),
+      });
+    }
     const sends: string[] = [];
     if (turn.mine !== mine) {
       sends.push(localized(`Vai, ${name(turn.mine, true)}!`, `Go, ${name(turn.mine, true)}!`));
@@ -155,6 +182,14 @@ function framesOf(turns: ArceusTurn[], byId: Map<number, GameMon>, shinies: numb
             ? localized(`Seu ${victim} desmaiou!`, `Your ${victim} fainted!`)
             : localized(`${victim} de Red desmaiou!`, `Red's ${victim} fainted!`),
       });
+    if (turn.fainted === 'red' && ++redDown === redCount)
+      frames.push({
+        ...base,
+        ...hp,
+        red: null,
+        phase: 'speech',
+        text: localized('Red: …Continue.', 'Red: …Keep going.'),
+      });
     if (turn.arceusHp <= 0)
       frames.push({
         ...base,
@@ -162,6 +197,18 @@ function framesOf(turns: ArceusTurn[], byId: Map<number, GameMon>, shinies: numb
         phase: 'faint',
         actor: 'arceus',
         text: localized('Arceus caiu!', 'Arceus fell!'),
+      });
+    const last = i === turns.length - 1;
+    if (last)
+      frames.push({
+        ...base,
+        ...hp,
+        phase: 'speech',
+        actor: turn.arceusHp <= 0 ? undefined : 'arceus',
+        text:
+          turn.arceusHp <= 0
+            ? localized('Arceus: Vocês são dignos.', 'Arceus: You are worthy.')
+            : localized('Arceus: Ainda não.', 'Arceus: Not yet.'),
       });
     mine = turn.fainted === 'mine' ? -1 : turn.mine;
     red = turn.fainted === 'red' ? -1 : turn.red;
@@ -211,7 +258,10 @@ export default function ArceusPage() {
     [data, trip, allowed, team],
   );
   const frames = useMemo(
-    () => (fight && data ? framesOf(fight.turns, data.byId, shinies) : []),
+    () =>
+      fight && data
+        ? framesOf(fight.turns, data.byId, shinies, LEAGUES.nacional.master!.team.length)
+        : [],
     [fight, data, shinies],
   );
 
@@ -264,13 +314,18 @@ export default function ArceusPage() {
 
   const introText = [
     localized(
-      'O chão do Monte Prateado começa a tremer…',
-      'The ground of Mt. Silver starts to shake…',
+      'A batalha foi tão forte que o Monte Prateado começou a tremer…',
+      'The battle was so fierce that Mt. Silver started to shake…',
     ),
     localized('Uma luz desce do céu.', 'A light comes down from the sky.'),
     '…',
-    'Arceus!',
-    localized('Red se vira e fica ao seu lado. …', 'Red turns and stands beside you. …'),
+    localized('Arceus, o criador, acordou.', 'Arceus, the creator, has awoken.'),
+    localized(
+      'Arceus: Dois humanos fortes demais. Provem que merecem esse poder.',
+      'Arceus: Two humans far too strong. Prove you deserve this power.',
+    ),
+    localized('Red olha para você e ajeita o boné.', 'Red looks at you and adjusts his cap.'),
+    localized('Red: …Juntos.', 'Red: …Together.'),
     localized('Arceus desafia vocês!', 'Arceus challenges you both!'),
   ][Math.min(intro, INTRO.length - 1)];
 
@@ -295,7 +350,7 @@ export default function ArceusPage() {
           <span className={`ar-god${intro >= 2 ? ' is-there' : ''}${intro >= 3 ? ' is-lit' : ''}`}>
             <img src={arceusSpriteUrl()} alt="" />
           </span>
-          <span className={`ar-duo${intro >= 4 ? ' is-there' : ''}`} aria-hidden="true">
+          <span className={`ar-duo${intro >= 5 ? ' is-there' : ''}`} aria-hidden="true">
             <img
               src={playerSpriteUrl(player?.sprite ?? 'ethan')}
               alt=""
@@ -333,9 +388,11 @@ export default function ArceusPage() {
             </div>
             <img
               key={`arceus-${frame?.type ?? 'normal'}`}
-              className={`ms-mon ar-god-mon${frame?.actor === 'arceus' && frame.phase !== 'faint' ? ' is-hitting' : ''}${
-                frame?.phase === 'faint' && frame.actor === 'arceus' ? ' is-fainted' : ''
-              }`}
+              className={`ms-mon ar-god-mon${frame?.judging ? ' is-judging' : ''}${
+                frame?.actor === 'arceus' && (frame.phase === 'hit' || frame.phase === 'plate')
+                  ? ' is-hitting'
+                  : ''
+              }${frame?.phase === 'faint' && frame.actor === 'arceus' ? ' is-fainted' : ''}`}
               src={arceusSpriteUrl(frame?.type)}
               onError={(e) => {
                 if (e.currentTarget.src !== arceusSpriteUrl())
@@ -430,7 +487,10 @@ export default function ArceusPage() {
                   'Red acena com a cabeça. Nenhum treinador foi tão longe.',
                   'Red nods. No trainer has ever gone this far.',
                 )
-              : localized('A luz volta ao céu…', 'The light goes back to the sky…')}
+              : localized(
+                  'Arceus sobe de volta ao céu. Red fica em silêncio ao seu lado.',
+                  'Arceus rises back to the sky. Red stays silent beside you.',
+                )}
           </p>
           <div className="ms-end-actions">
             <button type="button" className="tb-button" onClick={share}>

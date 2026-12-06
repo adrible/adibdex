@@ -513,7 +513,7 @@ export function simulationRates(
 export const ARCEUS = 493;
 /** How hard Arceus hits and how much it takes, tuned so that it stays rare. */
 export const ARCEUS_POWER = 0.35;
-export const ARCEUS_BULK = 1.3;
+export const ARCEUS_BULK = 1.5;
 
 export interface ArceusTurn {
   /** Your Pokémon and Red's in the field (Red's is null once his team is down). */
@@ -531,6 +531,8 @@ export interface ArceusTurn {
   redHp: number;
   arceusHp: number;
   fainted?: 'mine' | 'red';
+  /** From half its HP on, Arceus judges for real: a new plate every turn, harder hits. */
+  judging: boolean;
 }
 
 /** Arceus' result after a Hard journey (true: beaten), once faced; null before that. */
@@ -574,22 +576,40 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
   const turns: ArceusTurn[] = [];
   while (mine && arceusHp > 0 && turns.length < 200) {
     const field = [mine, red].filter(Boolean) as GameMon[];
-    // The plate: best hit on one of the two, against what both can do to it.
-    const type = TYPES.reduce((best, t) => {
-      const score = (x: string) =>
-        Math.max(...field.map((m) => hitOn(x, m))) /
-        Math.sqrt(field.reduce((sum, m) => sum + attackOn(m, x), 0) / field.length);
-      return score(t) > score(best) ? t : best;
-    });
+    const judging = arceusHp <= 0.5;
+    // The plate: best hit on one of the two, against what both can do to it. Before the
+    // judgment Arceus keeps a plate for two turns; then it changes every turn.
+    const keep: boolean = !judging && plate !== null && turns.length % 2 === 1;
+    const type: string = keep
+      ? plate!
+      : TYPES.reduce((best, t) => {
+          const score = (x: string) =>
+            Math.max(...field.map((m) => hitOn(x, m))) /
+            Math.sqrt(field.reduce((sum, m) => sum + attackOn(m, x), 0) / field.length);
+          return score(t) > score(best) ? t : best;
+        });
     plate = type;
-    const target =
-      red && hitOn(type, red) > hitOn(type, mine) ? ('red' as const) : ('mine' as const);
+    // Arceus hits whoever takes the most from it (type and base stats); a near tie is luck.
+    const harm = (m: GameMon) => hitOn(type, m) / m.bst;
+    const target: 'mine' | 'red' = !red
+      ? 'mine'
+      : Math.abs(harm(red) - harm(mine)) < 0.1 * Math.max(harm(red), harm(mine))
+        ? random() < 0.5
+          ? 'red'
+          : 'mine'
+        : harm(red) > harm(mine)
+          ? 'red'
+          : 'mine';
     const victim = target === 'red' ? red! : mine;
     const hit = hitOn(type, victim);
     const luck = () => 0.85 + 0.3 * random();
     hp.set(
       victim,
-      Math.max(0, hp.get(victim)! - 0.42 * ARCEUS_POWER * (arceus.bst / victim.bst) * hit * luck()),
+      Math.max(
+        0,
+        hp.get(victim)! -
+          0.42 * ARCEUS_POWER * (judging ? 1.15 : 1) * (arceus.bst / victim.bst) * hit * luck(),
+      ),
     );
     const mineHit = attackOn(mine, type);
     const redHit = red ? attackOn(red, type) : 0;
@@ -613,6 +633,7 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
       redHp: red ? hp.get(red)! : 0,
       arceusHp,
       fainted,
+      judging,
     });
     if (fainted === 'mine') mine = next(team);
     if (fainted === 'red') red = nextRed();

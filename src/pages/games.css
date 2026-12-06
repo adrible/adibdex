@@ -2181,6 +2181,15 @@ a.gm-hub-card:hover {
   height: 170px;
   filter: drop-shadow(0 0 12px hsl(48 100% 65% / 0.8));
 }
+.ar-god-mon.is-judging {
+  filter: drop-shadow(0 0 22px hsl(48 100% 60%)) brightness(1.15);
+  animation: ar-judge 1.6s ease-in-out infinite;
+}
+@keyframes ar-judge {
+  50% {
+    filter: drop-shadow(0 0 34px hsl(40 100% 60%)) brightness(1.3);
+  }
+}
 .ar-allies {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2230,6 +2239,7 @@ a.gm-hub-card:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .ar-page.is-shaking,
+  .ar-god-mon.is-judging,
   .ar-god.is-lit::before,
   .ar-whiteout {
     animation: none;
