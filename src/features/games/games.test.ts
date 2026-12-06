@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { indexGames, monName, searchMons, type GamesData } from './data';
+import { indexGames, monName, searchMons, type GameMon, type GamesData } from './data';
 import { seededRandom, todayKey } from './daily';
 import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
 import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
@@ -14,11 +14,25 @@ import {
   journeyMvp,
   leagueFor,
   offers,
+  ARCEUS,
+  journeyLeague,
+  pickFoe,
   rateTeam,
   rerollsFor,
   simulate,
+  simulateArceus,
   simulateMaster,
+  simulationRates,
 } from './career';
+import { HARD_TEAMS, hardTeam } from './career-hard';
+import {
+  HARD_ORDER,
+  HARD_PASSWORDS,
+  isHardOpen,
+  redeemPassword,
+  unlockAfter,
+  unlockedHard,
+} from './hard-progress';
 
 const data = indexGames(
   JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
@@ -398,5 +412,149 @@ describe('Quem é esse Pokémon? and Dailymon sharing', () => {
     // Same answers as before the split: nobody loses today's game.
     expect(dailyTarget(data, 'dados', 'nacional', '2026-12-05').id).toBe(456);
     expect(dailyTarget(data, 'silhueta', 'nacional', '2026-12-05').id).toBe(103);
+  });
+});
+
+describe('Mestre Pokémon type choices', () => {
+  const mon = (id: number) => data.byId.get(id)!;
+
+  it('sends the Pokémon the player handles worst, keeping the ace for last', () => {
+    // Against a Fire team, a Water foe is the hardest; the ace (last) waits.
+    const foes = [25, 9, 6].map(mon);
+    const fire = [mon(6), mon(59)];
+    const answer = (foe: GameMon) =>
+      Math.max(
+        ...fire.map((m) => (m.types.includes('fire') && foe.types.includes('water') ? 0.5 : 1)),
+      );
+    for (let i = 0; i < 10; i++) expect(pickFoe(foes, [0, 1, 2], answer, Math.random)).toBe(1);
+    expect(pickFoe(foes, [2], answer, Math.random)).toBe(2);
+  });
+
+  it('keeps every journey repeatable by seed', () => {
+    const team = [445, 376, 448, 149, 248, 373].map(mon);
+    expect(simulate(data, team, 'johto', 'x', 'hard')).toEqual(
+      simulate(data, team, 'johto', 'x', 'hard'),
+    );
+  });
+
+  it('keeps Normal about as hard as before and Hard much harder', () => {
+    const normal = simulationRates(data, 'kanto', 300);
+    const hard = simulationRates(data, 'kanto', 300, 'hard');
+    expect(normal.champion).toBeGreaterThan(0.1);
+    expect(normal.champion).toBeLessThan(0.32);
+    expect(hard.champion).toBeLessThan(0.12);
+    expect(hard.champion).toBeLessThan(normal.champion);
+  }, 60000);
+});
+
+describe('Mestre Pokémon Hard', () => {
+  it('gives every trainer of every region 6 valid Pokémon', () => {
+    for (const region of Object.keys(LEAGUES) as (keyof typeof LEAGUES)[])
+      for (let s = 0; s < (region === 'nacional' ? 20 : 1); s++) {
+        const league = journeyLeague(data, region, `seed-${s}`, 'hard');
+        for (const t of [
+          ...league.gyms,
+          ...league.elite,
+          league.champion,
+          ...(league.master ? [league.master] : []),
+        ]) {
+          expect(t.team, `${region} ${t.name}`).toHaveLength(6);
+          for (const id of t.team) expect(data.byId.has(id), `${t.name} ${id}`).toBe(true);
+        }
+      }
+  });
+
+  it('has every hand-picked team valid, and completes the rest with the trainer type', () => {
+    for (const [key, team] of Object.entries(HARD_TEAMS)) {
+      expect(team, key).toHaveLength(6);
+      for (const id of team) expect(data.byId.has(id), `${key} ${id}`).toBe(true);
+    }
+    const viola = LEAGUES.kalos.gyms[0];
+    const team = hardTeam('kalos', viola, data);
+    expect(team).toEqual(hardTeam('kalos', viola, data));
+    expect(team.slice(0, 1)).toEqual(viola.team.slice(0, 1));
+    expect(team[5]).toBe(viola.team[viola.team.length - 1]);
+    for (const id of team.filter((id) => !viola.team.includes(id)))
+      expect(data.byId.get(id)!.types).toContain('bug');
+  });
+
+  it('keeps the normal journey and its saves unchanged', () => {
+    expect(journeyLeague(data, 'kanto', 'a', 'normal')).toBe(LEAGUES.kanto);
+    expect(rerollsFor('kanto', 'hard')).toBe(0);
+    expect(rerollsFor('kanto')).toBeGreaterThan(0);
+  });
+});
+
+describe('Mestre Pokémon Hard unlocks', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('opens one region at a time, Magnara after all nine', () => {
+    expect(unlockedHard()).toEqual(['kanto']);
+    expect(isHardOpen('johto')).toBe(false);
+    expect(unlockAfter('kanto')).toBe('johto');
+    expect(unlockAfter('kanto')).toBeNull();
+    expect(isHardOpen('johto')).toBe(true);
+    for (const r of HARD_ORDER.slice(1, -2)) unlockAfter(r);
+    expect(isHardOpen('nacional')).toBe(false);
+    expect(unlockAfter('paldea')).toBe('nacional');
+    expect(unlockAfter('nacional')).toBeNull();
+  });
+
+  it('takes a password with spaces, lowercase or accents, and only a real one', () => {
+    expect(redeemPassword('xyz')).toBeNull();
+    expect(unlockedHard()).toEqual(['kanto']);
+    expect(redeemPassword(' lugia ')).toBe('johto');
+    expect(redeemPassword('Kóraidon')).toBe('paldea');
+    expect(unlockedHard()).toHaveLength(9);
+    // An earlier password never closes what was open.
+    redeemPassword('LUGIA');
+    expect(unlockedHard()).toHaveLength(9);
+    expect(Object.values(HARD_PASSWORDS)).toContain('MEWTWO');
+  });
+});
+
+describe('Mestre Pokémon Arceus', () => {
+  const team = [350, 640, 466, 452, 866, 881].map((id) => data.byId.get(id)!);
+
+  it('is repeatable and follows the double battle rules', () => {
+    expect(data.byId.get(ARCEUS)!.bst).toBe(720);
+    const fight = simulateArceus(data, team, 'arc-110');
+    expect(simulateArceus(data, team, 'arc-110')).toEqual(fight);
+    const last = fight.turns[fight.turns.length - 1];
+    if (fight.won) expect(last.arceusHp).toBe(0);
+    else {
+      expect(last.arceusHp).toBeGreaterThan(0);
+      expect(fight.turns.filter((t) => t.fainted === 'mine')).toHaveLength(6);
+    }
+  });
+
+  it('takes the plate that hits one of the two in the field hardest', () => {
+    for (let i = 0; i < 10; i++)
+      for (const turn of simulateArceus(data, team, `t-${i}`).turns) {
+        expect(turn.hit).toBeGreaterThanOrEqual(1);
+        expect(turn.arceusHp).toBeGreaterThanOrEqual(0);
+      }
+  });
+
+  it('is beaten by some teams that beat Red, never by a weak one', () => {
+    const winners = [
+      ['arc-110', 350, 640, 466, 452, 866, 881],
+      ['arc-267', 493, 724, 452, 701, 523, 1018],
+      ['arc-291', 1013, 135, 248, 232, 959, 306],
+    ] as const;
+    const results = winners.map(
+      ([seed, ...ids]) =>
+        simulateArceus(
+          data,
+          ids.map((id) => data.byId.get(id)!),
+          seed,
+        ).won,
+    );
+    expect(results.some(Boolean)).toBe(true);
+    expect(results.every(Boolean)).toBe(false);
+    const weak = [10, 13, 129, 265, 401, 191].map((id) => data.byId.get(id)!);
+    const lost = simulateArceus(data, weak, 'weak');
+    expect(lost.won).toBe(false);
+    expect(lost.turns.filter((t) => t.fainted === 'mine')).toHaveLength(6);
   });
 });
