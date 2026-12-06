@@ -64,7 +64,11 @@ import { hardLeague } from '@/features/games/career-hard';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
+  PERFECT_KEY,
+  PERFECT_PASSWORD,
+  PERFECT_TEAM,
   hardPrevious,
+  normalizePassword,
   isHardOpen,
   redeemPassword,
   unlockAfter,
@@ -678,13 +682,16 @@ export default function CareerPage() {
       return;
     }
     setShown(0);
+    // The special password: a perfect team for the next free journey, used once.
+    const perfect = !daily && loadState<boolean>(PERFECT_KEY) === true;
+    if (perfect) saveState(PERFECT_KEY, null);
     setRun({
       region,
       seed: `${mode === 'hard' ? 'hard:' : ''}${
         daily ? `${day}:${region}` : Math.random().toString(36).slice(2, 10)
       }`,
       daily,
-      picks: [],
+      picks: perfect ? PERFECT_TEAM : [],
       rerolls: rerollsFor(region, mode),
       started: false,
       mode,
@@ -692,6 +699,17 @@ export default function CareerPage() {
   };
 
   const tryPassword = () => {
+    if (normalizePassword(password) === PERFECT_PASSWORD) {
+      saveState(PERFECT_KEY, true);
+      setPassword('');
+      setPasswordNote(
+        localized(
+          'Senha especial! A próxima jornada livre começa com um time perfeito.',
+          'Special password! Your next free journey starts with a perfect team.',
+        ),
+      );
+      return;
+    }
     const opened = redeemPassword(password);
     setPasswordNote(
       opened
@@ -870,36 +888,34 @@ export default function CareerPage() {
                 );
               })}
             </div>
-            {mode === 'hard' && (
-              <form
-                className="gm-password"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  tryPassword();
-                }}
-              >
-                <label htmlFor="gm-password">
-                  <KeyRound aria-hidden="true" />
-                  {localized('Tenho uma senha', 'I have a password')}
-                </label>
-                <input
-                  id="gm-password"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button type="submit" className="tb-button" disabled={!password.trim()}>
-                  {localized('Usar senha', 'Use password')}
-                </button>
-                {passwordNote && (
-                  <p className="tb-note" role="status">
-                    {passwordNote}
-                  </p>
-                )}
-              </form>
-            )}
+            <form
+              className="gm-password"
+              onSubmit={(e) => {
+                e.preventDefault();
+                tryPassword();
+              }}
+            >
+              <label htmlFor="gm-password">
+                <KeyRound aria-hidden="true" />
+                {localized('Tenho uma senha', 'I have a password')}
+              </label>
+              <input
+                id="gm-password"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button type="submit" className="tb-button" disabled={!password.trim()}>
+                {localized('Usar senha', 'Use password')}
+              </button>
+              {passwordNote && (
+                <p className="tb-note" role="status">
+                  {passwordNote}
+                </p>
+              )}
+            </form>
             <PlayerPicker player={player} onChange={setPlayer} />
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>

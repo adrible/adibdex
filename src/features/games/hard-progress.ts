@@ -59,9 +59,21 @@ export function unlockAfter(region: CareerRegion): CareerRegion | null {
   return HARD_ORDER[next];
 }
 
+/** A typed password, without spaces, accents or case. */
+export const normalizePassword = (text: string) =>
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toUpperCase();
+
+/**
+ * A cheat, as in the old games: the next free journey starts with a perfect team (Mega
+ * Rayquaza, Mega Mewtwo X, Primal Kyogre, Primal Groudon, Mega Metagross and Eternatus).
+ */
+export const PERFECT_PASSWORD = 'MESTRE';
+export const PERFECT_TEAM = [10079, 10043, 10077, 10078, 10076, 890];
+export const PERFECT_KEY = 'mestre:time-perfeito';
+
 /** A password typed by the player: opens its region and every one before it. */
 export function redeemPassword(text: string): CareerRegion | null {
-  const word = text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toUpperCase();
+  const word = normalizePassword(text);
   const region = HARD_ORDER.find((r) => HARD_PASSWORDS[r] === word);
   if (!region) return null;
   const count = HARD_ORDER.indexOf(region) + 1;

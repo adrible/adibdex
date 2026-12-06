@@ -28,7 +28,10 @@ import { HARD_TEAMS, hardTeam } from './career-hard';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
+  PERFECT_PASSWORD,
+  PERFECT_TEAM,
   isHardOpen,
+  normalizePassword,
   redeemPassword,
   unlockAfter,
   unlockedHard,
@@ -510,6 +513,16 @@ describe('Mestre Pokémon Hard unlocks', () => {
     redeemPassword('LUGIA');
     expect(unlockedHard()).toHaveLength(9);
     expect(Object.values(HARD_PASSWORDS)).toContain('MEWTWO');
+  });
+});
+
+describe('Mestre Pokémon special password', () => {
+  it('is a perfect team of 6 known Pokémon, and never opens a region', () => {
+    expect(normalizePassword(' Mestre ')).toBe(PERFECT_PASSWORD);
+    expect(PERFECT_TEAM).toHaveLength(6);
+    for (const id of PERFECT_TEAM) expect(data.byId.has(id), String(id)).toBe(true);
+    localStorage.clear();
+    expect(redeemPassword('mestre')).toBeNull();
   });
 });
 
