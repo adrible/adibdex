@@ -22,7 +22,7 @@ export function GameHeader({
   return (
     <header className="gm-hero" style={{ '--accent': accent } as CSSProperties}>
       <Link
-        to="/jogos"
+        to="/jogos/"
         className="tb-button tb-back"
         aria-label={localized('Jogos', 'Games')}
         title={localized('Jogos', 'Games')}

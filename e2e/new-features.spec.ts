@@ -70,7 +70,7 @@ for (const [path, categories] of [
       const hrefs = await cards(page).evaluateAll((links) =>
         links.map((a) => a.getAttribute('href')),
       );
-      expect(hrefs.every((href) => expected.some((p) => href === `/pokemon/${p.id}`))).toBe(true);
+      expect(hrefs.every((href) => expected.some((p) => href === `/pokemon/${p.id}/`))).toBe(true);
     }
   });
 }
@@ -83,20 +83,20 @@ test('learned attack search finds Pokémon beyond the first page and survives de
   await page.goto('/generation/1');
   await expect(cards(page)).toHaveCount(50);
   await search(page).fill('  THÚNDERBOLT  ');
-  const lapras = page.locator('main a.group[href="/pokemon/131"]');
+  const lapras = page.locator('main a.group[href="/pokemon/131/"]');
   await expect(lapras).toBeVisible();
   await expect(
     lapras
       .getByLabel('Jogos em que aprende o ataque pesquisado')
       .getByText('Red / Blue', { exact: true }),
   ).toBeVisible();
-  await expect(page.locator('main a.group[href="/pokemon/129"]')).toHaveCount(0);
+  await expect(page.locator('main a.group[href="/pokemon/129/"]')).toHaveCount(0);
   const expected = entries.filter(
     (p) => p.category === 'base' && p.id <= 151 && p.moves.includes('thunderbolt'),
   );
   await expect(cards(page)).toHaveCount(expected.length);
   expect(requests.filter((url) => url.includes('pokeapi.co/api/'))).toHaveLength(0);
-  await page.locator('main a.group[href="/pokemon/131"]').click();
+  await page.locator('main a.group[href="/pokemon/131/"]').click();
   await page.getByRole('button', { name: 'Voltar à lista' }).click();
   await expect(search(page)).toHaveValue('  THÚNDERBOLT  ');
   await expect(cards(page)).toHaveCount(expected.length);
@@ -188,8 +188,8 @@ test('three-stage evolution is linked, highlights the current Pokémon and separ
     path: testInfo.outputPath('evolution-dark-mobile.png'),
     style: 'header { visibility: hidden; }',
   });
-  await panel.locator('a.evolution-card[href="/pokemon/3"]').click();
-  await expect(page).toHaveURL(/\/pokemon\/3$/);
+  await panel.locator('a.evolution-card[href="/pokemon/3/"]').click();
+  await expect(page).toHaveURL(/\/pokemon\/3\/$/);
   const forms = page.getByRole('region', { name: 'Formas', exact: true });
   await expect(forms.getByRole('region', { name: 'Mega', exact: true })).toBeVisible();
   await expect(panel.getByRole('region', { name: 'Mega', exact: true })).toHaveCount(0);
@@ -285,5 +285,5 @@ test('evolution artwork failures terminate in a readable fallback', async ({ pag
   await root.scrollIntoViewIfNeeded();
   await expect(root.getByText('Imagem indisponível', { exact: true })).toBeVisible();
   await expect(root.locator('img')).toHaveCount(0);
-  await expect(root.getByRole('link')).toHaveAttribute('href', '/pokemon/25');
+  await expect(root.getByRole('link')).toHaveAttribute('href', '/pokemon/25/');
 });

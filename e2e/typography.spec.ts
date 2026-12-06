@@ -69,7 +69,7 @@ test('long Pokémon names wrap instead of being truncated', async ({ page }, tes
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/mega');
   await page.getByRole('searchbox').fill(longest.name);
-  const card = page.locator(`main a.group[href="/pokemon/${longest.id}"]`);
+  const card = page.locator(`main a.group[href="/pokemon/${longest.id}/"]`);
   const name = card.locator('h3');
   await expect(name).toHaveText(longest.name.replace(/-/g, ' '));
   await expect(name).toHaveCSS('white-space', 'normal');

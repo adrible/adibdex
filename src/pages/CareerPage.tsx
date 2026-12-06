@@ -989,7 +989,7 @@ export default function CareerPage() {
                       } satisfies SilverTrip);
                       setLeaving(true);
                       window.setTimeout(
-                        () => navigate('/jogos/mestre-pokemon/monte-prateado'),
+                        () => navigate('/jogos/mestre-pokemon/monte-prateado/'),
                         1400,
                       );
                     }}

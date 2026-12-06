@@ -37,9 +37,15 @@ const PAGES = {
 export async function onRequestGet({ request, params, env }) {
   const url = new URL(request.url);
   const page = await env.ASSETS.fetch(new URL('/', url));
-  const game = [params.path ?? []].flat()[0] ?? '';
+  const segments = [params.path ?? []].flat().filter(Boolean);
+  const game = segments[0] ?? '';
   const meta = PAGES[game];
-  if (!meta) return page;
+  // An unknown address must not answer 200 with the app's page: Google counts it as a soft 404.
+  // The app still opens and shows its "not found" screen.
+  const known =
+    segments.length <= 1 ||
+    (game === 'mestre-pokemon' && segments.join('/') === 'mestre-pokemon/monte-prateado');
+  if (!meta || !known) return new Response(page.body, { status: 404, headers: page.headers });
   const [title, description] = meta;
   const path = game ? `/jogos/${game}/` : '/jogos/';
   const content = (value) => ({

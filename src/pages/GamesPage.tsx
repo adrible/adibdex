@@ -39,7 +39,7 @@ export default function GamesPage() {
   const day = todayKey();
   const games: GameCard[] = [
     {
-      to: '/jogos/sudomon',
+      to: '/jogos/sudomon/',
       icon: Grid3x3,
       game: 'sudomon',
       accent: '174 60% 34%',
@@ -52,7 +52,7 @@ export default function GamesPage() {
       dailyKeys: [`sudomon:${day}:normal`, `sudomon:${day}:hard`],
     },
     {
-      to: '/jogos/quem-e-esse-pokemon',
+      to: '/jogos/quem-e-esse-pokemon/',
       icon: HelpCircle,
       game: 'quem-e',
       accent: '38 90% 46%',
@@ -65,7 +65,7 @@ export default function GamesPage() {
       dailyKeys: [`quem-e:${day}:silhueta:nacional`],
     },
     {
-      to: '/jogos/dailymon',
+      to: '/jogos/dailymon/',
       icon: Search,
       game: 'dailymon',
       accent: '330 65% 48%',
@@ -79,7 +79,7 @@ export default function GamesPage() {
       dailyKeys: [`quem-e:${day}:dados:nacional`],
     },
     {
-      to: '/jogos/pokrillion',
+      to: '/jogos/pokrillion/',
       icon: Trophy,
       game: 'pokrillion',
       accent: '275 55% 50%',
@@ -92,7 +92,7 @@ export default function GamesPage() {
       dailyKeys: [`pokrillion:${day}`],
     },
     {
-      to: '/jogos/tic-poke-toe',
+      to: '/jogos/tic-poke-toe/',
       icon: Users,
       game: 'tic-poke-toe',
       accent: '212 70% 46%',
@@ -104,7 +104,7 @@ export default function GamesPage() {
       ),
     },
     {
-      to: '/jogos/mestre-pokemon',
+      to: '/jogos/mestre-pokemon/',
       icon: Swords,
       game: 'mestre',
       accent: '0 70% 48%',

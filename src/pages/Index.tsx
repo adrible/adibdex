@@ -87,14 +87,14 @@ const GAMES_SPRITES = [201, 132, 137].map(
 
 const SPECIAL_CATALOGS = [
   {
-    path: '/regional-forms',
+    path: '/regional-forms/',
     label: localized('Formas regionais', 'Regional forms'),
     sprites: [10091, 10100, 10103].map(
       (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
     ),
   },
-  { path: '/mega', label: localized('Mega Evoluções', 'Mega Evolution'), sprites: MEGA_SPRITES },
-  { path: '/gmax', label: 'Gigantamax', sprites: GMAX_SPRITES },
+  { path: '/mega/', label: localized('Mega Evoluções', 'Mega Evolution'), sprites: MEGA_SPRITES },
+  { path: '/gmax/', label: 'Gigantamax', sprites: GMAX_SPRITES },
 ];
 
 function StarterDisplay({ sprites, label }: { sprites: string[]; label: string }) {
@@ -118,7 +118,7 @@ export default function Index() {
             {localized('Novidades', "What's new")} <ChevronRight aria-hidden="true" />
           </a>
         </div>
-        <Link to="/teambuilder" className="home-tool-strip">
+        <Link to="/teambuilder/" className="home-tool-strip">
           <span className="home-tool-sprites" aria-hidden="true">
             {TEAMBUILDER_SPRITES.map((sprite) => (
               <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
@@ -135,7 +135,7 @@ export default function Index() {
           </span>
           <ChevronRight className="home-tool-arrow" aria-hidden="true" />
         </Link>
-        <Link to="/jogos" className="home-tool-strip">
+        <Link to="/jogos/" className="home-tool-strip">
           <span className="home-tool-sprites" aria-hidden="true">
             {GAMES_SPRITES.map((sprite) => (
               <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
@@ -154,7 +154,7 @@ export default function Index() {
         </Link>
         <div className="home-region-grid">
           <Link
-            to="/national"
+            to="/national/"
             state={FRESH_SEARCH_STATE}
             className="home-region-button home-region-button--national"
           >
@@ -168,7 +168,7 @@ export default function Index() {
           {GENERATIONS.map((gen) => (
             <Link
               key={gen.id}
-              to={`/generation/${gen.id}`}
+              to={`/generation/${gen.id}/`}
               state={FRESH_SEARCH_STATE}
               className="home-region-button"
             >

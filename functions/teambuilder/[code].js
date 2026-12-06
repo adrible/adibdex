@@ -12,7 +12,10 @@ export async function onRequestGet({ request, params, env }) {
   const code = String(params.code);
   const text = await codeToText(code);
   const team = text && readTeamText(text);
-  if (!team || !team.members.length) return page;
+  // A code that is not a team would answer 200 with the home page: Google counts it as a soft 404.
+  if (!team || !team.members.length) {
+    return new Response(page.body, { status: 404, headers: page.headers });
+  }
   const getJson = (path) => env.ASSETS.fetch(new URL(path, url)).then((r) => r.json());
   let members;
   try {
