@@ -48,7 +48,7 @@ export function WhoResult({
               <TypeBadge key={t} type={t} />
             ))}
           </div>
-          <Link to={`/pokemon/${target.id}`} className="tb-inline-link">
+          <Link to={`/pokemon/${target.id}/`} className="tb-inline-link">
             {localized('ver na Pokédex', 'see in the Pokédex')}
           </Link>
         </div>

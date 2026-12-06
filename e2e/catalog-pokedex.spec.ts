@@ -17,7 +17,7 @@ for (const path of paths) {
       if (request.url().includes('/backgrounds/')) backgrounds.push(request.url());
     });
     await page.goto('/');
-    await page.locator(`.home-region-button[href="${path}"]`).click();
+    await page.locator(`.home-region-button[href="${path}/"]`).click();
     await page.mouse.move(1, 1);
     await expect(page.locator('.catalog-title')).toBeVisible();
     const cards = page.locator('.catalog-pokemon-card');

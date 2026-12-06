@@ -36,7 +36,7 @@ describe('learned attack game tags', () => {
       screen.getByRole('heading', { name: 'pikachu' }).compareDocumentPosition(tags) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/pokemon/25');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/pokemon/25/');
   });
   it('keeps game tags associated with each move for a partial search', () => {
     renderCard('thunder');

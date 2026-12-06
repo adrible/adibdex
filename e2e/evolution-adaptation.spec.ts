@@ -51,9 +51,9 @@ for (const [id, showSpecial] of [
       'Elétrico',
     );
     // Special forms are listed in the Forms section, not in the evolution chain.
-    await expect(panel.locator(`a[href="/pokemon/${pikachuGmax.id}"]`)).toHaveCount(0);
+    await expect(panel.locator(`a[href="/pokemon/${pikachuGmax.id}/"]`)).toHaveCount(0);
     const forms = page.getByRole('region', { name: 'Formas', exact: true });
-    const special = forms.locator(`a[href="/pokemon/${pikachuGmax.id}"]`);
+    const special = forms.locator(`a[href="/pokemon/${pikachuGmax.id}/"]`);
     if (showSpecial) {
       await expect(forms.getByRole('region', { name: 'Gigantamax', exact: true })).toBeVisible();
       await expect(special).toBeVisible();
@@ -66,7 +66,7 @@ for (const [id, showSpecial] of [
 test('a Gigantamax record lists its species forms without repeating itself', async ({ page }) => {
   await page.goto(`/pokemon/${pikachuGmax.id}`);
   const forms = page.getByRole('region', { name: 'Formas', exact: true });
-  await expect(forms.locator(`a[href="/pokemon/${pikachuGmax.id}"]`)).toHaveCount(0);
+  await expect(forms.locator(`a[href="/pokemon/${pikachuGmax.id}/"]`)).toHaveCount(0);
 });
 
 test('two-way branches keep their descendants in separate paths on mobile', async ({
@@ -92,17 +92,17 @@ test('two-way branches keep their descendants in separate paths on mobile', asyn
   await expect(panel.getByText('2 evoluções possíveis de wurmple', { exact: true })).toBeVisible();
   const silcoon = panel.locator('[data-species-id="266"]');
   const cascoon = panel.locator('[data-species-id="268"]');
-  await expect(silcoon.locator('a[href="/pokemon/267"]')).toHaveCount(1);
-  await expect(silcoon.locator('a[href="/pokemon/269"]')).toHaveCount(0);
-  await expect(cascoon.locator('a[href="/pokemon/269"]')).toHaveCount(1);
-  await expect(cascoon.locator('a[href="/pokemon/267"]')).toHaveCount(0);
+  await expect(silcoon.locator('a[href="/pokemon/267/"]')).toHaveCount(1);
+  await expect(silcoon.locator('a[href="/pokemon/269/"]')).toHaveCount(0);
+  await expect(cascoon.locator('a[href="/pokemon/269/"]')).toHaveCount(1);
+  await expect(cascoon.locator('a[href="/pokemon/267/"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await panel.screenshot({
     path: testInfo.outputPath('wurmple-mobile.png'),
     style: 'header { visibility: hidden; }',
   });
-  await silcoon.locator('a[href="/pokemon/267"]').click();
-  await expect(page).toHaveURL(/\/pokemon\/267$/);
+  await silcoon.locator('a[href="/pokemon/267/"]').click();
+  await expect(page).toHaveURL(/\/pokemon\/267\/$/);
 });
 
 test('compact changelog is keyboard accessible on mobile and loads metadata only when opened', async ({

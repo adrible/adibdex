@@ -9,8 +9,8 @@ export function Footer() {
   return (
     <footer className="mt-12 pb-6 text-center">
       <nav className="footer-links" aria-label={localized('Informações', 'Information')}>
-        <Link to={INFO_PATHS.sobre}>{localized('Sobre', 'About')}</Link>
-        <Link to={INFO_PATHS.privacidade}>{localized('Privacidade', 'Privacy')}</Link>
+        <Link to={`${INFO_PATHS.sobre}/`}>{localized('Sobre', 'About')}</Link>
+        <Link to={`${INFO_PATHS.privacidade}/`}>{localized('Privacidade', 'Privacy')}</Link>
         <FeedbackLink className="footer-feedback">
           <Mail aria-hidden="true" />
           {localized('Enviar feedback', 'Send feedback')}

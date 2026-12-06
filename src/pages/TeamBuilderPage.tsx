@@ -128,7 +128,7 @@ export default function TeamBuilderPage() {
       saveLastTeam(next);
       if (next === lastCode.current) return;
       lastCode.current = next;
-      navigate(next ? `/teambuilder/${next}` : '/teambuilder', { replace: true });
+      navigate(next ? `/teambuilder/${next}` : '/teambuilder/', { replace: true });
     };
     let done = false;
     const timer = window.setTimeout(() => {

@@ -44,7 +44,7 @@ export const PokemonCard = React.memo(function PokemonCard({
 
   return (
     <Link
-      to={`/pokemon/${pokemon.id}`}
+      to={`/pokemon/${pokemon.id}/`}
       state={
         originPath || isShiny
           ? {

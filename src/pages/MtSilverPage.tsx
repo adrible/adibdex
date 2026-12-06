@@ -180,7 +180,7 @@ export default function MtSilverPage() {
   }, [inBattle, over, step, frames.length]);
 
   const red = trip ? LEAGUES[trip.region]?.master : undefined;
-  if (!trip || !red) return <Navigate to="/jogos/mestre-pokemon" replace />;
+  if (!trip || !red) return <Navigate to="/jogos/mestre-pokemon/" replace />;
 
   const frame = step > 0 ? frames[Math.min(step, frames.length) - 1] : undefined;
   const duel = frame && battle ? battle.duels[frame.duel] : undefined;
@@ -212,7 +212,7 @@ export default function MtSilverPage() {
   return (
     <div className={`ms-page${inBattle ? ' is-battle' : ''}`}>
       <div className="ms-snow" aria-hidden="true" />
-      <Link to="/jogos/mestre-pokemon" className="ms-back">
+      <Link to="/jogos/mestre-pokemon/" className="ms-back">
         <ArrowLeft aria-hidden="true" />
         {localized('Voltar', 'Back')}
       </Link>
@@ -330,7 +330,7 @@ export default function MtSilverPage() {
                 ? localized('Resultado copiado', 'Result copied')
                 : localized('Compartilhar', 'Share')}
             </button>
-            <Link to="/jogos/mestre-pokemon" className="tb-button">
+            <Link to="/jogos/mestre-pokemon/" className="tb-button">
               {localized('Descer a montanha', 'Go down the mountain')}
             </Link>
           </div>

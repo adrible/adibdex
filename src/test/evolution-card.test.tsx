@@ -25,7 +25,7 @@ describe('styled evolution cards', () => {
     const card = renderCard(['grass', 'poison']);
     expect(card.style.getPropertyValue('--evo-type')).toBe('var(--type-grass)');
     expect(card.style.getPropertyValue('--evo-secondary')).toBe('var(--type-poison)');
-    expect(card.getAttribute('href')).toBe('/pokemon/1');
+    expect(card.getAttribute('href')).toBe('/pokemon/1/');
     expect(card.querySelector('.evolution-number')?.textContent).toBe('#0001');
   });
   it('reuses the same color for single-type Pokémon', () => {

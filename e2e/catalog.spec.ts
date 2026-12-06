@@ -14,7 +14,7 @@ test('generation search finds entries beyond the first fifty without per-Pokémo
     .getByRole('searchbox', { name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque' })
     .fill('mewtwo');
   await expect(cards(page)).toHaveCount(1);
-  await expect(cards(page).first()).toHaveAttribute('href', '/pokemon/150');
+  await expect(cards(page).first()).toHaveAttribute('href', '/pokemon/150/');
   expect(requests.filter((url) => url.includes('pokeapi.co/api/'))).toHaveLength(0);
   expect(requests.filter((url) => url.includes('/data/catalog.json'))).toHaveLength(1);
 });
@@ -136,10 +136,10 @@ for (const origin of ['/national', '/generation/1']) {
     await cards(page).first().click();
     const sections = page.getByRole('navigation', { name: 'Seções do Pokémon' });
     await sections.getByRole('link', { name: 'Defesa' }).click();
-    await expect(page).toHaveURL(/\/pokemon\/1#fraquezas$/);
+    await expect(page).toHaveURL(/\/pokemon\/1\/#fraquezas$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await sections.getByRole('link', { name: 'Ataques' }).click();
-    await expect(page).toHaveURL(/\/pokemon\/1#ataques$/);
+    await expect(page).toHaveURL(/\/pokemon\/1\/#ataques$/);
     await page.reload();
     await page.getByRole('button', { name: 'Voltar à lista' }).click();
     await expect(page).toHaveURL(new RegExp(`${origin}$`));
@@ -197,13 +197,13 @@ test('changing catalog routes does not carry another scope’s state', async ({ 
   await page.goto('/mega');
   await page.getByRole('button', { name: 'Shiny', exact: true }).click();
   await page.getByRole('link', { name: 'Voltar ao início', exact: true }).click();
-  await page.locator('a[href="/gmax"]').click();
+  await page.locator('a[href="/gmax/"]').click();
   await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
     'aria-pressed',
     'false',
   );
   await page.getByRole('link', { name: 'Voltar ao início', exact: true }).click();
-  await page.locator('a[href="/mega"]').click();
+  await page.locator('a[href="/mega/"]').click();
   await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -257,7 +257,7 @@ test('mobile keyboard interaction opens, applies and closes filters', async ({ p
   await page.getByRole('button', { name: 'Aplicar Filtros' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const hrefs = await cards(page).evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect(hrefs.every((href) => entries.some((p) => `/pokemon/${p.id}` === href))).toBe(true);
+  expect(hrefs.every((href) => entries.some((p) => `/pokemon/${p.id}/` === href))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
@@ -268,10 +268,10 @@ test('a shiny list opens the record in shiny and keeps it while browsing', async
   const shiny = page.getByRole('button', { name: 'Shiny', exact: true });
   await shiny.click();
   await cards(page).first().click();
-  await expect(page).toHaveURL(/\/pokemon\/1$/);
+  await expect(page).toHaveURL(/\/pokemon\/1\/$/);
   await expect(shiny).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Próximo Pokémon', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/pokemon\/2$/);
+  await expect(page).toHaveURL(/\/pokemon\/2\/$/);
   await expect(shiny).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/generation/2');
   await cards(page).first().click();
@@ -292,7 +292,7 @@ test('entering a list from the home grid starts a new search but keeps shiny', a
   // Through the home grid: a clean search, shiny kept.
   await page.goto('/');
   await page.locator('.home-region-button--national').click();
-  await expect(page).toHaveURL(/\/national$/);
+  await expect(page).toHaveURL(/\/national\/$/);
   await expect(search).toHaveValue('');
   await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
     'aria-pressed',

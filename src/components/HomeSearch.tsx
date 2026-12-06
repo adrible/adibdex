@@ -99,7 +99,7 @@ export function HomeSearch({ children }: { children: ReactNode }) {
                 : localized(`Nada encontrado para “${term}”`, `Nothing found for “${term}”`)}
             </h2>
             {results.length > 8 && (
-              <Link to={`/national?q=${encodeURIComponent(term)}`}>
+              <Link to={`/national/?q=${encodeURIComponent(term)}`}>
                 {localized('Ver todos na Pokédex Nacional', 'See all in the National Pokédex')}
                 <ChevronRight aria-hidden="true" />
               </Link>

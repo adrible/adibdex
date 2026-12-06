@@ -55,7 +55,7 @@ export function CatalogBrowser({
         onSuggestion={
           suggestions
             ? (id) =>
-                navigate(`/pokemon/${id}`, {
+                navigate(`/pokemon/${id}/`, {
                   state: {
                     origin: location.pathname,
                     listContext: listContexts.get(id),
