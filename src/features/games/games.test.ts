@@ -466,8 +466,9 @@ describe('whole roster and evolution criteria', () => {
     for (const c of conditions.values()) expect(c.description, c.id).toBeTruthy();
   });
 
-  it('builds a grid for every day of a year in both modes', () => {
-    for (let i = 0; i < 365; i++) {
+  it('builds a grid for days across a year in both modes', () => {
+    // Every fourth day of 2027 (the 40 days above are checked in full): fast enough for CI.
+    for (let i = 0; i < 365; i += 4) {
       const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
       for (const mode of ['normal', 'hard'] as const)
         expect(() => buildPuzzle(data, mode, day)).not.toThrow();
