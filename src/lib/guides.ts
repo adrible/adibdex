@@ -314,7 +314,15 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'A jornada',
           paragraphs: [
             'Com o time pronto, ele enfrenta os ginásios, a Elite Four e o campeão da região, em batalhas simuladas a partir dos tipos e dos atributos base de cada Pokémon. No fim, o time recebe uma nota de 0 a 100 e um destaque (MVP), o Pokémon que mais nocauteou.',
-            'Na mega região (Nacional), o modo difícil, só aparecem Pokémon totalmente evoluídos, não há novos sorteios e o caminho tem 18 ginásios e uma liga de campeões históricos. Em algumas regiões, quem vira campeão é chamado para um desafio secreto no Monte Prateado.',
+            'Os treinadores pensam nos tipos: cada um manda o Pokémon que o seu time enfrenta pior, e o seu time responde com o melhor confronto, guardando quem é a única resposta a uma ameaça que ainda vem.',
+            'Na mega região (Nacional), Magnara, só aparecem Pokémon totalmente evoluídos, não há novos sorteios e o caminho tem 18 ginásios e uma liga de campeões históricos. Em algumas regiões, quem vira campeão é chamado para um desafio secreto no Monte Prateado.',
+          ],
+        },
+        {
+          heading: 'Modo Hard',
+          paragraphs: [
+            'No Hard, todo treinador tem 6 Pokémon, com os times das revanches dos jogos (como os do Pokémon World Tournament), e não há novos sorteios. As regiões abrem uma de cada vez, de Kanto a Paldea: vire Mestre numa para liberar a próxima. Magnara só abre depois das nove.',
+            'Cada região liberada mostra uma senha. Em outro aparelho, ou depois de limpar o navegador, digite a senha em "Tenho uma senha" para recuperar o progresso.',
           ],
         },
         {
@@ -340,7 +348,15 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'The journey',
           paragraphs: [
             "Once the team is ready, it faces the region's gyms, Elite Four and champion, in battles simulated from each Pokémon's types and base stats. At the end, the team gets a score from 0 to 100 and an MVP, the Pokémon with the most knockouts.",
-            'In the mega region (National), the hard mode, only fully evolved Pokémon show up, there are no rerolls and the path has 18 gyms and a league of historic champions. In some regions, whoever becomes champion is called to a secret challenge on Mt. Silver.',
+            'Trainers think about types: each one sends the Pokémon your team handles worst, and your team answers with the best matchup, keeping back the only answer to a threat still to come.',
+            'In the mega region (National), Magnara, only fully evolved Pokémon show up, there are no rerolls and the path has 18 gyms and a league of historic champions. In some regions, whoever becomes champion is called to a secret challenge on Mt. Silver.',
+          ],
+        },
+        {
+          heading: 'Hard mode',
+          paragraphs: [
+            'In Hard, every trainer has 6 Pokémon, with their rematch teams from the games (like the Pokémon World Tournament ones), and there are no rerolls. Regions open one at a time, from Kanto to Paldea: become Master in one to unlock the next. Magnara opens only after all nine.',
+            'Every unlocked region shows a password. On another device, or after clearing the browser, type it in "I have a password" to bring your progress back.',
           ],
         },
         {

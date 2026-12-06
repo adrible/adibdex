@@ -48,7 +48,10 @@ export async function onRequestGet({ request, params, env }) {
   // The app still opens and shows its "not found" screen.
   const known =
     segments.length <= 1 ||
-    (game === 'mestre-pokemon' && segments.join('/') === 'mestre-pokemon/monte-prateado');
+    (game === 'mestre-pokemon' &&
+      ['mestre-pokemon/monte-prateado', 'mestre-pokemon/monte-prateado/arceus'].includes(
+        segments.join('/'),
+      ));
   if (!meta || !known) return new Response(page.body, { status: 404, headers: page.headers });
   const [title, description] = meta;
   const path = game ? `/jogos/${game}/` : '/jogos/';
