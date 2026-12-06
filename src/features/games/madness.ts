@@ -67,7 +67,7 @@ export interface MadnessMatch {
 }
 
 export interface MadnessResult {
-  /** The bracket, round by round (8, 4, 2 and 1 matches), as far as it was played. */
+  /** The bracket, round by round (8, 4, 2 and 1 matches), to the end. */
   rounds: MadnessMatch[][];
   /** The player's battles, one per round reached. */
   battles: Battle[];
@@ -91,16 +91,15 @@ const monsOf = (trainer: Trainer, byId: Map<number, GameMon>) =>
 
 /**
  * The whole tournament: the player's matches like any battle of the journey, the others
- * trainer against trainer at equal strength. Stops after the player's first loss, but the
- * rest of that round is still played, so the bracket shows who went on.
+ * trainer against trainer at equal strength. After the player's loss the tournament still goes
+ * on to the end, so the bracket shows its champion.
  */
 export function simulateMadness(data: GamesIndex, team: GameMon[], seed: string): MadnessResult {
   const random = seededRandom(`madness:${seed}:${team.map((m) => m.id).join('-')}`);
   let field = madnessBracket(seed);
   const rounds: MadnessMatch[][] = [];
   const battles: Battle[] = [];
-  let alive = true;
-  for (let round = 0; round < ROUNDS && alive; round++) {
+  for (let round = 0; round < ROUNDS; round++) {
     const matches: MadnessMatch[] = [];
     for (let i = 0; i < field.length; i += 2) {
       const [a, b] = [field[i], field[i + 1]];
@@ -108,7 +107,6 @@ export function simulateMadness(data: GamesIndex, team: GameMon[], seed: string)
         const foe = (a ?? b)!;
         const result = battle(team, foe, 'madness', round, roundFactor(round), data.byId, random);
         battles.push(result);
-        if (!result.won) alive = false;
         matches.push({ a, b, winner: result.won ? null : foe });
       } else {
         const result = battle(monsOf(a, data.byId), b, 'madness', round, 1, data.byId, random);

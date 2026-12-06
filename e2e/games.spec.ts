@@ -173,11 +173,11 @@ test('Mestre Pokémon Madness: sealed until its password, then a knockout tourna
   for (let round = 0; round < 6; round++) await page.locator('.gm-offer').first().click();
   await page.getByRole('button', { name: 'Partir para a jornada' }).click();
   await page.getByRole('button', { name: 'Pular para o fim' }).click();
-  await expect(page.locator('.gm-bracket-round').first()).toContainText('Oitavas de final');
-  await expect(page.locator('.gm-bracket-round').first().locator('.gm-bracket-match')).toHaveCount(
-    8,
-  );
-  await expect(page.locator('.gm-bracket .is-player').first()).toBeVisible();
+  await expect(page.locator('.gm-bk-col').first()).toContainText('Oitavas de final');
+  await expect(page.locator('.gm-bk-col').first().locator('.gm-bk-match')).toHaveCount(8);
+  // The tournament goes on to the end: a champion is always shown.
+  await expect(page.locator('.gm-bk-champion .gm-bk-slot')).not.toHaveText('');
+  await expect(page.locator('.gm-bk .is-player').first()).toBeVisible();
   await expect(page.locator('.gm-tc-ribbon')).toContainText('Madness');
 });
 

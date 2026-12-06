@@ -344,42 +344,71 @@ function BattleRow({
   );
 }
 
-/** The Madness bracket, filled round by round as the player's battles show up. */
+/**
+ * The Madness bracket, drawn like a tournament chart: a column per round, lines joining each
+ * pair of matches to the next one, and the champion at the end. Rounds fill in as the player's
+ * battles show up; the rest stays blank until then.
+ */
 function MadnessBracket({
   result,
-  shownRounds,
+  revealed,
   player,
 }: {
   result: MadnessResult;
-  shownRounds: number;
+  revealed: number;
   player: string;
 }) {
-  const name = (trainer: Trainer | null) => trainer?.name ?? player;
+  const slot = (trainer: Trainer | null | undefined, state: string, key: number) => (
+    <span key={key} className={`gm-bk-slot ${state}${trainer === null ? ' is-player' : ''}`}>
+      {trainer === undefined ? '' : (trainer?.name ?? player)}
+    </span>
+  );
+  const match = (round: number, index: number) => {
+    const m = round < revealed ? result.rounds[round][index] : undefined;
+    return (
+      <div key={index} className="gm-bk-match">
+        {[m?.a, m?.b].map((trainer, k) =>
+          slot(
+            m ? trainer : undefined,
+            !m ? 'is-empty' : trainer === m.winner ? 'is-winner' : 'is-out',
+            k,
+          ),
+        )}
+      </div>
+    );
+  };
+  const final = revealed >= ROUNDS ? result.rounds[ROUNDS - 1][0] : undefined;
   return (
     <section className="tb-panel gm-bracket" aria-label={localized('Chave do torneio', 'Bracket')}>
       <h3>{localized('Chave do Madness', 'Madness bracket')}</h3>
-      <div className="gm-bracket-rounds">
-        {result.rounds.slice(0, shownRounds).map((matches, round) => (
-          <div key={round} className="gm-bracket-round">
-            <p className="gm-bracket-title">{MADNESS_ROUNDS[round]}</p>
-            <ol>
-              {matches.map((match, i) => (
-                <li key={i} className="gm-bracket-match">
-                  {[match.a, match.b].map((trainer, k) => (
-                    <span
-                      key={k}
-                      className={`${trainer === match.winner ? 'is-winner' : 'is-out'}${
-                        trainer === null ? ' is-player' : ''
-                      }`}
-                    >
-                      {name(trainer)}
-                    </span>
-                  ))}
-                </li>
-              ))}
-            </ol>
+      <div className="gm-bk" tabIndex={0}>
+        {MADNESS_ROUNDS.map((title, round) => {
+          const count = 8 >> round;
+          const pairs = Math.max(1, count / 2);
+          return (
+            <div key={round} className="gm-bk-col">
+              <p className="gm-bk-title">{title}</p>
+              <div className="gm-bk-games">
+                {Array.from({ length: pairs }, (_, p) => (
+                  <div key={p} className={`gm-bk-pair${count === 1 ? ' is-single' : ''}`}>
+                    {count === 1 ? match(round, 0) : [match(round, 2 * p), match(round, 2 * p + 1)]}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <div className="gm-bk-col gm-bk-col--champion">
+          <p className="gm-bk-title">{localized('Campeão', 'Champion')}</p>
+          <div className="gm-bk-games">
+            <div className="gm-bk-pair is-single">
+              <div className="gm-bk-match gm-bk-champion">
+                <Trophy aria-hidden="true" />
+                {slot(final ? final.winner : undefined, final ? 'is-winner' : 'is-empty', 0)}
+              </div>
+            </div>
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );
@@ -1256,7 +1285,7 @@ export default function CareerPage() {
             {tournament && (
               <MadnessBracket
                 result={tournament}
-                shownRounds={Math.min(shown, tournament.rounds.length)}
+                revealed={finished ? ROUNDS : Math.min(shown, ROUNDS)}
                 player={playerName(player)}
               />
             )}

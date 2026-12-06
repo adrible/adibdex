@@ -741,8 +741,15 @@ describe('Mestre Pokémon Madness', () => {
     for (let i = 0; i < 10; i++) {
       const result = simulateMadness(data, team, `k-${i}`);
       expect(simulateMadness(data, team, `k-${i}`)).toEqual(result);
+      expect(result.rounds).toHaveLength(4);
       result.rounds.forEach((matches, round) => expect(matches).toHaveLength(8 >> round));
-      expect(result.battles).toHaveLength(result.rounds.length);
+      // The winners of a round meet in the next one.
+      for (let round = 1; round < 4; round++)
+        expect(result.rounds[round].flatMap((m) => [m.a, m.b])).toEqual(
+          result.rounds[round - 1].map((m) => m.winner),
+        );
+      expect(result.battles.length).toBeGreaterThanOrEqual(1);
+      expect(result.battles.length).toBeLessThanOrEqual(4);
       expect(result.battles.slice(0, -1).every((b) => b.won)).toBe(true);
       expect(result.champion).toBe(result.battles.length === 4 && result.battles[3].won);
     }
