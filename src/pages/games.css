@@ -1191,6 +1191,78 @@ a.gm-hub-card:hover {
 .gm-region--mega[aria-checked='true'] {
   border-style: solid;
 }
+/* Madness: a black strip with a padlock while sealed; dark and gold once open. */
+.gm-region--madness {
+  --cond: 43 74% 49%;
+  grid-column: 1 / -1;
+  border-color: hsl(43 74% 40%);
+  background: linear-gradient(110deg, hsl(280 30% 12%), hsl(0 0% 4%) 75%);
+  color: hsl(45 85% 70%);
+}
+.gm-region--madness[aria-checked='true'] {
+  border-color: hsl(43 80% 55%);
+  background: linear-gradient(110deg, hsl(280 35% 18%), hsl(0 0% 6%) 75%);
+}
+.gm-region--madness.is-sealed {
+  justify-content: center;
+  min-height: 52px;
+  border-color: #000;
+  background: #000;
+  cursor: not-allowed;
+}
+.gm-region--madness.is-sealed:hover {
+  transform: none;
+}
+.gm-madness-lock {
+  width: 20px;
+  height: 20px;
+  color: hsl(0 0% 32%);
+}
+.gm-bracket h3 {
+  margin: 0 0 8px;
+}
+.gm-bracket-rounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.gm-bracket-title {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.gm-bracket-round ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-bracket-match {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--tb-line);
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+.gm-bracket-match span {
+  padding: 2px 8px;
+}
+.gm-bracket-match span + span {
+  border-top: 1px solid var(--tb-line);
+}
+.gm-bracket-match .is-winner {
+  font-weight: 700;
+}
+.gm-bracket-match .is-out {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.gm-bracket-match .is-player {
+  background: hsl(43 80% 55% / 0.25);
+}
 .gm-region-done {
   position: absolute;
   top: 6px;

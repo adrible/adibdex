@@ -39,6 +39,15 @@ import {
   unlockAfter,
   unlockedHard,
 } from './hard-progress';
+import {
+  MADNESS_TRAINERS,
+  isMadnessPassword,
+  madnessBracket,
+  madnessOffers,
+  madnessPool,
+  madnessRate,
+  simulateMadness,
+} from './madness';
 
 const data = indexGames(
   JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
@@ -693,5 +702,60 @@ describe('Mestre Pokémon Arceus', () => {
     const lost = simulateArceus(data, weak, 'weak');
     expect(lost.won).toBe(false);
     expect(lost.turns.filter((t) => t.fainted === 'mine')).toHaveLength(6);
+  });
+});
+
+describe('Mestre Pokémon Madness', () => {
+  it('has 16 trainers with 6 known Pokémon each', () => {
+    expect(MADNESS_TRAINERS).toHaveLength(16);
+    expect(new Set(MADNESS_TRAINERS.map((t) => t.name)).size).toBe(16);
+    for (const trainer of MADNESS_TRAINERS) {
+      expect(trainer.team, trainer.name).toHaveLength(6);
+      for (const id of trainer.team) expect(data.byId.has(id), `${trainer.name} ${id}`).toBe(true);
+    }
+  });
+
+  it('puts the player in one place of the bracket, the same for a seed', () => {
+    const bracket = madnessBracket('m-1');
+    expect(bracket).toHaveLength(16);
+    expect(bracket.filter((t) => t === null)).toHaveLength(1);
+    expect(madnessBracket('m-1')).toEqual(bracket);
+  });
+
+  it('offers rare Pokémon about 1 time in 3', () => {
+    const pool = madnessPool(data);
+    const shown = Array.from({ length: 300 }, (_, i) => madnessOffers(pool, `r${i}`, 0, [])).flat();
+    const rare = shown.filter((m) =>
+      ['legendary', 'mythical', 'mega-form', 'paradox', 'ultra-beast'].some((f) =>
+        m.flags.includes(f),
+      ),
+    ).length;
+    expect(rare / shown.length).toBeGreaterThan(0.25);
+    expect(rare / shown.length).toBeLessThan(0.45);
+  });
+
+  it('plays a knockout: rounds halve, the player stops at the first loss', () => {
+    const team = PERFECT_TEAM.map((id) => data.byId.get(id)!);
+    for (let i = 0; i < 10; i++) {
+      const result = simulateMadness(data, team, `k-${i}`);
+      expect(simulateMadness(data, team, `k-${i}`)).toEqual(result);
+      result.rounds.forEach((matches, round) => expect(matches).toHaveLength(8 >> round));
+      expect(result.battles).toHaveLength(result.rounds.length);
+      expect(result.battles.slice(0, -1).every((b) => b.won)).toBe(true);
+      expect(result.champion).toBe(result.battles.length === 4 && result.battles[3].won);
+    }
+    const weak = [10, 13, 129, 265, 401, 191].map((id) => data.byId.get(id)!);
+    expect(simulateMadness(data, weak, 'weak').champion).toBe(false);
+  });
+
+  it('is won by about 10% of good drafts', () => {
+    const rate = madnessRate(data, 300);
+    expect(rate).toBeGreaterThan(0.04);
+    expect(rate).toBeLessThan(0.18);
+  });
+
+  it('opens with its password', () => {
+    expect(isMadnessPassword(' Arceus ')).toBe(true);
+    expect(isMadnessPassword('arceu')).toBe(false);
   });
 });

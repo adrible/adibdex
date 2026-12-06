@@ -59,7 +59,8 @@ function rarity(mon: GameMon): Rarity | null {
  * legendaries (Alola, Paldea, the mega region) is no easier. With 18 offers per draft, about 1
  * draft in 15 shows a legendary, 1 in 15 a Mega and 1 in 10 a Paradox/Ultra Beast.
  */
-export const RARE_SHARE: Record<Rarity, number> = {
+export type RareShares = Record<Rarity, number>;
+export const RARE_SHARE: RareShares = {
   legendary: 0.004,
   mega: 0.004,
   paradox: 0.006,
@@ -74,17 +75,17 @@ function baseWeight(mon: GameMon) {
 }
 
 /** Each option's weight: commons by base weight, each rare group sharing its fixed slice. */
-function weights(options: GameMon[]) {
+function weights(options: GameMon[], shares: RareShares) {
   const totals = new Map<Rarity | null, number>();
   for (const m of options) totals.set(rarity(m), (totals.get(rarity(m)) ?? 0) + baseWeight(m));
   const common = totals.get(null) ?? 0;
-  const rareShare = [...totals.keys()].reduce((sum, r) => sum + (r ? RARE_SHARE[r] : 0), 0);
+  const rareShare = [...totals.keys()].reduce((sum, r) => sum + (r ? shares[r] : 0), 0);
   // Common weight is 1 - rareShare of the whole; each rare group gets its share of that.
   const unit = common > 0 ? common / (1 - rareShare) : 1;
   return options.map((m) => {
     const r = rarity(m);
     const base = baseWeight(m);
-    return r && common > 0 ? (unit * RARE_SHARE[r] * base) / totals.get(r)! : base;
+    return r && common > 0 ? (unit * shares[r] * base) / totals.get(r)! : base;
   });
 }
 
@@ -95,13 +96,14 @@ export function offers(
   round: number,
   reroll: number,
   taken: number[],
+  shares: RareShares = RARE_SHARE,
 ) {
   const random = seededRandom(`mestre:${seed}:${round}:${reroll}`);
   const left = pool.filter((m) => !taken.includes(m.id));
   const picked: GameMon[] = [];
   while (picked.length < OFFERS && picked.length < left.length) {
     const options = left.filter((m) => !picked.includes(m));
-    const w = weights(options);
+    const w = weights(options, shares);
     let roll = random() * w.reduce((sum, x) => sum + x, 0);
     const mon = options.find((_, i) => (roll -= w[i]) <= 0) ?? options[options.length - 1];
     picked.push(mon);
@@ -174,7 +176,8 @@ export interface Duel {
   theirsHp: number;
 }
 
-export type Stage = 'gym' | 'elite' | 'champion' | 'master';
+/** `madness`: a round of the Madness tournament (index 0 to 3, the last one the final). */
+export type Stage = 'gym' | 'elite' | 'champion' | 'master' | 'madness';
 
 export interface Battle {
   trainer: Trainer;
@@ -213,7 +216,7 @@ export function pickFoe(
   return close[Math.floor(random() * close.length)];
 }
 
-function battle(
+export function battle(
   team: GameMon[],
   trainer: Trainer,
   stage: Stage,

@@ -62,6 +62,17 @@ import {
 } from '@/features/games/career';
 import { hardLeague } from '@/features/games/career-hard';
 import {
+  ROUNDS,
+  isMadnessOpen,
+  isMadnessPassword,
+  madnessLeague,
+  madnessOffers,
+  madnessPool,
+  openMadness,
+  simulateMadness,
+  type MadnessResult,
+} from '@/features/games/madness';
+import {
   HARD_ORDER,
   HARD_PASSWORDS,
   PERFECT_KEY,
@@ -118,11 +129,27 @@ interface Run {
   started: boolean;
   /** Missing in journeys saved before the Hard mode: normal. */
   mode?: Mode;
+  /** The secret Madness tournament (region: the mega region's draft). */
+  madness?: boolean;
 }
 
 /** Today's challenge, one per region and mode (the normal key is the one from before Hard). */
-const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal') =>
-  `mestre:${day}:${region}${mode === 'hard' ? ':hard' : ''}`;
+const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal', madness = false) =>
+  madness ? `mestre:${day}:madness` : `mestre:${day}:${region}${mode === 'hard' ? ':hard' : ''}`;
+
+/** The run's place: its region, or Madness. */
+const runName = (run: Run) => (run.madness ? 'Madness' : regionName(run.region));
+
+/** The rounds of the Madness tournament. */
+const MADNESS_ROUNDS = [
+  localized('Oitavas de final', 'Round of 16'),
+  localized('Quartas de final', 'Quarterfinals'),
+  localized('Semifinal', 'Semifinal'),
+  localized('Final', 'Final'),
+];
+
+/** Sprites on the Madness card, once open. */
+const MADNESS_SPRITES = [890, 10043, 10079];
 
 /**
  * The journey in progress (draft or battles) and how much of it was on screen: leaving the
@@ -162,6 +189,7 @@ function stageLabel(battle: Battle, gyms: number, eliteTitle: string) {
     return localized(`Ginásio ${battle.index + 1}/${gyms}`, `Gym ${battle.index + 1}/${gyms}`);
   if (battle.stage === 'elite') return eliteTitle;
   if (battle.stage === 'master') return localized('Monte Prateado', 'Mt. Silver');
+  if (battle.stage === 'madness') return `Madness · ${MADNESS_ROUNDS[battle.index]}`;
   return localized('Campeão', 'Champion');
 }
 
@@ -220,7 +248,10 @@ function BattleRow({
     >
       <span className="gm-battle-portrait">
         <TrainerPortrait trainer={battle.trainer} ace={ace} />
-        {battle.stage === 'champion' && <Crown className="gm-battle-crown" aria-hidden="true" />}
+        {(battle.stage === 'champion' ||
+          (battle.stage === 'madness' && battle.index === ROUNDS - 1)) && (
+          <Crown className="gm-battle-crown" aria-hidden="true" />
+        )}
       </span>
       <div className="gm-battle-body">
         <p className="gm-battle-stage">{stageLabel(battle, gyms, eliteTitle)}</p>
@@ -310,6 +341,47 @@ function BattleRow({
         )}
       </div>
     </li>
+  );
+}
+
+/** The Madness bracket, filled round by round as the player's battles show up. */
+function MadnessBracket({
+  result,
+  shownRounds,
+  player,
+}: {
+  result: MadnessResult;
+  shownRounds: number;
+  player: string;
+}) {
+  const name = (trainer: Trainer | null) => trainer?.name ?? player;
+  return (
+    <section className="tb-panel gm-bracket" aria-label={localized('Chave do torneio', 'Bracket')}>
+      <h3>{localized('Chave do Madness', 'Madness bracket')}</h3>
+      <div className="gm-bracket-rounds">
+        {result.rounds.slice(0, shownRounds).map((matches, round) => (
+          <div key={round} className="gm-bracket-round">
+            <p className="gm-bracket-title">{MADNESS_ROUNDS[round]}</p>
+            <ol>
+              {matches.map((match, i) => (
+                <li key={i} className="gm-bracket-match">
+                  {[match.a, match.b].map((trainer, k) => (
+                    <span
+                      key={k}
+                      className={`${trainer === match.winner ? 'is-winner' : 'is-out'}${
+                        trainer === null ? ' is-player' : ''
+                      }`}
+                    >
+                      {name(trainer)}
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -422,9 +494,12 @@ function JourneyCard({
   battles,
   shinies = [],
   mvp,
+  place,
 }: {
   player: Player;
   title: string;
+  /** Where the journey was (region, or Madness). */
+  place: string;
   /** How far into the league, when the journey got there. */
   progress?: string;
   crowned: boolean;
@@ -454,7 +529,7 @@ function JourneyCard({
           {crowned && <Crown className="gm-tc-crown" aria-hidden="true" />}
           <strong>{title}</strong>
           <span>
-            {regionName(region)}
+            {place}
             {progress && ` · ${progress}`} · {localized('ID nº', 'IDNo.')}
             {trainerId(seed)}
           </span>
@@ -501,16 +576,18 @@ function JourneyCard({
             {localized('nota', 'rating')} <b>{rateTeam(team).total}</b>
           </span>
         </p>
-        <div className="gm-tc-badges">
-          <span className="gm-tc-badges-label">
-            {localized('Insígnias', 'Badges')} {badges}/{gyms.length}
-          </span>
-          <ol className={gyms.length > 9 ? 'is-many' : undefined}>
-            {gyms.map((gym, i) => (
-              <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
-            ))}
-          </ol>
-        </div>
+        {gyms.length > 0 && (
+          <div className="gm-tc-badges">
+            <span className="gm-tc-badges-label">
+              {localized('Insígnias', 'Badges')} {badges}/{gyms.length}
+            </span>
+            <ol className={gyms.length > 9 ? 'is-many' : undefined}>
+              {gyms.map((gym, i) => (
+                <CaseBadge key={i} region={region} index={i} gym={gym} won={i < badges} />
+              ))}
+            </ol>
+          </div>
+        )}
         <footer className="gm-tc-foot">
           <span>{mode}</span>
           <span>adibdex.com</span>
@@ -526,6 +603,8 @@ export default function CareerPage() {
   const [current] = useState(() => loadState<Current>(CURRENT_KEY));
   const [region, setRegion] = useState<CareerRegion>(current?.run.region ?? 'kanto');
   const [mode, setMode] = useState<Mode>(current?.run.mode ?? 'normal');
+  /** The Madness card is the one chosen (instead of a region). */
+  const [madnessPicked, setMadnessPicked] = useState(current?.run.madness === true);
   /** Bumped when Hard progress changes, so the locks are read again. */
   const [, setProgress] = useState(0);
   const [password, setPassword] = useState('');
@@ -562,7 +641,7 @@ export default function CareerPage() {
   }, [auto]);
 
   useEffect(() => {
-    if (run?.daily) saveState(runKey(day, run.region, run.mode), run);
+    if (run?.daily) saveState(runKey(day, run.region, run.mode, run.madness), run);
   }, [run, day]);
   useEffect(() => {
     saveState(CURRENT_KEY, run ? { run, shown } : null);
@@ -573,9 +652,18 @@ export default function CareerPage() {
       data && run ? (run.picks.map((id) => data.byId.get(id)).filter(Boolean) as GameMon[]) : [],
     [data, run],
   );
-  const battles = useMemo(
-    () => (data && run?.started ? simulate(data, team, run.region, run.seed, run.mode) : []),
+  const tournament = useMemo<MadnessResult | null>(
+    () => (data && run?.started && run.madness ? simulateMadness(data, team, run.seed) : null),
     [data, run, team],
+  );
+  const battles = useMemo(
+    () =>
+      tournament
+        ? tournament.battles
+        : data && run?.started
+          ? simulate(data, team, run.region, run.seed, run.mode)
+          : [],
+    [data, run, team, tournament],
   );
 
   // A new journey (or a change of region) brings the screen back to where it started.
@@ -603,7 +691,8 @@ export default function CareerPage() {
   }, [returning, run, data]);
 
   // Becoming Master in Hard opens the next region.
-  const hardMaster = run?.mode === 'hard' && isMaster(battles) && shown >= battles.length;
+  const hardMaster =
+    run?.mode === 'hard' && !run.madness && isMaster(battles) && shown >= battles.length;
   useEffect(() => {
     if (hardMaster && run && unlockAfter(run.region)) setProgress((n) => n + 1);
   }, [hardMaster, run]);
@@ -646,18 +735,23 @@ export default function CareerPage() {
       </PokedexFrame>
     );
 
-  const league = run
-    ? journeyLeague(data, run.region, run.seed, run.mode ?? 'normal')
-    : mode === 'hard'
-      ? hardLeague(region, LEAGUES[region], data)
-      : LEAGUES[region];
-  const pool = careerPool(data, run?.region ?? region);
+  const league = run?.madness
+    ? madnessLeague(tournament ?? { rounds: [], battles: [], champion: false })
+    : run
+      ? journeyLeague(data, run.region, run.seed, run.mode ?? 'normal')
+      : mode === 'hard'
+        ? hardLeague(region, LEAGUES[region], data)
+        : LEAGUES[region];
+  const pool = run?.madness ? madnessPool(data) : careerPool(data, run?.region ?? region);
   const options =
     run && run.picks.length < TEAM_SIZE
-      ? offers(pool, run.seed, run.picks.length, REROLLS - run.rerolls, run.picks)
+      ? run.madness
+        ? madnessOffers(pool, run.seed, run.picks.length, run.picks)
+        : offers(pool, run.seed, run.picks.length, REROLLS - run.rerolls, run.picks)
       : [];
   const rating = rateTeam(team);
-  const master = isMaster(battles);
+  const master = tournament ? tournament.champion : isMaster(battles);
+  const madnessOpen = isMadnessOpen();
   const finished = run?.started && shown >= battles.length;
   const badges = battles.filter((b) => b.stage === 'gym' && b.won).length;
   const lastBattle = battles[battles.length - 1];
@@ -672,10 +766,11 @@ export default function CareerPage() {
     : '';
 
   const start = (daily: boolean) => {
-    if (mode === 'hard' && !isHardOpen(region)) return;
+    const madness = madnessPicked;
+    if (madness ? !madnessOpen : mode === 'hard' && !isHardOpen(region)) return;
     saveState(START_SCROLL_KEY, window.scrollY);
     setEntering(true);
-    const saved = daily ? loadState<Run>(runKey(day, region, mode)) : null;
+    const saved = daily ? loadState<Run>(runKey(day, region, mode, madness)) : null;
     if (saved) {
       // Today's challenge goes on where it stopped; a journey already seen shows up whole.
       setRun(saved);
@@ -686,6 +781,18 @@ export default function CareerPage() {
     // The special password: a perfect team for the next free journey, used once.
     const perfect = !daily && loadState<boolean>(PERFECT_KEY) === true;
     if (perfect) saveState(PERFECT_KEY, null);
+    if (madness) {
+      setRun({
+        region: 'nacional',
+        seed: `madness:${daily ? day : Math.random().toString(36).slice(2, 10)}`,
+        daily,
+        picks: perfect ? PERFECT_TEAM : [],
+        rerolls: 0,
+        started: false,
+        madness: true,
+      });
+      return;
+    }
     setRun({
       region,
       seed: `${mode === 'hard' ? 'hard:' : ''}${
@@ -700,6 +807,18 @@ export default function CareerPage() {
   };
 
   const tryPassword = async () => {
+    if (isMadnessPassword(password)) {
+      openMadness();
+      setPassword('');
+      setProgress((n) => n + 1);
+      setPasswordNote(
+        localized(
+          'Senha aceita: um desafio secreto foi liberado…',
+          'Password accepted: a secret challenge is open…',
+        ),
+      );
+      return;
+    }
     if (await isPerfectPassword(password)) {
       saveState(PERFECT_KEY, true);
       setPassword('');
@@ -728,15 +847,23 @@ export default function CareerPage() {
 
   const share = async () => {
     if (!run || !lastBattle) return;
-    const line = master
-      ? league.master
-        ? localized('virou Campeão! 🏆', 'became Champion! 🏆')
-        : localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
-      : localized(
-          `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
-          `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
-        );
-    const text = `Mestre Pokémon${run.mode === 'hard' ? ' HARD' : ''} · ${regionName(run.region)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
+    const reached = tournament ? MADNESS_ROUNDS[battles.length - 1] : '';
+    const line = tournament
+      ? master
+        ? localized('venceu o Madness! 🏆🔥', 'won Madness! 🏆🔥')
+        : localized(
+            `caiu para ${lastBattle.trainer.name} (${reached})`,
+            `fell to ${lastBattle.trainer.name} (${reached})`,
+          )
+      : master
+        ? league.master
+          ? localized('virou Campeão! 🏆', 'became Champion! 🏆')
+          : localized('virou Mestre Pokémon! 👑', 'became Pokémon Master! 👑')
+        : localized(
+            `parou em ${lastBattle.trainer.name} (${badges}/${league.gyms.length} insígnias)`,
+            `stopped at ${lastBattle.trainer.name} (${badges}/${league.gyms.length} badges)`,
+          );
+    const text = `Mestre Pokémon${run.madness ? '' : run.mode === 'hard' ? ' HARD' : ''} · ${runName(run)} ${run.daily ? shortDate(day) : ''}\n${localized('Meu time', 'My team')} (${rating.total}/100) ${line}\n${team.map((m) => `${monName(m)}${run.shinies?.includes(m.id) ? ' ✨' : ''}`).join(', ')}${mvp ? `\nMVP: ${mvpName} (${mvp.knockouts} ${mvp.knockouts === 1 ? localized('nocaute', 'KO') : localized('nocautes', 'KOs')})` : ''}\nadibdex.com/jogos/mestre-pokemon`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -844,13 +971,16 @@ export default function CareerPage() {
                     key={r}
                     type="button"
                     role="radio"
-                    aria-checked={region === r}
+                    aria-checked={!madnessPicked && region === r}
                     disabled={locked}
                     className={`gm-region${r === 'nacional' ? ' gm-region--mega' : ''}${
                       locked ? ' is-locked' : ''
                     }`}
                     style={{ '--cond': REGION_COLORS[r] } as CSSProperties}
-                    onClick={() => setRegion(r)}
+                    onClick={() => {
+                      setRegion(r);
+                      setMadnessPicked(false);
+                    }}
                   >
                     <span className="gm-region-sprites" aria-hidden="true">
                       {REGION_SPRITES[r].map((id) => (
@@ -888,6 +1018,42 @@ export default function CareerPage() {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={madnessPicked}
+                aria-label={madnessOpen ? 'Madness' : localized('Trancado', 'Locked')}
+                disabled={!madnessOpen}
+                className={`gm-region gm-region--madness${madnessOpen ? '' : ' is-sealed'}`}
+                onClick={() => setMadnessPicked(true)}
+              >
+                {madnessOpen ? (
+                  <>
+                    <span className="gm-region-sprites" aria-hidden="true">
+                      {MADNESS_SPRITES.map((id) => (
+                        <img key={id} src={spriteUrl(id)} alt="" loading="lazy" />
+                      ))}
+                    </span>
+                    <span className="gm-region-text">
+                      <strong>Madness</strong>
+                      <small>
+                        {localized(
+                          'Lendários e Megas · torneio mata-mata com 16 treinadores',
+                          'Legendaries and Megas · knockout tournament with 16 trainers',
+                        )}
+                      </small>
+                    </span>
+                    {loadState<Run>(runKey(day, 'nacional', 'normal', true))?.started && (
+                      <span className="gm-region-done">
+                        <Check aria-hidden="true" />
+                        {localized('Feito hoje', 'Done today')}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <Lock className="gm-madness-lock" aria-hidden="true" />
+                )}
+              </button>
             </div>
             <form
               className="gm-password"
@@ -921,7 +1087,7 @@ export default function CareerPage() {
             <div className="gm-actions gm-actions--row">
               <button type="button" className="tb-button" onClick={() => start(true)}>
                 <Trophy aria-hidden="true" />
-                {loadState<Run>(runKey(day, region, mode))
+                {loadState<Run>(runKey(day, region, mode, madnessPicked))
                   ? localized('Continuar o desafio do dia', "Continue today's challenge")
                   : localized('Desafio do dia', 'Daily challenge')}
               </button>
@@ -936,8 +1102,8 @@ export default function CareerPage() {
         {run && !run.started && (
           <div className="gm-run-head">
             <span>
-              {regionName(run.region)}
-              {run.mode === 'hard' ? ' Hard' : ''} ·{' '}
+              {runName(run)}
+              {run.mode === 'hard' && !run.madness ? ' Hard' : ''} ·{' '}
               {run.daily
                 ? localized('desafio do dia', 'daily challenge')
                 : localized('jogo livre', 'free play')}
@@ -978,8 +1144,8 @@ export default function CareerPage() {
           <section className="tb-panel gm-draft" key={`${run.picks.length}:${run.rerolls}`}>
             <p className="gm-stage-count">
               {localized(
-                `Rodada ${run.picks.length + 1} de ${TEAM_SIZE} · ${regionName(run.region)}`,
-                `Round ${run.picks.length + 1} of ${TEAM_SIZE} · ${regionName(run.region)}`,
+                `Rodada ${run.picks.length + 1} de ${TEAM_SIZE} · ${runName(run)}`,
+                `Round ${run.picks.length + 1} of ${TEAM_SIZE} · ${runName(run)}`,
               )}
             </p>
             <h3>{localized('Escolha um para o time', 'Pick one for the team')}</h3>
@@ -1087,27 +1253,46 @@ export default function CareerPage() {
                 />
               ))}
             </ol>
+            {tournament && (
+              <MadnessBracket
+                result={tournament}
+                shownRounds={Math.min(shown, tournament.rounds.length)}
+                player={playerName(player)}
+              />
+            )}
             {finished && lastBattle && (
               <JourneyCard
                 player={player}
+                place={runName(run)}
                 title={
-                  master
-                    ? league.master
-                      ? localized('Virou Campeão!', 'Became Champion!')
-                      : localized('Virou Mestre Pokémon!', 'Became a Pokémon Master!')
-                    : localized(
-                        `Parou em ${lastBattle.trainer.name}`,
-                        `Stopped at ${lastBattle.trainer.name}`,
-                      )
+                  tournament
+                    ? master
+                      ? localized('Campeão do Madness!', 'Madness Champion!')
+                      : localized(
+                          `Caiu para ${lastBattle.trainer.name}`,
+                          `Fell to ${lastBattle.trainer.name}`,
+                        )
+                    : master
+                      ? league.master
+                        ? localized('Virou Campeão!', 'Became Champion!')
+                        : localized('Virou Mestre Pokémon!', 'Became a Pokémon Master!')
+                      : localized(
+                          `Parou em ${lastBattle.trainer.name}`,
+                          `Stopped at ${lastBattle.trainer.name}`,
+                        )
                 }
                 progress={
                   // How far into the league it went (the badges are on the card already).
-                  !master && badges === league.gyms.length
-                    ? `${league.eliteTitle} ${battles.filter((b) => b.stage === 'elite' && b.won).length}/${league.elite.length}`
-                    : undefined
+                  tournament
+                    ? master
+                      ? undefined
+                      : MADNESS_ROUNDS[battles.length - 1]
+                    : !master && badges === league.gyms.length
+                      ? `${league.eliteTitle} ${battles.filter((b) => b.stage === 'elite' && b.won).length}/${league.elite.length}`
+                      : undefined
                 }
                 crowned={master}
-                mode={`${run.mode === 'hard' ? 'Hard · ' : ''}${
+                mode={`${run.mode === 'hard' && !run.madness ? 'Hard · ' : ''}${
                   run.daily
                     ? `${localized('Desafio do dia', 'Daily challenge')} ${shortDate(day)}`
                     : localized('Jogo livre', 'Free play')

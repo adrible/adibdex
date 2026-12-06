@@ -153,6 +153,34 @@ test('Mestre Pokémon Hard: regions unlock one by one, also by password', async 
   await expect(page.getByRole('button', { name: /Trocar opções/ })).toHaveCount(0);
 });
 
+test('Mestre Pokémon Madness: sealed until its password, then a knockout tournament', async ({
+  page,
+}) => {
+  await page.goto('/jogos/mestre-pokemon');
+  const sealed = page.locator('.gm-region--madness');
+  await expect(sealed).toBeDisabled();
+  await expect(sealed).toHaveText('');
+
+  await page.getByLabel('Tenho uma senha').fill('arceus');
+  await page.getByRole('button', { name: 'Usar senha' }).click();
+  await expect(page.getByRole('status')).toContainText('desafio secreto');
+  const madness = page.getByRole('radio', { name: /^Madness/ });
+  await expect(madness).toBeEnabled();
+  await madness.click();
+  await page.getByRole('button', { name: 'Jogo livre' }).click();
+  await expect(page.locator('.gm-run-head')).toContainText('Madness');
+  await expect(page.getByRole('button', { name: /Trocar opções/ })).toHaveCount(0);
+  for (let round = 0; round < 6; round++) await page.locator('.gm-offer').first().click();
+  await page.getByRole('button', { name: 'Partir para a jornada' }).click();
+  await page.getByRole('button', { name: 'Pular para o fim' }).click();
+  await expect(page.locator('.gm-bracket-round').first()).toContainText('Oitavas de final');
+  await expect(page.locator('.gm-bracket-round').first().locator('.gm-bracket-match')).toHaveCount(
+    8,
+  );
+  await expect(page.locator('.gm-bracket .is-player').first()).toBeVisible();
+  await expect(page.locator('.gm-tc-ribbon')).toContainText('Madness');
+});
+
 test('Mestre Pokémon: the Arceus battle opens only after beating Red in Hard', async ({ page }) => {
   await page.goto('/jogos/mestre-pokemon/monte-prateado/arceus');
   await expect(page).toHaveURL(/\/jogos\/mestre-pokemon\/$/);
