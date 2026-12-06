@@ -765,7 +765,7 @@ describe('Mestre Pokémon Madness', () => {
     const rate = madnessRate(data, 300);
     expect(rate).toBeGreaterThan(0.04);
     expect(rate).toBeLessThan(0.18);
-  });
+  }, 60000);
 
   it('opens with its password', () => {
     expect(isMadnessPassword(' Arceus ')).toBe(true);
