@@ -1134,14 +1134,22 @@ export default function CareerPage() {
                   </button>
                 </div>
                 {master && run.mode === 'hard' && nextHard && (
-                  <p className="gm-hard-unlock" role="status">
-                    <KeyRound aria-hidden="true" />
-                    {localized(
-                      `${regionName(nextHard)} liberada no Hard! Senha: `,
-                      `${regionName(nextHard)} unlocked in Hard! Password: `,
-                    )}
-                    <strong>{HARD_PASSWORDS[nextHard]}</strong>
-                  </p>
+                  <div className="gm-hard-unlock" role="status">
+                    <p>
+                      <KeyRound aria-hidden="true" />
+                      {localized(
+                        `${regionName(nextHard)} liberada no Hard! Anote a senha: `,
+                        `${regionName(nextHard)} unlocked in Hard! Write down the password: `,
+                      )}
+                      <strong>{HARD_PASSWORDS[nextHard]}</strong>
+                    </p>
+                    <small>
+                      {localized(
+                        `Ela guarda o seu progresso: em outro aparelho, ou se limpar os dados do navegador, digite-a em "Tenho uma senha" no início do jogo para liberar de novo todas as regiões do Hard até ${regionName(nextHard)}.`,
+                        `It keeps your progress: on another device, or if you clear the browser's data, type it in "I have a password" at the start of the game to unlock every Hard region up to ${regionName(nextHard)} again.`,
+                      )}
+                    </small>
+                  </div>
                 )}
                 {master && league.master && silverDone !== null && (
                   <p className="gm-silver-done">
