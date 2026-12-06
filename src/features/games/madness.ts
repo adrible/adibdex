@@ -11,30 +11,29 @@ import { normalizePassword } from './hard-progress';
  */
 
 /**
- * The tournament's 16: the champions of every region (and Red, the first one), with a team of
- * 6 from the games (ace last), plus two of the most famous Elite Four members.
+ * The tournament's 16: the champions of every region (and Red, the first one) plus two of the
+ * most famous Elite Four members. Whoever is in the game's leagues brings the same team as
+ * there (Hard mode, 6 Pokémon, ace last); the rest bring their champion team from their own
+ * game (Iris: Black 2/White 2; Nemona: Scarlet/Violet final battle, with Skeledirge; Kieran:
+ * The Indigo Disk, BB League).
  */
 export const MADNESS_TRAINERS: Trainer[] = [
-  // Pokémon World Tournament, Champions tournament (Black 2/White 2).
-  { name: 'Blue', team: [142, 103, 130, 65, 59, 68] },
-  { name: 'Lance', team: [373, 230, 635, 612, 330, 149] },
-  { name: 'Steven', team: [306, 530, 567, 346, 348, 376] },
-  { name: 'Wallace', team: [319, 365, 272, 260, 121, 350] },
-  { name: 'Cynthia', team: [442, 468, 448, 407, 471, 445] },
-  { name: 'Alder', team: [534, 579, 553, 609, 628, 637] },
-  // Red on Mt. Silver (HeartGold/SoulSilver).
   { name: 'Red', team: [196, 143, 3, 6, 9, 25] },
-  // The other champions, with their teams from their own games.
-  { name: 'Iris', team: [621, 567, 306, 131, 612, 635] },
-  { name: 'Diantha', team: [701, 697, 699, 711, 706, 10051] },
+  { name: 'Blue', team: [18, 65, 112, 103, 130, 6] },
+  { name: 'Lance', team: [130, 149, 142, 6, 149, 149] },
+  { name: 'Steven', team: [227, 344, 306, 346, 348, 376] },
+  { name: 'Wallace', team: [319, 365, 272, 260, 121, 350] },
+  { name: 'Cynthia', team: [442, 407, 468, 448, 350, 445] },
+  { name: 'Alder', team: [617, 626, 621, 584, 589, 637] },
+  { name: 'Iris', team: [635, 621, 567, 306, 131, 612] },
+  { name: 'Diantha', team: [701, 699, 697, 706, 711, 282] },
   { name: 'Hau', team: [26, 136, 128, 715, 740, 730] },
   { name: 'Leon', team: [681, 887, 612, 464, 812, 6] },
   { name: 'Geeta', team: [956, 673, 976, 713, 983, 970] },
-  { name: 'Nemona', team: [745, 706, 982, 968, 908, 923] },
-  { name: 'Kieran', team: [1019, 1018, 149, 727, 983, 1017] },
-  // Elite Four: Karen (HeartGold/SoulSilver) and Agatha (Kanto), completed with their type.
-  { name: 'Karen', team: [45, 94, 198, 248, 229, 197] },
-  { name: 'Agatha', team: [169, 24, 429, 623, 93, 94] },
+  { name: 'Nemona', team: [745, 923, 968, 706, 982, 911] },
+  { name: 'Kieran', team: [186, 149, 861, 474, 727, 1019] },
+  { name: 'Karen', team: [197, 45, 94, 198, 248, 229] },
+  { name: 'Agatha', team: [42, 93, 24, 94, 623, 94] },
 ];
 
 /**
@@ -60,7 +59,7 @@ export const ROUNDS = 4;
  * How strong the trainers play against the player, from simulations (always keeping the
  * strongest offer): about 10% of drafts win the tournament. Each round is a bit harder.
  */
-export const MADNESS_STRENGTH = 1.3;
+export const MADNESS_STRENGTH = 1.33;
 const roundFactor = (round: number) => MADNESS_STRENGTH * (1 + 0.05 * round);
 
 /** One match of the bracket; the player is `null`. */
