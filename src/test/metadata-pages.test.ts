@@ -92,8 +92,8 @@ describe('generated Pokémon search pages', () => {
       );
       expect(sitemap.querySelector('parsererror')).toBeNull();
       const urls = [...sitemap.querySelectorAll('url > loc')].map((loc) => loc.textContent);
-      // 16 catalogs, "Sobre" and "Privacidade", and 8 pages served by Cloudflare Functions.
-      expect(urls).toHaveLength(entries.length + 26);
+      // 16 catalogs, "Sobre" and "Privacidade", and 9 pages served by Cloudflare Functions.
+      expect(urls).toHaveLength(entries.length + 27);
       expect(urls).toEqual(
         expect.arrayContaining([
           'https://adibdex.com/privacidade/',

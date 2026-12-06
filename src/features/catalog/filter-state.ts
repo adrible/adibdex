@@ -229,4 +229,6 @@ export interface FilterProps {
   onChange: (filters: FilterState) => void;
   showRegionFilter?: boolean;
   showSpecialFormFilters?: boolean;
+  /** The Randomizer has no order to choose. */
+  showSort?: boolean;
 }

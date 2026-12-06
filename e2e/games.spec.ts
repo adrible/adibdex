@@ -142,3 +142,29 @@ test('search boxes clear with the X key', async ({ page }) => {
   await page.getByRole('button', { name: 'Limpar busca' }).click();
   await expect(guess).toHaveValue('');
 });
+
+test('Randomizer: team of 6 with Pokédex filters, lock and Team Builder', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a.home-tool-strip[href^="/jogos/randomizer"]').click();
+  await expect(page.getByRole('heading', { name: 'Randomizer', exact: true })).toBeVisible();
+  const team = page.locator('.rd-team > li');
+  await expect(team).toHaveCount(6);
+
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  await page.getByRole('button', { name: 'Água', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Aplicar Filtros' }).click();
+  await expect(team).toHaveCount(6);
+  for (const member of await team.all()) await expect(member).toContainText('Água');
+
+  const first = await team.first().locator('a').textContent();
+  await team
+    .first()
+    .getByRole('button', { name: /^Travar/ })
+    .click();
+  await page.getByRole('button', { name: 'Randomizar' }).click();
+  await expect(team.first().locator('a')).toHaveText(first!);
+
+  await page.getByRole('button', { name: 'Abrir no Team Builder' }).click();
+  await expect(page).toHaveURL(/\/teambuilder\/z/);
+  await expect(page.getByRole('heading', { name: 'Team Builder' })).toBeVisible();
+});

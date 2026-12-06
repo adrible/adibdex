@@ -28,6 +28,10 @@ const PAGES = {
     'Quem é esse Pokémon? Desafio diário — AdibDex',
     'Descubra o Pokémon do dia pela silhueta, que começa bem de perto e se afasta a cada erro. Na Nacional ou numa região.',
   ],
+  randomizer: [
+    'Randomizer de times Pokémon — AdibDex',
+    'Sorteie um time de 6 Pokémon, sem critério ou com os filtros da Pokédex: tipo, região, jogo, estágio, lendários e mais. Trave os que quiser manter e abra o time no Team Builder.',
+  ],
   dailymon: [
     'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
     'Um Pokémon secreto por dia: cada palpite revela pistas de tipos, região, estágio, altura, peso e número. Na Nacional ou numa região.',

@@ -2470,3 +2470,52 @@ a.gm-hub-card:hover {
 .gm-battle-badge.is-pixel {
   image-rendering: pixelated;
 }
+
+/* Randomizer: filters + draw, then the six Pokémon with a lock each */
+.rd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.rd-shuffle {
+  font-weight: 600;
+}
+.rd-count {
+  margin: 10px 0;
+  font-size: 0.9rem;
+  color: hsl(var(--muted-foreground));
+}
+.rd-team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (min-width: 640px) {
+  .rd-team {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.rd-team > li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.rd-team > li > a {
+  flex: 1;
+}
+.rd-team > li.is-locked > a {
+  border-color: hsl(var(--primary) / 0.7);
+}
+.rd-lock {
+  width: 100%;
+  min-height: 32px;
+  font-size: 0.82rem;
+}
+.rd-lock.is-active {
+  background: var(--tb-fill-strong);
+}
