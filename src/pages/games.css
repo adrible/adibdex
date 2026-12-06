@@ -1489,6 +1489,38 @@ a.gm-hub-card:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Small type badges under the name, on one line within the slot's width (even on phones). */
+.gm-ball-types {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+.gm-ball-types > span {
+  min-width: 0;
+  padding: 1px 7px;
+  overflow: hidden;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .gm-ball-types {
+    gap: 2px;
+  }
+  .gm-ball-types > span {
+    padding: 1px 3px;
+    font-size: 0.6rem;
+  }
+}
+@media (max-width: 350px) {
+  .gm-ball-types > span {
+    padding: 1px 2px;
+    font-size: 0.54rem;
+  }
+}
 .gm-trainer {
   image-rendering: pixelated;
   object-fit: contain;
@@ -2526,4 +2558,72 @@ a.gm-hub-card:hover {
 .gm-tc-badges img.is-pixel,
 .gm-battle-badge.is-pixel {
   image-rendering: pixelated;
+}
+
+/* Randomizer: rules, draw buttons, then the team in Poké Balls (as in Mestre Pokémon) */
+.rd-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.rd-rules > div {
+  margin: 0;
+}
+.rd-count {
+  margin: 10px 0;
+  font-size: 0.9rem;
+  color: hsl(var(--muted-foreground));
+}
+.rd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.rd-main {
+  font-weight: 700;
+}
+.rd-team li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Dice and lock line up across the row, even when a name or the types take two lines. */
+.rd-team .rd-slot-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.rd-team a.gm-ball-slot {
+  border-radius: 50%;
+}
+.rd-team a.gm-ball-slot:hover img {
+  transform: scale(1.06);
+}
+.rd-team li.is-locked .gm-ball-slot {
+  outline: 3px solid hsl(var(--primary) / 0.65);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+.rd-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.rd-slot-actions {
+  display: flex;
+  gap: 6px;
+}
+.rd-slot-actions .tb-icon-button {
+  min-width: 34px;
+  min-height: 34px;
+}
+/* Locked: the same "on" look as the selected options in the Team Builder. */
+.tb-page .rd-lock.is-active,
+.tb-page .rd-lock.is-active:hover:not(:disabled) {
+  background: var(--tb-key-on);
+  color: white;
 }

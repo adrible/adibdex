@@ -161,7 +161,7 @@ export function MemberEditor({
               ? ` · ${localized('uso no ladder', 'ladder usage')} ${percent(usage.usage)}`
               : ''}
             {' · '}
-            <Link to={`/pokemon/${form.dexId}`} className="tb-inline-link">
+            <Link to={`/pokemon/${form.dexId}/`} className="tb-inline-link">
               {localized('ver na Pokédex', 'see in the Pokédex')}
             </Link>
           </p>

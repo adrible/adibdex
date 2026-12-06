@@ -19,7 +19,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Pokrillion: seis perguntas com muitas respostas certas e uma chance cada; quanto menos lembrada a resposta, mais pontos.',
       'Quem é esse Pokémon?: descubra o Pokémon pela silhueta, que se afasta a cada erro, na Nacional ou numa região.',
       'Dailymon: um Pokémon secreto por dia, descoberto pelas pistas de cada palpite (tipos, região, estágio, como evoluiu, categoria, altura e peso), na Nacional ou numa região; formas regionais também podem ser a resposta.',
-      'Mestre Pokémon: monte o time com escolhas aleatórias (que podem vir shiny ou Mega Evoluídas) e siga a jornada pelos ginásios, Elite Four e campeão de cada região, com os times dos jogos; na mega região, 18 ginásios e a Liga das Lendas.',
+      'Mestre Pokémon: monte o time com escolhas aleatórias (que podem vir shiny ou Mega Evoluídas) e siga a jornada pelos ginásios, Elite Four e campeão de cada região, com os times dos jogos; na mega região, 18 ginásios e a Liga das Lendas. No painel do time, cada Pokémon escolhido mostra os tipos.',
       'Tic Poke Toe: jogo da velha numa grade do Sudomon, Vermelho contra Azul; se der velha, ganha quem deu as respostas mais raras.',
       'Raridade calculada pela fama do Pokémon e por quão fácil é esquecer que ele cumpre a condição, sem depender do que outras pessoas escolheram.',
       'X para limpar de uma vez as caixas de busca.',
@@ -28,6 +28,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Ao voltar da ficha de um Pokémon (pelo botão Lista ou pelo voltar do navegador), a lista reabre na mesma página e na mesma altura, inclusive quando o toque vem logo depois de rolar.',
       'Sudomon e Tic Poke Toe: Megas, formas Primais e Gigantamax também valem como resposta, com os tipos próprios; condições novas de evolução (evoluiu por pedra, troca, amizade ou item, ainda evolui, evolução ramificada); blocos de condição maiores, com o que cada um pede e a regra completa. Farfetch’d, Mr. Mime, Corsola, Qwilfish e Linoone deixaram de contar como Pokémon que evoluem, já que só as formas regionais deles evoluem.',
       'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
+      'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -35,7 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Pokrillion: six questions with many right answers and one shot each; the less remembered the answer, the more points.',
       "Who's that Pokémon?: find the Pokémon from its silhouette, zooming out at every miss, National or by region.",
       'Dailymon: one secret Pokémon a day, found through the clues each guess gives (types, region, stage, how it evolved, category, height and weight), National or by region; regional forms can be the answer too.',
-      'Pokémon Master: build a team from random picks (which may come shiny or Mega Evolved) and follow the journey through the gyms, Elite Four and champion of each region, with the teams from the games; in the mega region, 18 gyms and the Legends League.',
+      'Pokémon Master: build a team from random picks (which may come shiny or Mega Evolved) and follow the journey through the gyms, Elite Four and champion of each region, with the teams from the games; in the mega region, 18 gyms and the Legends League. On the team panel, each Pokémon picked shows its types.',
       'Tic Poke Toe: tic-tac-toe on a Sudomon grid, Red against Blue; in a tie, the rarer answers win.',
       'Rarity worked out from how famous the Pokémon is and how easy it is to forget that it fits, not from what other people picked.',
       'An X to clear search boxes in one tap.',
@@ -44,6 +45,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Coming back from a Pokémon page (with the List button or the browser back button) reopens the list on the same page and at the same height, even when the tap comes right after scrolling.',
       'Sudomon and Tic Poke Toe: Megas, Primal forms and Gigantamax also count as answers, with their own types; new evolution conditions (evolved by stone, trade, friendship or item, not fully evolved, branched evolution); bigger condition blocks showing what each one asks for and the full rule. Farfetch’d, Mr. Mime, Corsola, Qwilfish and Linoone no longer count as evolving, since only their regional forms evolve.',
       'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
+      'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder.',
     ],
   },
   {

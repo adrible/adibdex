@@ -10,10 +10,10 @@ for (const width of [320, 390, 1280]) {
     await page.goto('/');
     const cards = page.locator('.home-region-button');
     await expect(cards).toHaveCount(15);
-    const national = page.locator('a.home-region-button[href="/national"]');
+    const national = page.locator('a.home-region-button[href="/national/"]');
     await expect(national.locator('svg.national-globe')).toHaveCount(1);
     await expect(national.locator('img')).toHaveCount(0);
-    await expect(page.locator('a.home-region-button[href="/generation/1"] img')).toHaveCount(3);
+    await expect(page.locator('a.home-region-button[href="/generation/1/"] img')).toHaveCount(3);
     await expect(page.locator('.home-card-description')).toHaveCount(0);
     const sizes = await cards.evaluateAll((elements) =>
       elements.map((element) => {
@@ -37,15 +37,15 @@ test('home navigation and readable typography carry into catalogs and Pokémon r
   page,
 }) => {
   await page.goto('/');
-  await page.locator('a.home-region-button[href="/national"]').click();
-  await expect(page).toHaveURL(/\/national$/);
+  await page.locator('a.home-region-button[href="/national/"]').click();
+  await expect(page).toHaveURL(/\/national\/$/);
   await expect(page.getByRole('heading', { name: 'Pokédex Nacional' })).toBeVisible();
   expect(
     await page.locator('body').evaluate((element) => getComputedStyle(element).fontFamily),
   ).toContain('Chakra Petch');
   await page.goto('/');
-  await page.locator('a.home-region-button[href="/generation/1"]').click();
-  await expect(page).toHaveURL(/\/generation\/1$/);
+  await page.locator('a.home-region-button[href="/generation/1/"]').click();
+  await expect(page).toHaveURL(/\/generation\/1\/$/);
   await page.goto('/pokemon/1');
   await expect(page.locator('.pokedex-name')).toHaveText('bulbasaur');
   expect(
@@ -74,16 +74,16 @@ test('home search swaps the region grid for live results and links to the full l
   const results = page.locator('.home-search-results .catalog-pokemon-card');
   await search.fill('char');
   await expect(page.getByRole('heading', { name: /Pokémon para “char”/ })).toBeVisible();
-  await expect(results.first()).toHaveAttribute('href', '/pokemon/4');
+  await expect(results.first()).toHaveAttribute('href', '/pokemon/4/');
   await expect(page.locator('.home-region-button')).toHaveCount(0);
   await search.fill('fantasma');
-  await expect(results.first()).toHaveAttribute('href', '/pokemon/92');
+  await expect(results.first()).toHaveAttribute('href', '/pokemon/92/');
   await search.fill('');
   await expect(page.locator('.home-region-button')).toHaveCount(15);
   await search.fill('surf');
   await expect(results.first()).toBeVisible();
   await page.getByRole('link', { name: 'Ver todos na Pokédex Nacional' }).click();
-  await expect(page).toHaveURL(/\/national$/);
+  await expect(page).toHaveURL(/\/national\/$/);
   await expect(
     page.getByRole('searchbox', {
       name: 'Buscar Pokémon por nome, número, tipo, habilidade ou ataque',

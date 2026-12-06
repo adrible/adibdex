@@ -28,6 +28,10 @@ const PAGES = {
     'Quem é esse Pokémon? Desafio diário — AdibDex',
     'Descubra o Pokémon do dia pela silhueta, que começa bem de perto e se afasta a cada erro. Na Nacional ou numa região.',
   ],
+  randomizer: [
+    'Randomizer de times Pokémon — AdibDex',
+    'Sorteie um time de 6 Pokémon, sem critério ou com os filtros da Pokédex: tipo, região, jogo, estágio, lendários e mais. Trave os que quiser manter e abra o time no Team Builder.',
+  ],
   dailymon: [
     'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
     'Um Pokémon secreto por dia: cada palpite revela pistas de tipos, região, estágio, altura, peso e número. Na Nacional ou numa região.',
@@ -37,9 +41,15 @@ const PAGES = {
 export async function onRequestGet({ request, params, env }) {
   const url = new URL(request.url);
   const page = await env.ASSETS.fetch(new URL('/', url));
-  const game = [params.path ?? []].flat()[0] ?? '';
+  const segments = [params.path ?? []].flat().filter(Boolean);
+  const game = segments[0] ?? '';
   const meta = PAGES[game];
-  if (!meta) return page;
+  // An unknown address must not answer 200 with the app's page: Google counts it as a soft 404.
+  // The app still opens and shows its "not found" screen.
+  const known =
+    segments.length <= 1 ||
+    (game === 'mestre-pokemon' && segments.join('/') === 'mestre-pokemon/monte-prateado');
+  if (!meta || !known) return new Response(page.body, { status: 404, headers: page.headers });
   const [title, description] = meta;
   const path = game ? `/jogos/${game}/` : '/jogos/';
   const content = (value) => ({

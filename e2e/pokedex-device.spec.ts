@@ -43,7 +43,7 @@ test('Pokédex keeps shiny, navigation, species details and game entries functio
   await page.locator('#entradas-pokedex summary').click();
   await expect(page.locator('#entradas-pokedex details')).toHaveAttribute('open', '');
   await page.getByRole('button', { name: 'Voltar à lista', exact: true }).click();
-  await expect(page).toHaveURL(/\/generation\/1$/);
+  await expect(page).toHaveURL(/\/generation\/1\/$/);
 });
 
 test('locations can be collapsed and reopened with keyboard navigation', async ({ page }) => {

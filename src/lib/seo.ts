@@ -148,11 +148,22 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
                   )
                 : game === 'tic-poke-toe'
                   ? 'Tic Poke Toe — AdibDex'
-                  : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
-    description = localized(
-      'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Tic Poke Toe (jogo da velha) e Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão).',
-      "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon? (by silhouette), Dailymon (by clues), Tic Poke Toe and Pokémon Master (build a team and face gyms, league and champion).",
-    );
+                  : game === 'randomizer'
+                    ? localized(
+                        'Randomizer de times Pokémon — AdibDex',
+                        'Pokémon team randomizer — AdibDex',
+                      )
+                    : localized('Jogos de Pokémon — AdibDex', 'Pokémon games — AdibDex');
+    description =
+      game === 'randomizer'
+        ? localized(
+            'Sorteie um time de 6 Pokémon, sem critério ou com os filtros da Pokédex: tipo, região, jogo, estágio, lendários e mais. Trave os que quiser manter e abra o time no Team Builder.',
+            'Draw a random team of 6 Pokémon, with no criteria or with the Pokédex filters: type, region, game, stage, legendaries and more. Lock the ones you want to keep and open the team in the Team Builder.',
+          )
+        : localized(
+            'Jogos de Pokémon: Sudomon (grade com raridade), Pokrillion (a resposta rara vale mais), Quem é esse Pokémon? (pela silhueta), Dailymon (pelas pistas), Tic Poke Toe (jogo da velha) e Mestre Pokémon (monte o time e enfrente ginásios, liga e campeão).',
+            "Pokémon games: Sudomon (rarity grid), Pokrillion (rare answers score more), Who's that Pokémon? (by silhouette), Dailymon (by clues), Tic Poke Toe and Pokémon Master (build a team and face gyms, league and champion).",
+          );
     canonicalPath = game ? `/jogos/${game}` : '/jogos';
     // Deeper pages (the secret Mt. Silver battle) stay out of search.
     indexable =
@@ -165,6 +176,7 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
           'pokrillion',
           'tic-poke-toe',
           'mestre-pokemon',
+          'randomizer',
         ].includes(game));
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');

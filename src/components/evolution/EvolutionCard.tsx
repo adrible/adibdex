@@ -60,7 +60,7 @@ export function EvolutionCard({
     primaryType;
   return (
     <Link
-      to={`/pokemon/${id}`}
+      to={`/pokemon/${id}/`}
       state={navigation}
       aria-current={selected ? 'page' : undefined}
       className={`evolution-card ${selected ? 'evolution-card--selected' : ''} ${isShiny ? 'evolution-card--shiny' : ''}`}

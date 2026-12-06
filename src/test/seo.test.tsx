@@ -20,6 +20,11 @@ describe('search metadata', () => {
       canonical: `${SITE_URL}/jogos/dailymon/`,
       indexable: true,
     });
+    expect(getPageMetadata('/jogos/randomizer/')).toMatchObject({
+      title: 'Randomizer de times Pokémon — AdibDex',
+      canonical: `${SITE_URL}/jogos/randomizer/`,
+      indexable: true,
+    });
     expect(getPageMetadata('/pokemon/25').canonical).toBe(`${SITE_URL}/pokemon/25/`);
   });
   it('updates metadata across navigation without duplicating tags or keeping a stale noindex', () => {
@@ -56,8 +61,8 @@ describe('search metadata', () => {
     expect(document.querySelector('parsererror')).toBeNull();
     const urls = [...document.querySelectorAll('loc')].map((loc) => loc.textContent!);
     const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
-    // 16 catalogs, "Sobre", "Privacidade" and 8 pages served by Cloudflare Functions.
-    expect(urls).toHaveLength(catalog.entries.length + 26);
+    // 16 catalogs, "Sobre", "Privacidade" and 9 pages served by Cloudflare Functions.
+    expect(urls).toHaveLength(catalog.entries.length + 27);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => new URL(url).origin === SITE_URL && !new URL(url).search)).toBe(
       true,

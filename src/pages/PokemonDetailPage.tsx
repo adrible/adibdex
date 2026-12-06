@@ -377,7 +377,7 @@ export default function PokemonDetailPage() {
       const gen = GENERATIONS.find(
         (g) => displayId >= g.pokemonRange[0] && displayId <= g.pokemonRange[1],
       );
-      navigate(gen ? `/generation/${gen.id}` : '/');
+      navigate(gen ? `/generation/${gen.id}/` : '/');
     }
   };
 
@@ -539,7 +539,7 @@ export default function PokemonDetailPage() {
                   {prevId && (
                     <Button variant="outline" size="icon" className="pokedex-arrow-control" asChild>
                       <Link
-                        to={`/pokemon/${prevId}`}
+                        to={`/pokemon/${prevId}/`}
                         replace
                         aria-label={localized('Pokémon anterior', 'Previous Pokémon')}
                         state={{
@@ -560,7 +560,7 @@ export default function PokemonDetailPage() {
                   {nextId && (
                     <Button variant="outline" size="icon" className="pokedex-arrow-control" asChild>
                       <Link
-                        to={`/pokemon/${nextId}`}
+                        to={`/pokemon/${nextId}/`}
                         replace
                         aria-label={localized('Próximo Pokémon', 'Next Pokémon')}
                         state={{

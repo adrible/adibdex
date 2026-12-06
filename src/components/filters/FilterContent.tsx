@@ -26,6 +26,7 @@ export function FilterContent({
   gameOptions = [],
   showRegionFilter = true,
   showSpecialFormFilters = true,
+  showSort = true,
 }: FilterProps & { onClose: () => void }) {
   const [local, setLocal] = useState<FilterState>(() => cloneFilters(filters));
 
@@ -307,42 +308,44 @@ export function FilterContent({
         </div>
       </div>
 
-      <div>
-        <h4 className="text-sm font-semibold text-foreground mb-2">
-          {localized('Ordenar por', 'Sort by')}
-        </h4>
-        <div className="flex flex-wrap gap-1.5">
-          {SORT_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              onClick={() =>
-                setLocal((prev) => ({
-                  ...prev,
-                  sortBy: option.value,
-                  sortDir:
-                    prev.sortBy === option.value
-                      ? prev.sortDir === 'asc'
-                        ? 'desc'
-                        : 'asc'
-                      : option.value === 'name'
-                        ? 'asc'
-                        : 'desc',
-                }))
-              }
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center gap-1 ${
-                local.sortBy === option.value
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-muted/40 text-muted-foreground border-border hover:bg-muted/70'
-              }`}
-            >
-              {option.label}
-              {local.sortBy === option.value && (
-                <span className="text-[10px]">{local.sortDir === 'asc' ? '↑' : '↓'}</span>
-              )}
-            </button>
-          ))}
+      {showSort && (
+        <div>
+          <h4 className="text-sm font-semibold text-foreground mb-2">
+            {localized('Ordenar por', 'Sort by')}
+          </h4>
+          <div className="flex flex-wrap gap-1.5">
+            {SORT_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                onClick={() =>
+                  setLocal((prev) => ({
+                    ...prev,
+                    sortBy: option.value,
+                    sortDir:
+                      prev.sortBy === option.value
+                        ? prev.sortDir === 'asc'
+                          ? 'desc'
+                          : 'asc'
+                        : option.value === 'name'
+                          ? 'asc'
+                          : 'desc',
+                  }))
+                }
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center gap-1 ${
+                  local.sortBy === option.value
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-muted/40 text-muted-foreground border-border hover:bg-muted/70'
+                }`}
+              >
+                {option.label}
+                {local.sortBy === option.value && (
+                  <span className="text-[10px]">{local.sortDir === 'asc' ? '↑' : '↓'}</span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="pokedex-filter-actions flex gap-2">
         <Button onClick={apply} className="pokedex-filter-apply flex-1">
