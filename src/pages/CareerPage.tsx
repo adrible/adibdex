@@ -344,6 +344,22 @@ function BattleRow({
   );
 }
 
+/** A trainer's small Showdown sprite in the bracket; left out if it can't load. */
+function BracketSprite({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      className="gm-bk-sprite"
+      src={src}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 /**
  * The Madness bracket, drawn like a tournament chart: a column per round, lines joining each
  * pair of matches to the next one, and the champion at the end. Rounds fill in as the player's
@@ -353,13 +369,19 @@ function MadnessBracket({
   result,
   revealed,
   player,
+  playerSprite,
 }: {
   result: MadnessResult;
   revealed: number;
   player: string;
+  /** The player's own trainer sprite. */
+  playerSprite: string;
 }) {
   const slot = (trainer: Trainer | null | undefined, state: string, key: number) => (
     <span key={key} className={`gm-bk-slot ${state}${trainer === null ? ' is-player' : ''}`}>
+      {trainer !== undefined && (
+        <BracketSprite src={trainer ? trainerSpriteUrl(trainer) : playerSpriteUrl(playerSprite)} />
+      )}
       {trainer === undefined ? '' : (trainer?.name ?? player)}
     </span>
   );
@@ -1287,6 +1309,7 @@ export default function CareerPage() {
                 result={tournament}
                 revealed={finished ? ROUNDS : Math.min(shown, ROUNDS)}
                 player={playerName(player)}
+                playerSprite={player.sprite}
               />
             )}
             {finished && lastBattle && (

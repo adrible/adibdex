@@ -29,6 +29,10 @@ const SPRITE_NAMES: Record<string, string> = {
   'Tate & Liza': 'tateandliza-gen6',
   Phoebe: 'phoebe-gen6',
   Drake: 'drake-gen3',
+  Iris: 'iris-gen5bw2',
+  Karen: 'karen-gen2',
+  Nemona: 'nemona-v',
+  Kieran: 'kieran-champion',
 };
 
 /** Trainer sprite from Pokémon Showdown's avatars ("Lt. Surge" → ltsurge.png). */

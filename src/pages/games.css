@@ -1299,11 +1299,22 @@ a.gm-hub-card:hover {
   right: calc(var(--bk-gap) * -1 - 1px);
 }
 .gm-bk-slot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   overflow: hidden;
   min-height: 1.6em;
-  padding: 2px 7px;
+  padding: 2px 7px 2px 3px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.gm-bk-sprite {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  object-position: top;
+  image-rendering: pixelated;
 }
 .gm-bk-slot + .gm-bk-slot {
   border-top: 1px solid var(--tb-line);
