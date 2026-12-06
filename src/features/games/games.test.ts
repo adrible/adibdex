@@ -527,6 +527,14 @@ describe('Mestre Pokémon special password', () => {
     expect(await isPerfectPassword('mestre')).toBe(false);
     expect(PERFECT_TEAM).toHaveLength(6);
     for (const id of PERFECT_TEAM) expect(data.byId.has(id), String(id)).toBe(true);
+    const perfect = PERFECT_TEAM.map((id) => data.byId.get(id)!);
+    const arceusWins = Array.from({ length: 10 }, (_, i) => `hard:perfeito-${i}`).filter(
+      (seed) =>
+        isMaster(simulate(data, perfect, 'nacional', seed, 'hard')) &&
+        simulateMaster(data, perfect, 'nacional', seed, 'hard')?.won &&
+        simulateArceus(data, perfect, seed).won,
+    );
+    expect(arceusWins.length).toBeGreaterThanOrEqual(7);
     expect(normalizePassword(' a b ')).toBe('AB');
   });
 });

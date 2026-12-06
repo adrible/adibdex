@@ -78,7 +78,11 @@ export async function sha256(text: string) {
 /** Whether a typed text is the special password (spaces, dashes and case don't matter). */
 export const isPerfectPassword = async (text: string) =>
   (await sha256(normalizePassword(text).replace(/[^A-Z0-9]/g, ''))) === PERFECT_HASH;
-export const PERFECT_TEAM = [10079, 10043, 10077, 10078, 10076, 890];
+/**
+ * The special password's team, found by simulation: Megas, a Primal and legendaries that cover
+ * each other's weaknesses, so it beats Magnara Hard, Red and Arceus about 9 times in 10.
+ */
+export const PERFECT_TEAM = [10075, 717, 484, 10078, 10076, 1008];
 export const PERFECT_KEY = 'mestre:time-perfeito';
 
 /** A password typed by the player: opens its region and every one before it. */
