@@ -28,8 +28,8 @@ export const HARD_PASSWORDS: Partial<Record<CareerRegion, string>> = {
   kalos: 'KLEFKI',
   alola: 'PYUKUMUKU',
   galar: 'FALINKS',
-  paldea: 'TINKATON',
-  nacional: 'SMEARGLE',
+  paldea: 'FLAMIGO',
+  nacional: 'CASTFORM',
 };
 
 export const HARD_KEY = 'mestre:hard:liberadas';

@@ -509,12 +509,12 @@ describe('Mestre Pokémon Hard unlocks', () => {
     expect(redeemPassword('xyz')).toBeNull();
     expect(unlockedHard()).toEqual(['kanto']);
     expect(redeemPassword(' dunsparce ')).toBe('johto');
-    expect(redeemPassword('Tínkaton')).toBe('paldea');
+    expect(redeemPassword('Flámigo')).toBe('paldea');
     expect(unlockedHard()).toHaveLength(9);
     // An earlier password never closes what was open.
     redeemPassword('DUNSPARCE');
     expect(unlockedHard()).toHaveLength(9);
-    expect(Object.values(HARD_PASSWORDS)).toContain('SMEARGLE');
+    expect(Object.values(HARD_PASSWORDS)).toContain('CASTFORM');
   });
 });
 
