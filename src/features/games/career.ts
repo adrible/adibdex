@@ -549,14 +549,24 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
     .filter(Boolean) as GameMon[];
   const arceus = data.byId.get(ARCEUS)!;
   const hp = new Map<GameMon, number>([...team, ...reds].map((m) => [m, 1]));
-  const next = (side: GameMon[]) =>
-    side
-      .filter((m) => hp.get(m)! > 0)
-      .reduce<GameMon | null>((best, m) => (!best || m.bst > best.bst ? m : best), null);
-  const nextRed = () => reds.find((m) => hp.get(m)! > 0) ?? null;
   const hitOn = (type: string, mon: GameMon) => typeMultiplier(type, mon.types);
   const attackOn = (mon: GameMon, type: string) =>
     Math.max(...mon.types.map((t) => typeMultiplier(t, [type])), 0.25);
+  /**
+   * Who comes in next, for you and for Red alike: the best type matchup against Arceus' current
+   * plate (hits it hard, takes little from it), with base stats; at the start, the strongest.
+   */
+  const pick = (side: GameMon[], plate: string | null) =>
+    side
+      .filter((m) => hp.get(m)! > 0)
+      .reduce<GameMon | null>((best, m) => {
+        const value = (x: GameMon) =>
+          plate ? x.bst * Math.sqrt(attackOn(x, plate) / Math.max(0.25, hitOn(plate, x))) : x.bst;
+        return !best || value(m) > value(best) ? m : best;
+      }, null);
+  const next = (side: GameMon[]) => pick(side, plate);
+  const nextRed = () => pick(reds, plate);
+  let plate: string | null = null;
 
   let mine = next(team);
   let red = nextRed();
@@ -571,6 +581,7 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
         Math.sqrt(field.reduce((sum, m) => sum + attackOn(m, x), 0) / field.length);
       return score(t) > score(best) ? t : best;
     });
+    plate = type;
     const target =
       red && hitOn(type, red) > hitOn(type, mine) ? ('red' as const) : ('mine' as const);
     const victim = target === 'red' ? red! : mine;
