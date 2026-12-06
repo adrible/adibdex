@@ -22,7 +22,7 @@ mais fortes conhecidos num torneio mata-mata.
   próprio (escuro com detalhes dourados) e o nome. Libera ao vencer o Arceus (salvo no aparelho) ou com a senha
   `ARCEUS` no campo de senha (o campo passa a aparecer também no Normal para isso).
 - **Draft**: Pokémon finais de todas as regiões e Megas, sem trocas de opção. Raros com muito
-  mais chance: cerca de 1 em cada 3 opções é lendário/mítico, Mega ou Paradoxo/Ultracriatura.
+  mais chance: cerca de 4 em cada 10 opções são lendário/mítico, Mega, Paradoxo/Ultracriatura ou pseudo-lendário (pedido do Gabriel).
 - **Torneio**: 16 treinadores, chave sorteada pela semente; você entra no lugar de um deles.
   Quatro rodadas (oitavas, quartas, semifinal, final), mata-mata: perdeu, acabou. As outras
   partidas da chave também são simuladas (treinador contra treinador) e aparecem na chave.

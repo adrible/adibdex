@@ -33,8 +33,16 @@ export const MADNESS_TRAINERS: Trainer[] = [
   { name: 'Kieran', team: [1019, 1018, 149, 727, 983, 1017] },
 ];
 
-/** About 1 offer in 3 is rare: legendary or mythical, Mega, or Paradox/Ultra Beast. */
-export const MADNESS_SHARES: RareShares = { legendary: 0.13, mega: 0.12, paradox: 0.08 };
+/**
+ * About 4 offers in 10 are rare: legendary or mythical, Mega, Paradox/Ultra Beast or
+ * pseudo-legendary (Dragonite, Tyranitar, Garchomp…).
+ */
+export const MADNESS_SHARES: RareShares = {
+  legendary: 0.13,
+  mega: 0.12,
+  paradox: 0.08,
+  pseudo: 0.07,
+};
 
 /** Every fully evolved Pokémon and every Mega, as in Magnara. */
 export const madnessPool = (data: GamesIndex) => careerPool(data, 'nacional');

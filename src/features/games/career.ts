@@ -45,12 +45,16 @@ export function careerPool(data: GamesIndex, region: CareerRegion) {
   return [...species, ...megas];
 }
 
-/** The rare groups: legendaries and mythicals, Megas, Paradox Pokémon and Ultra Beasts. */
-type Rarity = 'legendary' | 'mega' | 'paradox';
-function rarity(mon: GameMon): Rarity | null {
+/**
+ * The rare groups: legendaries and mythicals, Megas, Paradox Pokémon and Ultra Beasts; and,
+ * only where a draft gives them a share (Madness), the pseudo-legendaries.
+ */
+type Rarity = 'legendary' | 'mega' | 'paradox' | 'pseudo';
+function rarity(mon: GameMon, shares: RareShares): Rarity | null {
   if (mon.flags.includes('mega-form')) return 'mega';
   if (mon.flags.includes('legendary') || mon.flags.includes('mythical')) return 'legendary';
   if (mon.flags.includes('paradox') || mon.flags.includes('ultra-beast')) return 'paradox';
+  if (shares.pseudo && mon.flags.includes('pseudo')) return 'pseudo';
   return null;
 }
 
@@ -59,7 +63,7 @@ function rarity(mon: GameMon): Rarity | null {
  * legendaries (Alola, Paldea, the mega region) is no easier. With 18 offers per draft, about 1
  * draft in 15 shows a legendary, 1 in 15 a Mega and 1 in 10 a Paradox/Ultra Beast.
  */
-export type RareShares = Record<Rarity, number>;
+export type RareShares = Record<Exclude<Rarity, 'pseudo'>, number> & { pseudo?: number };
 export const RARE_SHARE: RareShares = {
   legendary: 0.004,
   mega: 0.004,
@@ -77,15 +81,16 @@ function baseWeight(mon: GameMon) {
 /** Each option's weight: commons by base weight, each rare group sharing its fixed slice. */
 function weights(options: GameMon[], shares: RareShares) {
   const totals = new Map<Rarity | null, number>();
-  for (const m of options) totals.set(rarity(m), (totals.get(rarity(m)) ?? 0) + baseWeight(m));
+  for (const m of options)
+    totals.set(rarity(m, shares), (totals.get(rarity(m, shares)) ?? 0) + baseWeight(m));
   const common = totals.get(null) ?? 0;
-  const rareShare = [...totals.keys()].reduce((sum, r) => sum + (r ? shares[r] : 0), 0);
+  const rareShare = [...totals.keys()].reduce((sum, r) => sum + (r ? (shares[r] ?? 0) : 0), 0);
   // Common weight is 1 - rareShare of the whole; each rare group gets its share of that.
   const unit = common > 0 ? common / (1 - rareShare) : 1;
   return options.map((m) => {
-    const r = rarity(m);
+    const r = rarity(m, shares);
     const base = baseWeight(m);
-    return r && common > 0 ? (unit * shares[r] * base) / totals.get(r)! : base;
+    return r && common > 0 ? (unit * (shares[r] ?? 0) * base) / totals.get(r)! : base;
   });
 }
 
