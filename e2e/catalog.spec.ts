@@ -115,6 +115,30 @@ for (const [origin, back] of [
   });
 }
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`a record opened from a scrolled list starts at the top (${viewport.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/national');
+    await expect(cards(page)).toHaveCount(50);
+    const card = cards(page).nth(40);
+    // The second opening finds the record cached, so it renders full height right away.
+    for (let visit = 0; visit < 2; visit += 1) {
+      await card.scrollIntoViewIfNeeded();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+      await card.click();
+      await expect(page.getByRole('button', { name: 'Voltar à lista' })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await page.goBack();
+      await expect(card).toBeInViewport();
+    }
+  });
+}
+
 test('national catalog with a trailing slash remains the return target', async ({ page }) => {
   await page.goto('/national/');
   await expect(cards(page)).toHaveCount(50);

@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useParams, Link, useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchPokemonDetail,
@@ -185,6 +185,16 @@ export default function PokemonDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+
+  const navigationType = useNavigationType();
+
+  // Opening a record (from a list, a search or another record) starts at the top. The lists keep
+  // and restore their own scroll, so without this the record would open at the list's height.
+  // Back and forward (POP) keep the browser's behavior.
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the record changes
+  }, [id]);
 
   const pokemonId = Number(id);
   const isValidPokemonId = Number.isSafeInteger(pokemonId) && pokemonId > 0;
