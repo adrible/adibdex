@@ -546,12 +546,15 @@ describe('Mestre Pokémon Arceus', () => {
     }
   });
 
-  it('takes the plate that hits one of the two in the field hardest', () => {
+  it('never hits an immune target and also hits Red, Snorlax included', () => {
+    let onSnorlax = 0;
     for (let i = 0; i < 10; i++)
       for (const turn of simulateArceus(data, team, `t-${i}`).turns) {
-        expect(turn.hit).toBeGreaterThanOrEqual(1);
+        expect(turn.hit).toBeGreaterThan(0);
         expect(turn.arceusHp).toBeGreaterThanOrEqual(0);
+        if (turn.target === 'red' && turn.red === 143) onSnorlax++;
       }
+    expect(onSnorlax).toBeGreaterThan(5);
   });
 
   it('is beaten by some teams that beat Red, never by a weak one', () => {

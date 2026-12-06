@@ -512,7 +512,7 @@ export function simulationRates(
 /** Arceus, the secret last battle of Magnara in Hard: you and Red together against it. */
 export const ARCEUS = 493;
 /** How hard Arceus hits and how much it takes, tuned so that it stays rare. */
-export const ARCEUS_POWER = 0.35;
+export const ARCEUS_POWER = 0.41;
 export const ARCEUS_BULK = 1.5;
 
 export interface ArceusTurn {
@@ -589,17 +589,11 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
           return score(t) > score(best) ? t : best;
         });
     plate = type;
-    // Arceus hits whoever takes the most from it (type and base stats); a near tie is luck.
+    // Arceus aims at both: whoever takes more from this plate (type and base stats) is hit more
+    // often, but the other one is never safe (a neutral hit on Snorlax still comes).
     const harm = (m: GameMon) => hitOn(type, m) / m.bst;
-    const target: 'mine' | 'red' = !red
-      ? 'mine'
-      : Math.abs(harm(red) - harm(mine)) < 0.1 * Math.max(harm(red), harm(mine))
-        ? random() < 0.5
-          ? 'red'
-          : 'mine'
-        : harm(red) > harm(mine)
-          ? 'red'
-          : 'mine';
+    const target: 'mine' | 'red' =
+      red && random() < harm(red) / (harm(red) + harm(mine)) ? 'red' : 'mine';
     const victim = target === 'red' ? red! : mine;
     const hit = hitOn(type, victim);
     const luck = () => 0.85 + 0.3 * random();
