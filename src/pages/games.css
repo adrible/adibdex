@@ -285,8 +285,56 @@ a.gm-hub-card:hover {
   text-align: center;
 }
 .gm-head .gm-cond svg {
+  width: 22px;
+  height: 22px;
+}
+/* Header blocks fill their slot, all the same size, with a caption saying what they ask. */
+.gm-cond-kind {
+  display: none;
+}
+.gm-head .gm-cond {
+  justify-content: center;
+  width: 100%;
+  min-height: 84px;
+  padding: 6px 6px 8px;
+  border-width: 2px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+.gm-head--row {
+  align-items: stretch;
+}
+.gm-head--row .gm-cond {
+  height: 100%;
+}
+.gm-head--col .gm-cond {
+  height: 100%;
+}
+.gm-head--col {
+  align-items: stretch;
+}
+.gm-head .gm-cond-kind {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.gm-head .gm-cond-swatch {
   width: 20px;
   height: 20px;
+}
+.gm-rules {
+  margin: 2px 0 10px;
+  font-size: 0.88rem;
+}
+.gm-rules p {
+  margin: 2px 0;
+}
+.gm-rules p::before {
+  content: '• ';
+  font-weight: 800;
 }
 .gm-ask-title {
   display: flex;
@@ -785,7 +833,7 @@ a.gm-hub-card:hover {
 }
 .gm-clue {
   display: grid;
-  grid-template-columns: 136px repeat(7, minmax(0, 1fr));
+  grid-template-columns: 136px repeat(8, minmax(0, 1fr));
   gap: 5px;
   align-items: stretch;
   animation: gm-slide 0.3s ease-out;
@@ -915,6 +963,15 @@ a.gm-hub-card:hover {
   }
   .gm-head {
     font-size: 0.72rem;
+  }
+  .gm-head .gm-cond {
+    min-height: 72px;
+    padding: 5px 3px 6px;
+    font-size: 0.8rem;
+  }
+  .gm-head .gm-cond-kind {
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
   }
   .gm-cell-name {
     font-size: 0.66rem;

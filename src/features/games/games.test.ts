@@ -3,7 +3,8 @@ import { indexGames, monName, searchMons, type GamesData } from './data';
 import { seededRandom, todayKey } from './daily';
 import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
 import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
-import { compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
+import { categoryOf, compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
+import { restoreRound } from './useWhoRound';
 import { isBlocked, outcome, winningLine, type Claim } from './velha';
 import { LEAGUES } from './career-data';
 import {
@@ -24,6 +25,7 @@ const data = indexGames(
   JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
 );
 const byName = (name: string) => data.pokemon.find((p) => p.name === name)!;
+const byForm = (name: string) => data.grid.find((p) => p.name === name)!;
 const days = Array.from({ length: 40 }, (_, i) => {
   const d = new Date(Date.UTC(2026, 11, 1 + i));
   return d.toISOString().slice(0, 10);
@@ -63,7 +65,7 @@ describe('Sudomon', () => {
         expect(new Set(ids).size).toBe(6);
         for (const row of puzzle.rows)
           for (const col of puzzle.cols) {
-            const list = answers(data.pokemon, row, col);
+            const list = answers(data.grid, row, col);
             expect(list.length).toBeGreaterThanOrEqual(mode === 'normal' ? 4 : 2);
             if (mode === 'normal') expect(list.some((m) => m.fame >= 55)).toBe(true);
           }
@@ -124,7 +126,8 @@ describe("Who's that Pokémon?", () => {
       stage: 'higher',
       height: 'higher',
       weight: 'higher',
-      number: 'higher',
+      evolution: 'miss',
+      category: 'match',
     });
     const swapped = Object.fromEntries(
       compare(byName('pidgey'), byName('charizard')).map((c) => [c.key, c.verdict]),
@@ -186,7 +189,7 @@ describe('silhouette zoom', () => {
 describe('Sudomon tic-tac-toe', () => {
   const puzzle = buildPuzzle(data, 'normal', 'velha:test');
   const fit = (index: number) =>
-    answers(data.pokemon, puzzle.rows[Math.floor(index / 3)], puzzle.cols[index % 3]);
+    answers(data.grid, puzzle.rows[Math.floor(index / 3)], puzzle.cols[index % 3]);
   const claim = (index: number, player: 0 | 1, pick: 'rarest' | 'common' = 'common'): Claim => {
     const list = fit(index);
     return { id: (pick === 'rarest' ? list[0] : list[list.length - 1]).id, player };
@@ -241,9 +244,10 @@ describe('Mestre Pokémon', () => {
     expect(new Set(LEAGUES.nacional.gyms.map((g) => g.type)).size).toBe(18);
   });
 
-  it('offers Megas too, kept out of the grids', () => {
+  it('offers Megas too, the same entries the grids use', () => {
     expect(data.megaForms.length).toBeGreaterThan(90);
     expect(data.pokemon.some((m) => m.flags.includes('mega-form'))).toBe(false);
+    expect(data.megaForms.every((m) => data.grid.includes(m))).toBe(true);
     const kanto = careerPool(data, 'kanto');
     const charizardX = kanto.find((m) => m.id === 10034)!;
     expect(monName(charizardX)).toBe('Mega Charizard X');
@@ -394,9 +398,111 @@ describe('Quem é esse Pokémon? and Dailymon sharing', () => {
     expect(text).toContain('🟥 X/8');
     expect(text).toContain('adibdex.com/jogos/dailymon');
   });
-  it('keeps the daily answer seeds of both modes', () => {
-    // Same answers as before the split: nobody loses today's game.
-    expect(dailyTarget(data, 'dados', 'nacional', '2026-12-05').id).toBe(456);
-    expect(dailyTarget(data, 'silhueta', 'nacional', '2026-12-05').id).toBe(103);
+  it('keeps a round saved today even if a release picks another daily answer', () => {
+    const daily = dailyTarget(data, 'dados', 'nacional', '2026-12-05');
+    const saved = { target: 456, guesses: [25], done: false, won: false };
+    expect(restoreRound(saved, daily, data.byId)).toBe(saved);
+    expect(restoreRound(null, daily, data.byId)).toEqual({
+      target: daily.id,
+      guesses: [],
+      done: false,
+      won: false,
+    });
+    expect(restoreRound({ ...saved, target: 99999 }, daily, data.byId).target).toBe(daily.id);
+  });
+});
+
+describe('whole roster and evolution criteria', () => {
+  const conditions = new Map(buildConditions(data).map((c) => [c.id, c]));
+  const is = (id: string, name: string) => conditions.get(id)!.test(byForm(name));
+
+  it('has species, regional forms, Megas, Primal forms and Gigantamax as grid answers', () => {
+    expect(data.species).toHaveLength(1025);
+    expect(data.grid.filter((m) => m.flags.includes('regional-form'))).toHaveLength(58);
+    expect(data.grid.filter((m) => m.flags.includes('gmax-form')).length).toBeGreaterThan(30);
+    expect(monName(byForm('charizard-mega-x'))).toBe('Mega Charizard X');
+    expect(monName(byForm('charizard-gmax'))).toBe('Charizard Gigantamax');
+    expect(monName(byForm('tatsugiri-curly-mega'))).toBe('Mega Tatsugiri (Curly)');
+    expect(searchMons(data.grid, 'mega charizard x')[0].name).toBe('charizard-mega-x');
+    expect(searchMons(data.grid, 'charizard gigantamax')[0].name).toBe('charizard-gmax');
+    // A form keeps its base Pokémon's region and roles, with its own types.
+    expect(byForm('ampharos-mega').types).toEqual(['electric', 'dragon']);
+    expect(byForm('ampharos-mega').region).toBe('johto');
+    expect(byForm('kyogre-primal').flags).toContain('legendary');
+  });
+
+  it('counts only Mega Evolutions as Mega, never Primal forms', () => {
+    expect(is('mega', 'charizard-mega-x')).toBe(true);
+    expect(is('mega', 'kyogre-primal')).toBe(false);
+    expect(is('mega', 'charizard')).toBe(false);
+    expect(is('gmax', 'charizard-gmax')).toBe(true);
+    expect(is('gmax', 'charizard')).toBe(false);
+    expect(is('type:dragon', 'charizard-mega-x')).toBe(true);
+  });
+
+  it('gives regional-only evolutions to the regional form', () => {
+    for (const name of ['farfetchd', 'corsola', 'qwilfish']) {
+      expect(byForm(name).evolves, name).toBe(false);
+      expect(is('stage:single', name), name).toBe(true);
+    }
+    expect(byForm('mr-mime').final).toBe(true);
+    expect(byForm('linoone').final).toBe(true);
+    for (const name of ['farfetchd-galar', 'linoone-galar', 'sneasel-hisui', 'growlithe-hisui'])
+      expect(byForm(name).final, name).toBe(false);
+  });
+
+  it('knows how each Pokémon evolved', () => {
+    expect(is('evo:stone', 'raichu')).toBe(true);
+    expect(is('evo:stone', 'raichu-alola')).toBe(true);
+    expect(is('evo:trade', 'alakazam')).toBe(true);
+    expect(is('evo:friendship', 'espeon')).toBe(true);
+    expect(is('evo:friendship', 'persian-alola')).toBe(true);
+    expect(is('evo:friendship', 'persian')).toBe(false);
+    expect(is('evo:item', 'slowbro-galar')).toBe(true);
+    expect(is('evo:branched', 'eevee')).toBe(true);
+    expect(is('evo:branched', 'charmander')).toBe(false);
+    expect(is('stage:nfe', 'pikachu')).toBe(true);
+    expect(is('stage:nfe', 'raichu')).toBe(false);
+    for (const c of conditions.values()) expect(c.description, c.id).toBeTruthy();
+  });
+
+  it('builds a grid for every day of a year in both modes', () => {
+    for (let i = 0; i < 365; i++) {
+      const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+      for (const mode of ['normal', 'hard'] as const)
+        expect(() => buildPuzzle(data, mode, day)).not.toThrow();
+    }
+  });
+});
+
+describe('Dailymon clues', () => {
+  it('draws regional forms too, in their own region', () => {
+    const alola = poolFor(data, 'alola', 'dados');
+    expect(alola.some((m) => m.name === 'raichu-alola')).toBe(true);
+    expect(poolFor(data, 'alola').some((m) => m.name === 'raichu-alola')).toBe(false);
+    expect(poolFor(data, 'nacional', 'dados').some((m) => m.flags.includes('mega-form'))).toBe(
+      false,
+    );
+  });
+
+  it('compares how they evolved and their category', () => {
+    const clue = (guess: string, answer: string, key: string) =>
+      compare(byForm(guess), byForm(answer)).find((c) => c.key === key)!.verdict;
+    expect(clue('leafeon', 'glaceon', 'evolution')).toBe('match');
+    expect(clue('leafeon', 'vaporeon', 'evolution')).toBe('close');
+    expect(clue('alakazam', 'vaporeon', 'evolution')).toBe('miss');
+    expect(clue('mewtwo', 'lugia', 'category')).toBe('match');
+    expect(clue('mewtwo', 'mew', 'category')).toBe('miss');
+    expect(categoryOf(byForm('pikachu'))).toBe('common');
+    expect(compare(byForm('pikachu'), byForm('mew')).map((c) => c.key)).toEqual([
+      'type1',
+      'type2',
+      'region',
+      'stage',
+      'evolution',
+      'category',
+      'height',
+      'weight',
+    ]);
   });
 });

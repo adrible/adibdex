@@ -409,6 +409,8 @@ try {
     apiSpecies,
     apiColors,
     speciesNames,
+    apiEvolutions,
+    apiForms,
   ] = await Promise.all(
     [
       'moves',
@@ -426,6 +428,8 @@ try {
       'pokemon_species',
       'pokemon_colors',
       'pokemon_species_names',
+      'pokemon_evolution',
+      'pokemon_forms',
     ].map(table),
   );
   const typeName = new Map(apiTypes.map((t) => [t.id, capital(t.identifier)]));
@@ -646,6 +650,77 @@ try {
         ),
     ).size;
   const maxAppearances = Math.max(...catalog.entries.map(appearances));
+  // How each species and regional form evolves, from PokeAPI's evolution table. The Legends
+  // games swap trades for items (Linking Cord), so they are left out.
+  const LEGENDS = new Set(
+    versionGroups.filter((g) => g.identifier.startsWith('legends')).map((g) => g.id),
+  );
+  const STONES = new Set(
+    ['fire', 'water', 'thunder', 'leaf', 'moon', 'sun', 'shiny', 'dusk', 'dawn', 'ice'].map(
+      (s) => `${s}-stone`,
+    ),
+  );
+  const itemIdentifier = new Map(apiItems.map((i) => [i.id, i.identifier]));
+  const pokemonName = new Map(apiPokemon.map((p) => [Number(p.id), p.identifier]));
+  const formPokemon = new Map(apiForms.map((f) => [f.id, Number(f.pokemon_id)]));
+  const methodOf = (row) => {
+    if (row.evolution_trigger_id === '2') return 'trade';
+    if (row.evolution_trigger_id === '3')
+      return STONES.has(itemIdentifier.get(row.trigger_item_id)) ? 'stone' : 'item';
+    if (row.evolution_trigger_id === '1') {
+      if (row.minimum_happiness) return 'friendship';
+      if (row.held_item_id) return 'item';
+      return 'level';
+    }
+    return 'other';
+  };
+  // Pokémon id → how it is reached (outside the Legends games); species id → the species it evolves from only as a
+  // regional form (Sirfetch'd from Galarian Farfetch'd), so the base form does not evolve.
+  const evolvedBy = new Map();
+  const regionalParent = new Map();
+  const evolutionRows = apiEvolutions.filter((row) => !LEGENDS.has(row.version_group_id));
+  // Evolutions that only exist in a Legends game (Wyrdeer, Kleavor, Ursaluna) keep them.
+  const reached = new Set(evolutionRows.map((row) => row.evolved_species_id));
+  for (const row of apiEvolutions) {
+    if (LEGENDS.has(row.version_group_id) && reached.has(row.evolved_species_id)) continue;
+    const species = Number(row.evolved_species_id);
+    const target = formPokemon.get(row.evolved_pokemon_form_id) ?? species;
+    if (!evolvedBy.has(target)) evolvedBy.set(target, new Set());
+    evolvedBy.get(target).add(methodOf(row));
+  }
+  for (const species of new Set(apiEvolutions.map((row) => Number(row.evolved_species_id)))) {
+    const rows = apiEvolutions.filter((row) => Number(row.evolved_species_id) === species);
+    const required = rows.map((row) => formPokemon.get(row.required_pokemon_form_id));
+    if (required.every((id) => id && id >= 10000)) regionalParent.set(species, required[0]);
+  }
+  // Children of a Pokémon (base or regional form): regional-only evolutions belong to the form.
+  const childrenOf = (entry) => {
+    const species = entry.baseId ?? entry.id;
+    const kids = (children.get(species) ?? []).filter((c) => speciesGeneration.has(c));
+    if (entry.category === 'regional')
+      return kids.filter((c) => {
+        if (regionalParent.has(c)) return regionalParent.get(c) === entry.id;
+        // A shared evolution counts when the form evolves into the same region's form or the
+        // evolution has no regional form of its own (Galarian Slowpoke → Galarian Slowbro).
+        const rows = apiEvolutions.filter((row) => Number(row.evolved_species_id) === c);
+        const region = /-(alola|galar|hisui|paldea)(-|$)/.exec(entry.name)?.[1];
+        return rows.some(
+          (row) =>
+            formPokemon.get(row.required_pokemon_form_id) === entry.id ||
+            pokemonName.get(formPokemon.get(row.evolved_pokemon_form_id))?.includes(`-${region}`),
+        );
+      });
+    return kids.filter((c) => !regionalParent.has(c));
+  };
+  // A family branches when some member evolves into two or more species.
+  const rootOf = (species) => {
+    while (parent.has(species)) species = parent.get(species);
+    return species;
+  };
+  const branchedRoots = new Set();
+  for (const [from, kids] of children)
+    if (kids.filter((c) => speciesGeneration.has(c) && !regionalParent.has(c)).length > 1)
+      branchedRoots.add(rootOf(from));
   const stageOf = (species) => {
     let stage = 1;
     for (let id = species; parent.has(id); id = parent.get(id)) stage++;
@@ -685,7 +760,9 @@ try {
       const s = entry.stats;
       const bst = s.hp + s.attack + s.defense + s.spAtk + s.spDef + s.speed;
       const stage = stageOf(species);
-      const final = !(children.get(species) ?? []).some((c) => speciesGeneration.has(c));
+      const final = childrenOf(entry).length === 0;
+      const methods =
+        stage > 1 ? [...(evolvedBy.get(entry.id) ?? evolvedBy.get(species) ?? [])] : [];
       const usage = ladder[toID(entry.name)]?.usage ?? 0;
       let fame = 0.2 * (appearances(entry) / maxAppearances) + 0.3 * (GEN_FAME[generation] ?? 0.35);
       if (ICONS.includes(species)) fame += 0.35;
@@ -711,6 +788,8 @@ try {
         stage,
         final,
         evolves: stage > 1 || !final,
+        evolvedBy: methods.sort(),
+        branched: branchedRoots.has(rootOf(species)),
         flags,
         mega: entry.hasMega,
         gmax: entry.hasGmax,
@@ -729,26 +808,59 @@ try {
     generatedAt: new Date().toISOString(),
     source: `https://github.com/PokeAPI/pokeapi/tree/${pokeapiRevision}`,
     abilities: Object.fromEntries(
-      [...new Set(games.flatMap((g) => [...g.abilities, g.hidden].filter(Boolean)))]
+      [
+        ...new Set(
+          [...games, ...catalog.entries.filter((e) => e.category === 'mega')].flatMap((g) =>
+            g.category ? g.abilities.map((a) => toID(a.name)) : [...g.abilities, g.hidden],
+          ),
+        ),
+      ]
+        .filter(Boolean)
         .sort()
         .map((id) => [id, data.abilities[id]?.name ?? id]),
     ),
     pokemon: games,
-    // Mega Evolutions (Mestre Pokémon offers them): kept apart so the grids never count them.
-    megas: catalog.entries
-      .filter((e) => e.category === 'mega' && englishSpecies.has(e.baseId))
+    // Mega Evolutions, Primal forms and Gigantamax: answers of their own in the grids (and the
+    // Megas in Mestre Pokémon). Each keeps its base Pokémon's region, family and roles.
+    forms: catalog.entries
+      .filter(
+        (e) => (e.category === 'mega' || e.category === 'gmax') && englishSpecies.has(e.baseId),
+      )
       .map((e) => {
+        const base = games.find((g) => g.id === e.baseId);
         const s = e.stats;
-        // "charizard-mega-x" → "Mega Charizard X"; Primal forms keep their own name.
-        const suffix = e.name.split('-mega')[1]?.replace(/^-/, '').toUpperCase() ?? '';
+        const species = englishSpecies.get(e.baseId);
         const primal = e.name.endsWith('-primal');
-        const base = englishSpecies.get(e.baseId);
+        const gmax = e.category === 'gmax';
+        // "charizard-mega-x" → "Mega Charizard X"; "tatsugiri-curly-mega" → "Mega Tatsugiri
+        // (Curly)"; "urshifu-rapid-strike-gmax" → "Gigantamax Urshifu (Rapid Strike)".
+        const [head, tail = ''] = e.name.split(gmax ? '-gmax' : primal ? '-primal' : '-mega');
+        const formWords = head
+          .slice(speciesRow.get(e.baseId).identifier.length)
+          .split('-')
+          .filter(Boolean)
+          .map(capital)
+          .join(' ');
+        const suffix = tail.replace(/^-/, '').toUpperCase();
+        const prefix = gmax ? 'Gigantamax' : primal ? 'Primal' : 'Mega';
+        const label =
+          `${prefix} ${species}${suffix ? ` ${suffix}` : ''}` +
+          (formWords ? ` (${formWords})` : '');
         return {
+          ...base,
           id: e.id,
-          baseId: e.baseId,
-          label: primal ? `Primal ${base}` : `Mega ${base}${suffix ? ` ${suffix}` : ''}`,
+          name: e.name,
+          label,
           types: e.types,
+          abilities: e.abilities.filter((a) => !a.isHidden).map((a) => toID(a.name)),
+          hidden: null,
+          mega: false,
+          gmax: false,
+          height: e.height,
+          weight: e.weight,
           bst: s.hp + s.attack + s.defense + s.spAtk + s.spDef + s.speed,
+          flags: [...base.flags, gmax ? 'gmax-form' : 'mega-form', ...(primal ? ['primal'] : [])],
+          fame: Math.max(0, base.fame - (gmax ? 15 : primal ? 5 : 10)),
         };
       }),
   };

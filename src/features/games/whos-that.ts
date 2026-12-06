@@ -6,7 +6,7 @@ import { seededRandom, shortDate } from './daily';
 /*
  * Two games share this logic: "Quem é esse Pokémon?" guesses a species from its silhouette
  * (zooming out at each miss) and Dailymon from clues (each guess is compared with the answer:
- * types, region, stage, height, weight, number). Dailymon keeps the "dados" mode name and the
+ * types, region, stage, how it evolved, category, height, weight). Dailymon keeps the "dados" mode name and the
  * "quem-e" seeds and saved keys it had when it was a mode of the first game.
  */
 
@@ -17,13 +17,15 @@ export type Scope = 'nacional' | Region;
 export const SILHOUETTE_ZOOM = [3.2, 2.4, 1.8, 1.35, 1];
 export const MAX_TRIES: Record<WhoMode, number> = { silhueta: SILHOUETTE_ZOOM.length, dados: 8 };
 
-export function poolFor(data: GamesIndex, scope: Scope) {
-  return data.species.filter((m) => scope === 'nacional' || m.region === scope);
+/** Silhouettes use species only; Dailymon also has regional forms (in their form's region). */
+export function poolFor(data: GamesIndex, scope: Scope, mode: WhoMode = 'silhueta') {
+  const list = mode === 'dados' ? data.pokemon : data.species;
+  return list.filter((m) => scope === 'nacional' || m.region === scope);
 }
 
 /** Silhouettes only use the better known 60% of the Pokédex: a shape alone must be fair. */
 function candidates(data: GamesIndex, mode: WhoMode, scope: Scope) {
-  const pool = poolFor(data, scope);
+  const pool = poolFor(data, scope, mode);
   if (mode !== 'silhueta') return pool;
   const sorted = [...pool].sort((a, b) => b.fame - a.fame || a.id - b.id);
   return sorted.slice(0, Math.max(1, Math.ceil(sorted.length * 0.6)));
@@ -76,18 +78,40 @@ export function edgePoint(alpha: ArrayLike<number>, size: number, random: () => 
 
 export type Verdict = 'match' | 'close' | 'miss' | 'higher' | 'lower';
 export interface Comparison {
-  key: 'type1' | 'type2' | 'region' | 'stage' | 'height' | 'weight' | 'number';
-  value: string | number | null;
+  key: 'type1' | 'type2' | 'region' | 'stage' | 'evolution' | 'category' | 'height' | 'weight';
+  value: string | number | string[] | null;
   verdict: Verdict;
 }
 
+/** The roles a grid can ask about, most telling first: a Pokémon shows the first it has. */
+export const CATEGORIES = [
+  'legendary',
+  'mythical',
+  'ultra-beast',
+  'paradox',
+  'pseudo',
+  'starter',
+  'fossil',
+  'baby',
+] as const;
+export type Category = (typeof CATEGORIES)[number] | 'common';
+export const categoryOf = (mon: GameMon): Category =>
+  CATEGORIES.find((c) => mon.flags.includes(c)) ?? 'common';
+
 const numeric = (guess: number, answer: number): Verdict =>
   guess === answer ? 'match' : answer > guess ? 'higher' : 'lower';
+
+/** Same ways of evolving: match; some in common (Leafeon: level and stone): close. */
+function sameMethods(guess: string[], answer: string[]): Verdict {
+  if (guess.length === answer.length && guess.every((m) => answer.includes(m))) return 'match';
+  return guess.some((m) => answer.includes(m)) ? 'close' : 'miss';
+}
 
 /** Each guessed attribute against the answer; "close" = the type is in the other slot. */
 export function compare(guess: GameMon, answer: GameMon): Comparison[] {
   const [g1, g2 = null] = guess.types;
   const [a1, a2 = null] = answer.types;
+  const category = categoryOf(guess);
   return [
     { key: 'type1', value: g1, verdict: g1 === a1 ? 'match' : g1 === a2 ? 'close' : 'miss' },
     {
@@ -106,9 +130,18 @@ export function compare(guess: GameMon, answer: GameMon): Comparison[] {
             : 'lower',
     },
     { key: 'stage', value: guess.stage, verdict: numeric(guess.stage, answer.stage) },
+    {
+      key: 'evolution',
+      value: guess.evolvedBy,
+      verdict: sameMethods(guess.evolvedBy, answer.evolvedBy),
+    },
+    {
+      key: 'category',
+      value: category,
+      verdict: category === categoryOf(answer) ? 'match' : 'miss',
+    },
     { key: 'height', value: guess.height, verdict: numeric(guess.height, answer.height) },
     { key: 'weight', value: guess.weight, verdict: numeric(guess.weight, answer.weight) },
-    { key: 'number', value: guess.id, verdict: numeric(guess.id, answer.id) },
   ];
 }
 

@@ -8,10 +8,16 @@ import { ScopeSelect } from '@/components/games/ScopeSelect';
 import { WhoResult } from '@/components/games/WhoResult';
 import { localized } from '@/lib/language';
 import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
-import { REGION_LABELS, monName, spriteUrl } from '@/features/games/data';
+import { REGION_LABELS, monName, spriteUrl, type EvolutionMethod } from '@/features/games/data';
 import { shortDate } from '@/features/games/daily';
 import { useWhoRound } from '@/features/games/useWhoRound';
-import { compare, shareText, type Comparison, type Scope } from '@/features/games/whos-that';
+import {
+  compare,
+  shareText,
+  type Category,
+  type Comparison,
+  type Scope,
+} from '@/features/games/whos-that';
 import './teambuilder.css';
 import './games.css';
 
@@ -27,9 +33,29 @@ const COLUMNS: Record<Comparison['key'], string> = {
   type2: localized('Tipo 2', 'Type 2'),
   region: localized('Região', 'Region'),
   stage: localized('Estágio', 'Stage'),
+  evolution: localized('Evoluiu por', 'Evolved by'),
+  category: localized('Categoria', 'Category'),
   height: localized('Altura', 'Height'),
   weight: localized('Peso', 'Weight'),
-  number: localized('Nº', 'No.'),
+};
+const METHOD_LABELS: Record<EvolutionMethod, string> = {
+  level: localized('Nível', 'Level'),
+  stone: localized('Pedra', 'Stone'),
+  trade: localized('Troca', 'Trade'),
+  friendship: localized('Amizade', 'Friendship'),
+  item: localized('Item', 'Item'),
+  other: localized('Outro', 'Other'),
+};
+const CATEGORY_LABELS: Record<Category, string> = {
+  legendary: localized('Lendário', 'Legendary'),
+  mythical: localized('Mítico', 'Mythical'),
+  'ultra-beast': localized('Ultracriatura', 'Ultra Beast'),
+  paradox: localized('Paradoxo', 'Paradox'),
+  pseudo: localized('Pseudolendário', 'Pseudo legendary'),
+  starter: localized('Inicial', 'Starter'),
+  fossil: localized('Fóssil', 'Fossil'),
+  baby: localized('Bebê', 'Baby'),
+  common: localized('Comum', 'Common'),
 };
 
 function cellText(item: Comparison) {
@@ -45,8 +71,14 @@ function cellText(item: Comparison) {
       return `${((item.value as number) / 10).toLocaleString()} m`;
     case 'weight':
       return `${((item.value as number) / 10).toLocaleString()} kg`;
-    case 'number':
-      return `#${String(item.value).padStart(4, '0')}`;
+    case 'evolution': {
+      const methods = item.value as EvolutionMethod[];
+      return methods.length
+        ? methods.map((m) => METHOD_LABELS[m]).join(' / ')
+        : localized('Não evoluiu', 'Not evolved');
+    }
+    case 'category':
+      return CATEGORY_LABELS[item.value as Category];
   }
 }
 
@@ -100,8 +132,8 @@ export default function DailymonPage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, altura, peso e número. São 8 tentativas.',
-            'Each guess turns into clues about the secret Pokémon: types, region, stage, height, weight and number. 8 tries.',
+            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, categoria, altura e peso. Formas regionais também podem ser a resposta. São 8 tentativas.',
+            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, category, height and weight. Regional forms can be the answer too. 8 tries.',
           )}
         </p>
 
@@ -114,7 +146,10 @@ export default function DailymonPage() {
               </span>
               <span>
                 <i className="is-close" />
-                {localized('tipo na outra posição', 'type in the other slot')}
+                {localized(
+                  'tipo na outra posição / evolução em parte igual',
+                  'type in the other slot / evolution partly the same',
+                )}
               </span>
               <span>
                 <i className="is-miss" />
