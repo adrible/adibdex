@@ -577,6 +577,16 @@ export default function CareerPage() {
 
   // A new journey (or a change of region) brings the screen back to where it started.
   const [returning, setReturning] = useState(false);
+  /** Starting a journey brings the game's title to the top of the screen. */
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState(false);
+  useLayoutEffect(() => {
+    if (!entering || !run) return;
+    setEntering(false);
+    const top = pageRef.current?.getBoundingClientRect().top;
+    if (top !== undefined)
+      window.scrollTo({ top: Math.max(0, window.scrollY + top - 8), behavior: 'instant' });
+  }, [entering, run]);
   const backToStart = () => {
     setRun(null);
     setReturning(true);
@@ -659,6 +669,7 @@ export default function CareerPage() {
   const start = (daily: boolean) => {
     if (mode === 'hard' && !isHardOpen(region)) return;
     saveState(START_SCROLL_KEY, window.scrollY);
+    setEntering(true);
     const saved = daily ? loadState<Run>(runKey(day, region, mode)) : null;
     if (saved) {
       // Today's challenge goes on where it stopped; a journey already seen shows up whole.
@@ -753,7 +764,7 @@ export default function CareerPage() {
 
   return (
     <PokedexFrame>
-      <div className="tb-page gm-page">
+      <div className="tb-page gm-page" ref={pageRef}>
         <GameHeader
           game="mestre"
           title="Mestre Pokémon"
