@@ -10,6 +10,7 @@ export type GuideId =
   | 'dailymon'
   | 'mestre-pokemon'
   | 'tic-poke-toe'
+  | 'randomizer'
   | 'teambuilder';
 
 export interface GuideSection {
@@ -33,6 +34,7 @@ export const GUIDE_PATHS: Record<GuideId, string> = {
   dailymon: '/jogos/dailymon/',
   'mestre-pokemon': '/jogos/mestre-pokemon/',
   'tic-poke-toe': '/jogos/tic-poke-toe/',
+  randomizer: '/jogos/randomizer/',
   teambuilder: '/teambuilder/',
 };
 
@@ -381,6 +383,74 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           paragraphs: [
             'Three squares in a row, column or diagonal win. If nobody can complete a line anymore (a tie), the player with the highest total rarity on their squares wins: answering with forgotten Pokémon is a strategy too.',
             RARITY_EN,
+          ],
+        },
+      ],
+    },
+  },
+  randomizer: {
+    pt: {
+      name: 'Randomizer de times Pokémon',
+      heading: 'Como usar o Randomizer',
+      sections: [
+        {
+          heading: 'Um time de 6 em um toque',
+          paragraphs: [
+            'Toque em Randomizar e a AdibDex sorteia seis Pokémon entre mais de mil espécies e formas regionais, cada um numa Poké Ball com seus tipos. Cada espécie aparece no máximo uma vez: Vulpix e Vulpix de Alola nunca vêm juntos no mesmo time.',
+            'Serve para desafios como Nuzlocke e monotype, para sair do time de sempre ou para descobrir Pokémon que você nunca usou. Toque num Pokémon para abrir a ficha dele com tipos, fraquezas, atributos, habilidades e ataques.',
+          ],
+        },
+        {
+          heading: 'Filtros da Pokédex',
+          paragraphs: [
+            'Sem filtro, vale qualquer Pokémon. Com filtros, o sorteio usa só quem cumpre todos eles, com as mesmas opções das listas da Pokédex. Mudar as regras não mexe no time: o sorteio só acontece quando você toca num botão de randomizar.',
+          ],
+          list: [
+            'Tipo: só tipo Água, por exemplo, ou Pokémon que tenham dois tipos escolhidos ao mesmo tempo.',
+            'Fraquezas e vantagens: Pokémon fracos a um tipo ou que acertem um tipo com vantagem.',
+            'Jogo: só Pokémon que aprendem golpes naquele jogo.',
+            'Região, estágio de evolução e grupos como iniciais, lendários, míticos, Ultracriaturas, Paradoxo, bebês e fósseis.',
+            'Mega Evolução e Gigantamax: com ou sem essas formas.',
+          ],
+        },
+        {
+          heading: 'Um de cada vez, com regras diferentes',
+          paragraphs: [
+            'Randomizar um sorteia só a próxima Poké Ball vazia, e o dado embaixo de cada Pokémon sorteia de novo só aquele. Assim dá para montar o time aos poucos: sorteie um lutador, trave, troque as regras (um tipo Fogo, depois um lendário de Johto) e sorteie o próximo.',
+            'Gostou de algum? Trave-o e toque em Randomizar de novo: só os outros mudam. Quando o time estiver pronto, abra-o no Team Builder para escolher golpes, habilidades e itens e ver a análise de fraquezas e cobertura.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokémon team randomizer',
+      heading: 'How to use the Randomizer',
+      sections: [
+        {
+          heading: 'A team of 6 in one tap',
+          paragraphs: [
+            'Tap Randomize and AdibDex draws six Pokémon from over a thousand species and regional forms, each in a Poké Ball with its types. Each species shows up at most once: Vulpix and Alolan Vulpix never come in the same team.',
+            'Use it for challenges such as Nuzlockes and monotype runs, to get out of your usual team or to find Pokémon you have never used. Tap a Pokémon to open its page with types, weaknesses, stats, abilities and moves.',
+          ],
+        },
+        {
+          heading: 'Pokédex filters',
+          paragraphs: [
+            'With no filter, any Pokémon goes. With filters, the draw only uses Pokémon that meet all of them, with the same options as the Pokédex lists. Changing the rules does not touch the team: drawing only happens when you tap a randomize button.',
+          ],
+          list: [
+            'Type: only Water types, for example, or Pokémon that have two chosen types at once.',
+            'Weaknesses and strengths: Pokémon weak to a type or that hit a type super effectively.',
+            'Game: only Pokémon that learn moves in that game.',
+            'Region, evolution stage and groups such as starters, legendaries, mythicals, Ultra Beasts, Paradox, babies and fossils.',
+            'Mega Evolution and Gigantamax: with or without those forms.',
+          ],
+        },
+        {
+          heading: 'One at a time, with different rules',
+          paragraphs: [
+            'Randomize one draws only the next empty Poké Ball, and the die under each Pokémon redraws only that one. That way you can build the team bit by bit: draw a fighter, lock it, change the rules (a Fire type, then a Johto legendary) and draw the next one.',
+            'Like one of them? Lock it and tap Randomize again: only the others change. When the team is ready, open it in the Team Builder to pick moves, abilities and items and see the weakness and coverage analysis.',
           ],
         },
       ],

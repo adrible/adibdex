@@ -85,6 +85,10 @@ const GAMES_SPRITES = [201, 132, 137].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
+const RANDOMIZER_SPRITES = [143, 130, 94].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms/',
@@ -147,6 +151,23 @@ export default function Index() {
               {localized(
                 'Sudomon, Dailymon e mais · novos todo dia',
                 'Sudomon, Dailymon and more · new every day',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
+        <Link to="/jogos/randomizer/" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {RANDOMIZER_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>Randomizer</strong>
+            <small>
+              {localized(
+                'Sorteie um time de 6 · com ou sem filtros da Pokédex',
+                'Draw a random team of 6 · with or without Pokédex filters',
               )}
             </small>
           </span>

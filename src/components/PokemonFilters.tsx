@@ -21,6 +21,7 @@ export function PokemonFilterButton({
   gameOptions,
   showRegionFilter = true,
   showSpecialFormFilters = true,
+  showSort = true,
 }: FilterProps) {
   const [open, setOpen] = useState(false);
   const active = countActiveFilters(filters, showRegionFilter, showSpecialFormFilters) > 0;
@@ -59,7 +60,9 @@ export function PokemonFilterButton({
         <SheetHeader className="pokedex-filter-header">
           <SheetTitle className="flex items-center gap-2">
             <ArrowUpDown className="h-5 w-5" />
-            {localized('Filtros e Ordenação', 'Filters and sorting')}
+            {showSort
+              ? localized('Filtros e Ordenação', 'Filters and sorting')
+              : localized('Filtros', 'Filters')}
           </SheetTitle>
           <SheetDescription className="sr-only">
             {localized(
@@ -76,6 +79,7 @@ export function PokemonFilterButton({
           onClose={() => setOpen(false)}
           showRegionFilter={showRegionFilter}
           showSpecialFormFilters={showSpecialFormFilters}
+          showSort={showSort}
         />
       </SheetContent>
     </Sheet>

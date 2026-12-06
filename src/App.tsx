@@ -22,6 +22,7 @@ const DailymonPage = lazy(() => import('./pages/DailymonPage'));
 const PokrillionPage = lazy(() => import('./pages/PokrillionPage'));
 const VelhaPage = lazy(() => import('./pages/VelhaPage'));
 const CareerPage = lazy(() => import('./pages/CareerPage'));
+const RandomizerPage = lazy(() => import('./pages/RandomizerPage'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/jogos/tic-poke-toe" element={<VelhaPage />} />
               <Route path="/jogos/mestre-pokemon" element={<CareerPage />} />
               <Route path="/jogos/mestre-pokemon/monte-prateado" element={<MtSilverPage />} />
+              <Route path="/jogos/randomizer" element={<RandomizerPage />} />
               <Route path="/sobre" element={<InfoPage key="sobre" page="sobre" />} />
               <Route
                 path="/privacidade"
