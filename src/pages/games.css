@@ -2471,51 +2471,63 @@ a.gm-hub-card:hover {
   image-rendering: pixelated;
 }
 
-/* Randomizer: filters + draw, then the six Pokémon with a lock each */
-.rd-toolbar {
+/* Randomizer: rules, draw buttons, then the team in Poké Balls (as in Mestre Pokémon) */
+.rd-rules {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 14px 0 8px;
+  margin: 14px 0 4px;
 }
-.rd-shuffle {
-  font-weight: 600;
+.rd-rules > div {
+  margin: 0;
 }
 .rd-count {
   margin: 10px 0;
   font-size: 0.9rem;
   color: hsl(var(--muted-foreground));
 }
-.rd-team {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-@media (min-width: 640px) {
-  .rd-team {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-.rd-team > li {
+.rd-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.rd-main {
+  font-weight: 700;
+}
+.rd-team li {
+  align-content: start;
+}
+.rd-team a.gm-ball-slot {
+  border-radius: 50%;
+}
+.rd-team a.gm-ball-slot:hover img {
+  transform: scale(1.06);
+}
+.rd-team li.is-locked .gm-ball-slot {
+  outline: 3px solid hsl(var(--primary) / 0.65);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+.rd-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.rd-slot-actions {
+  display: flex;
   gap: 6px;
-  min-width: 0;
+  margin-top: 4px;
 }
-.rd-team > li > a {
-  flex: 1;
+.rd-slot-actions .tb-icon-button {
+  min-width: 34px;
+  min-height: 34px;
 }
-.rd-team > li.is-locked > a {
-  border-color: hsl(var(--primary) / 0.7);
-}
-.rd-lock {
-  width: 100%;
-  min-height: 32px;
-  font-size: 0.82rem;
-}
-.rd-lock.is-active {
-  background: var(--tb-fill-strong);
+.rd-lock.is-active,
+.rd-lock.is-active:hover {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }

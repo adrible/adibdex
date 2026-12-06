@@ -143,26 +143,38 @@ test('search boxes clear with the X key', async ({ page }) => {
   await expect(guess).toHaveValue('');
 });
 
-test('Randomizer: team of 6 with Pokédex filters, lock and Team Builder', async ({ page }) => {
+test('Randomizer: draws only on request, one at a time with different rules', async ({ page }) => {
   await page.goto('/');
   await page.locator('a.home-tool-strip[href^="/jogos/randomizer"]').click();
   await expect(page.getByRole('heading', { name: 'Randomizer', exact: true })).toBeVisible();
-  const team = page.locator('.rd-team > li');
-  await expect(team).toHaveCount(6);
+  const slots = page.locator('.rd-team > li');
+  await expect(slots).toHaveCount(6);
+  await expect(page.locator('.rd-team > li.is-filled')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /^Filtros/ }).click();
-  await page.getByRole('button', { name: 'Água', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Aplicar Filtros' }).click();
-  await expect(team).toHaveCount(6);
-  for (const member of await team.all()) await expect(member).toContainText('Água');
+  const chooseType = async (type: string) => {
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByRole('button', { name: 'Limpar', exact: true }).last().click();
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByRole('button', { name: type, exact: true }).first().click();
+    await page.getByRole('button', { name: 'Aplicar Filtros' }).click();
+  };
+  await chooseType('Lutador');
+  // Changing the rules draws nothing.
+  await expect(page.locator('.rd-team > li.is-filled')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Randomizar um' }).click();
+  await expect(slots.nth(0)).toContainText('Lutador');
+  await page.getByRole('button', { name: 'Travar o 1º' }).click();
 
-  const first = await team.first().locator('a').textContent();
-  await team
-    .first()
-    .getByRole('button', { name: /^Travar/ })
-    .click();
-  await page.getByRole('button', { name: 'Randomizar' }).click();
-  await expect(team.first().locator('a')).toHaveText(first!);
+  await chooseType('Fogo');
+  await expect(slots.nth(0)).toContainText('Lutador');
+  await page.getByRole('button', { name: 'Randomizar um' }).click();
+  await expect(slots.nth(1)).toContainText('Fogo');
+  const first = await slots.nth(0).locator('.gm-ball-name').textContent();
+
+  await page.getByRole('button', { name: 'Randomizar', exact: true }).click();
+  await expect(page.locator('.rd-team > li.is-filled')).toHaveCount(6);
+  await expect(slots.nth(0).locator('.gm-ball-name')).toHaveText(first!);
+  for (const slot of (await slots.all()).slice(1)) await expect(slot).toContainText('Fogo');
 
   await page.getByRole('button', { name: 'Abrir no Team Builder' }).click();
   await expect(page).toHaveURL(/\/teambuilder\/z/);

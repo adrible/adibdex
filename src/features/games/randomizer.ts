@@ -3,40 +3,38 @@ import { textToCode } from '@/lib/team-code';
 
 export const RANDOM_TEAM_SIZE = 6;
 
-const speciesOf = (pokemon: Pick<PokemonBasic, 'id' | 'baseId'>) => pokemon.baseId ?? pokemon.id;
+type Mon = Pick<PokemonBasic, 'id' | 'baseId'>;
+/** The six slots of the team; empty until something is drawn there. */
+export type Slots<T> = (T | null)[];
+
+const speciesOf = (pokemon: Mon) => pokemon.baseId ?? pokemon.id;
+
+export const emptySlots = <T>(): Slots<T> => Array.from({ length: RANDOM_TEAM_SIZE }, () => null);
 
 /**
- * A random team from the pool. Locked slots keep their Pokémon; the others are drawn again,
- * one per species (Vulpix and Alolan Vulpix never come together). With fewer than six species
- * in the pool, the team is as big as the pool allows.
+ * Draws a new Pokémon from the pool into each target slot, one species per team (Vulpix and
+ * Alolan Vulpix never come together). A redrawn slot gets someone else when the pool allows;
+ * a slot with nothing left to draw keeps what it had.
  */
-export function randomTeam<T extends Pick<PokemonBasic, 'id' | 'baseId'>>(
+export function drawSlots<T extends Mon>(
   pool: T[],
-  current: T[] = [],
-  locked: ReadonlySet<number> = new Set(),
+  slots: Slots<T>,
+  targets: number[],
   random: () => number = Math.random,
-): T[] {
-  const kept = current.filter((pokemon) => locked.has(pokemon.id)).slice(0, RANDOM_TEAM_SIZE);
-  const taken = new Set(kept.map(speciesOf));
-  const candidates = pool.filter((pokemon) => !taken.has(speciesOf(pokemon)));
-  const drawn: T[] = [];
-  // Partial Fisher–Yates: shuffle only as far as needed, skipping species already in the team.
-  for (let i = 0; i < candidates.length && kept.length + drawn.length < RANDOM_TEAM_SIZE; i++) {
-    const j = i + Math.floor(random() * (candidates.length - i));
-    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    const pick = candidates[i];
-    if (taken.has(speciesOf(pick))) continue;
-    taken.add(speciesOf(pick));
-    drawn.push(pick);
+): Slots<T> {
+  const next = [...slots];
+  const taken = new Set(
+    next.flatMap((pokemon, i) => (pokemon && !targets.includes(i) ? [speciesOf(pokemon)] : [])),
+  );
+  for (const i of targets) {
+    const current = next[i];
+    const free = pool.filter((p) => !taken.has(speciesOf(p)));
+    const fresh = current ? free.filter((p) => speciesOf(p) !== speciesOf(current)) : free;
+    const options = fresh.length ? fresh : free;
+    if (options.length) next[i] = options[Math.floor(random() * options.length)];
+    if (next[i]) taken.add(speciesOf(next[i]!));
   }
-  // Locked Pokémon stay in their slots; new ones fill the rest in order.
-  const team: T[] = [];
-  for (const pokemon of current) {
-    if (team.length === RANDOM_TEAM_SIZE) break;
-    if (locked.has(pokemon.id)) team.push(pokemon);
-    else if (drawn.length) team.push(drawn.shift()!);
-  }
-  return [...team, ...drawn].slice(0, RANDOM_TEAM_SIZE);
+  return next;
 }
 
 /** Same IDs as the casual Team Builder ("raichu-alola" → "raichualola"). */

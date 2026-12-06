@@ -6,7 +6,7 @@ import { monName, shinySpriteUrl, spriteUrl, type GameMon } from '@/features/gam
  * A tilted Poké Ball, as in the team link preview: red top, white bottom, the band rising to
  * the right. Soft colors (faded when the slot is empty) so the Pokémon on it stands out.
  */
-function Ball({ faded }: { faded: boolean }) {
+export function Ball({ faded }: { faded: boolean }) {
   return (
     <svg className="gm-ball" viewBox="-50 -50 100 100" aria-hidden="true">
       <g transform="rotate(-20)" opacity={faded ? 0.15 : 0.45}>

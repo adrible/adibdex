@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Lock, LockOpen, Shuffle, Users } from 'lucide-react';
+import { ArrowLeft, Dices, Eraser, Lock, LockOpen, Shuffle, Users } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { GameGuide } from '@/components/GameGuide';
-import { PokemonCard } from '@/components/PokemonCard';
+import { TypeBadge } from '@/components/TypeBadge';
+import { Ball } from '@/components/games/BallTeam';
 import { ActiveFilterChips, PokemonFilterButton } from '@/components/PokemonFilters';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { fetchCatalog } from '@/lib/pokeapi/catalog';
@@ -14,7 +15,13 @@ import { HIDDEN_VERSION_GROUPS, VERSION_GROUP_NAMES } from '@/lib/pokemon/consta
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { applyFilters } from '@/features/catalog/filtering';
 import { cloneFilters, filtersSchema, type FilterState } from '@/features/catalog/filter-state';
-import { RANDOM_TEAM_SIZE, randomTeam, teamBuilderCode } from '@/features/games/randomizer';
+import {
+  RANDOM_TEAM_SIZE,
+  drawSlots,
+  emptySlots,
+  teamBuilderCode,
+  type Slots,
+} from '@/features/games/randomizer';
 import './teambuilder.css';
 import './games.css';
 
@@ -22,11 +29,13 @@ const STORAGE_KEY = 'adibdex:randomizer';
 
 interface Saved {
   filters: FilterState;
-  team: number[];
+  /** Pokémon ID in each slot (0 = empty). */
+  slots: number[];
+  /** Locked slot numbers. */
   locked: number[];
 }
 
-/** The last team and filters, so coming back from a Pokémon page shows the same team. */
+/** The last team and rules, so coming back from a Pokémon page shows the same team. */
 function readSaved(): Saved | null {
   const raw = readSessionJson(STORAGE_KEY) as Partial<Saved> | null;
   if (!raw || typeof raw !== 'object') return null;
@@ -35,10 +44,16 @@ function readSaved(): Saved | null {
   const parsed = filtersSchema.safeParse(raw.filters ?? {});
   return {
     filters: cloneFilters(parsed.success ? parsed.data : undefined),
-    team: ids(raw.team).slice(0, RANDOM_TEAM_SIZE),
-    locked: ids(raw.locked),
+    slots: ids(raw.slots).slice(0, RANDOM_TEAM_SIZE),
+    locked: ids(raw.locked).filter((i) => i >= 0 && i < RANDOM_TEAM_SIZE),
   };
 }
+
+const displayName = (pokemon: PokemonBasic) =>
+  pokemon.name
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
 export default function RandomizerPage() {
   const navigate = useNavigate();
@@ -52,7 +67,7 @@ export default function RandomizerPage() {
   });
   const [saved] = useState(readSaved);
   const [filters, setFilters] = useState<FilterState>(() => saved?.filters ?? cloneFilters());
-  const [team, setTeam] = useState<PokemonBasic[]>([]);
+  const [slots, setSlots] = useState<Slots<PokemonBasic>>(emptySlots);
   const [locked, setLocked] = useState<Set<number>>(() => new Set(saved?.locked));
   const [opening, setOpening] = useState(false);
 
@@ -68,39 +83,35 @@ export default function RandomizerPage() {
       .map(([value, label]) => ({ value, label }));
   }, [all]);
 
-  // First draw once the data arrives: the saved team when there is one, a new one otherwise.
-  const started = useRef(false);
+  // The saved team comes back once the data arrives; nothing is drawn until asked.
   useEffect(() => {
-    if (!all || started.current) return;
-    started.current = true;
+    if (!all || !saved?.slots.length) return;
     const byId = new Map(all.map((p) => [p.id, p]));
-    const restored = (saved?.team ?? []).flatMap((id) => byId.get(id) ?? []);
-    setTeam(restored.length ? restored : randomTeam(pool));
-  }, [all, pool, saved]);
+    setSlots(emptySlots<PokemonBasic>().map((_, i) => byId.get(saved.slots[i]) ?? null));
+  }, [all, saved]);
 
   useEffect(() => {
     writeStorage(
       STORAGE_KEY,
       JSON.stringify({
         filters,
-        team: team.map((p) => p.id),
-        locked: team.filter((p) => locked.has(p.id)).map((p) => p.id),
+        slots: slots.map((p) => p?.id ?? 0),
+        locked: [...locked],
       }),
     );
-  }, [filters, team, locked]);
+  }, [filters, slots, locked]);
 
-  const shuffle = (from = pool) => setTeam((current) => randomTeam(from, current, locked));
-  const changeFilters = (next: FilterState) => {
-    setFilters(next);
-    // New criteria draw a new team right away (locked Pokémon stay).
-    if (all) shuffle(applyFilters(all, next));
-  };
-  const toggleLock = (id: number) =>
+  const team = slots.filter((p): p is PokemonBasic => p !== null);
+  const open = slots.flatMap((_, i) => (locked.has(i) ? [] : [i]));
+  const nextEmpty = slots.findIndex((p, i) => !p && !locked.has(i));
+  const draw = (targets: number[]) => setSlots((current) => drawSlots(pool, current, targets));
+  const toggleLock = (i: number) =>
     setLocked((current) => {
       const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
+      if (!next.delete(i)) next.add(i);
       return next;
     });
+  const clear = () => setSlots((current) => current.map((p, i) => (locked.has(i) ? p : null)));
   const openInTeamBuilder = async () => {
     setOpening(true);
     try {
@@ -109,8 +120,7 @@ export default function RandomizerPage() {
       setOpening(false);
     }
   };
-
-  const lockedCount = team.filter((p) => locked.has(p.id)).length;
+  const canDraw = !!all && pool.length > 0;
 
   return (
     <PokedexFrame>
@@ -128,38 +138,20 @@ export default function RandomizerPage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Sorteie um time de 6 Pokémon: sem critério nenhum ou com os mesmos filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais). Trave os que você quer manter e sorteie de novo o resto.',
-            'Draw a random team of 6 Pokémon: with no criteria at all or with the same filters as the Pokédex (type, region, game, stage, legendaries and more). Lock the ones you want to keep and redraw the rest.',
+            'Sorteie um time de 6 Pokémon: sem critério nenhum ou com os mesmos filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais). Sorteie o time inteiro ou um de cada vez, trocando as regras entre um e outro, e trave quem você quer manter.',
+            'Draw a random team of 6 Pokémon: with no criteria at all or with the same filters as the Pokédex (type, region, game, stage, legendaries and more). Draw the whole team or one at a time, changing the rules in between, and lock the ones you want to keep.',
           )}
         </p>
 
-        <div className="rd-toolbar">
+        <div className="rd-rules">
           <PokemonFilterButton
             filters={filters}
-            onChange={changeFilters}
+            onChange={setFilters}
             gameOptions={gameOptions}
             showSort={false}
           />
-          <button
-            type="button"
-            className="tb-button rd-shuffle"
-            onClick={() => shuffle()}
-            disabled={!all || !pool.length || lockedCount === RANDOM_TEAM_SIZE}
-          >
-            <Shuffle aria-hidden="true" />
-            {localized('Randomizar', 'Randomize')}
-          </button>
-          <button
-            type="button"
-            className="tb-button"
-            onClick={() => void openInTeamBuilder()}
-            disabled={!team.length || opening}
-          >
-            <Users aria-hidden="true" />
-            {localized('Abrir no Team Builder', 'Open in Team Builder')}
-          </button>
+          <ActiveFilterChips filters={filters} onChange={setFilters} />
         </div>
-        <ActiveFilterChips filters={filters} onChange={changeFilters} />
 
         {query.isError ? (
           <QueryErrorState onRetry={() => void query.refetch()} />
@@ -172,40 +164,118 @@ export default function RandomizerPage() {
             <p className="rd-count" role="status">
               {pool.length === 0
                 ? localized(
-                    'Nenhum Pokémon cumpre esses filtros. Tire algum para sortear.',
-                    'No Pokémon fits these filters. Remove one to draw a team.',
+                    'Nenhum Pokémon cumpre essas regras. Tire algum filtro para sortear.',
+                    'No Pokémon fits these rules. Remove a filter to draw.',
                   )
-                : pool.length < RANDOM_TEAM_SIZE
-                  ? localized(
-                      `Só ${pool.length} Pokémon cumprem esses filtros: o time fica menor.`,
-                      `Only ${pool.length} Pokémon fit these filters: the team is smaller.`,
-                    )
-                  : localized(
-                      `Sorteado entre ${pool.length.toLocaleString('pt-BR')} Pokémon.`,
-                      `Drawn from ${pool.length.toLocaleString('en-US')} Pokémon.`,
-                    )}
+                : localized(
+                    `${pool.length.toLocaleString('pt-BR')} Pokémon cumprem as regras.`,
+                    `${pool.length.toLocaleString('en-US')} Pokémon fit the rules.`,
+                  )}
             </p>
-            <ol className="rd-team" aria-label={localized('Time sorteado', 'Random team')}>
-              {team.map((pokemon) => {
-                const isLocked = locked.has(pokemon.id);
-                const name = pokemon.name.replace(/-/g, ' ');
+            <div className="rd-actions">
+              <button
+                type="button"
+                className="tb-button rd-main"
+                onClick={() => draw(open)}
+                disabled={!canDraw || !open.length}
+              >
+                <Shuffle aria-hidden="true" />
+                {localized('Randomizar', 'Randomize')}
+              </button>
+              <button
+                type="button"
+                className="tb-button"
+                onClick={() => draw([nextEmpty])}
+                disabled={!canDraw || nextEmpty === -1}
+              >
+                <Dices aria-hidden="true" />
+                {localized('Randomizar um', 'Randomize one')}
+              </button>
+              <button
+                type="button"
+                className="tb-button"
+                onClick={() => void openInTeamBuilder()}
+                disabled={!team.length || opening}
+              >
+                <Users aria-hidden="true" />
+                {localized('Abrir no Team Builder', 'Open in Team Builder')}
+              </button>
+              <button
+                type="button"
+                className="tb-button tb-button--quiet"
+                onClick={clear}
+                disabled={!slots.some((p, i) => p && !locked.has(i))}
+              >
+                <Eraser aria-hidden="true" />
+                {localized('Limpar', 'Clear')}
+              </button>
+            </div>
+
+            <ol
+              className="gm-ball-team rd-team"
+              aria-label={localized('Time sorteado', 'Random team')}
+            >
+              {slots.map((pokemon, i) => {
+                const isLocked = locked.has(i);
+                const name = pokemon ? displayName(pokemon) : '';
                 return (
-                  <li key={pokemon.id} className={isLocked ? 'is-locked' : undefined}>
-                    <PokemonCard pokemon={pokemon} originPath="/jogos/randomizer/" />
-                    <button
-                      type="button"
-                      className={`tb-button rd-lock${isLocked ? ' is-active' : ''}`}
-                      aria-pressed={isLocked}
-                      aria-label={
-                        isLocked
-                          ? localized(`Destravar ${name}`, `Unlock ${name}`)
-                          : localized(`Travar ${name}`, `Lock ${name}`)
-                      }
-                      onClick={() => toggleLock(pokemon.id)}
-                    >
-                      {isLocked ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
-                      {isLocked ? localized('Travado', 'Locked') : localized('Travar', 'Lock')}
-                    </button>
+                  <li
+                    key={pokemon ? pokemon.id : `empty-${i}`}
+                    className={`${pokemon ? 'is-filled' : ''}${isLocked ? ' is-locked' : ''}`}
+                  >
+                    {pokemon ? (
+                      <Link
+                        to={`/pokemon/${pokemon.id}/`}
+                        className="gm-ball-slot"
+                        state={{ origin: '/jogos/randomizer/' }}
+                        aria-label={name}
+                      >
+                        <Ball faded={false} />
+                        <img src={pokemon.sprite} alt="" />
+                      </Link>
+                    ) : (
+                      <span className="gm-ball-slot">
+                        <Ball faded />
+                        <span className="gm-ball-number" aria-hidden="true">
+                          {i + 1}
+                        </span>
+                      </span>
+                    )}
+                    {pokemon && (
+                      <>
+                        <span className="gm-ball-name">{name}</span>
+                        <span className="rd-types">
+                          {pokemon.types.map((type) => (
+                            <TypeBadge key={type} type={type} />
+                          ))}
+                        </span>
+                      </>
+                    )}
+                    <span className="rd-slot-actions">
+                      <button
+                        type="button"
+                        className="tb-icon-button"
+                        onClick={() => draw([i])}
+                        disabled={!canDraw || isLocked}
+                        aria-label={localized(`Randomizar o ${i + 1}º`, `Randomize slot ${i + 1}`)}
+                        title={localized('Randomizar este', 'Randomize this one')}
+                      >
+                        <Dices aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`tb-icon-button rd-lock${isLocked ? ' is-active' : ''}`}
+                        aria-pressed={isLocked}
+                        onClick={() => toggleLock(i)}
+                        disabled={!pokemon}
+                        aria-label={localized(`Travar o ${i + 1}º`, `Lock slot ${i + 1}`)}
+                        title={
+                          isLocked ? localized('Destravar', 'Unlock') : localized('Travar', 'Lock')
+                        }
+                      >
+                        {isLocked ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
+                      </button>
+                    </span>
                   </li>
                 );
               })}

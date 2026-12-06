@@ -27,7 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Cada jogo ganhou uma seção "Como jogar" com as regras e a pontuação, e o Team Builder, uma seção "Como usar".',
       'Ao voltar da ficha de um Pokémon (pelo botão Lista ou pelo voltar do navegador), a lista reabre na mesma página e na mesma altura, inclusive quando o toque vem logo depois de rolar.',
       'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
-      'Randomizer: sorteia um time de 6 Pokémon, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais); trave os que quiser manter e abra o time no Team Builder.',
+      'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -43,7 +43,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Each game now has a "How to play" section with its rules and scoring, and the Team Builder a "How to use" section.',
       'Coming back from a Pokémon page (with the List button or the browser back button) reopens the list on the same page and at the same height, even when the tap comes right after scrolling.',
       'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
-      'Randomizer: draws a team of 6 Pokémon, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more); lock the ones you want to keep and open the team in the Team Builder.',
+      'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder.',
     ],
   },
   {
