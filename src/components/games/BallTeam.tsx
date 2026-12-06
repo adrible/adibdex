@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react';
+import { TypeBadge } from '@/components/TypeBadge';
 import { localized } from '@/lib/language';
 import { monName, shinySpriteUrl, spriteUrl, type GameMon } from '@/features/games/data';
 
@@ -21,7 +22,10 @@ function Ball({ faded }: { faded: boolean }) {
   );
 }
 
-/** The team in Poké Balls; empty slots keep a faded ball with their number. */
+/**
+ * The team in Poké Balls; empty slots keep a faded ball with their number. Filled slots show
+ * the Pokémon's name and types, in small badges that fit the slot's width.
+ */
 export function BallTeam({
   team,
   size = 6,
@@ -56,7 +60,16 @@ export function BallTeam({
                 </span>
               )}
             </span>
-            {mon && <span className="gm-ball-name">{monName(mon)}</span>}
+            {mon && (
+              <>
+                <span className="gm-ball-name">{monName(mon)}</span>
+                <span className="gm-ball-types">
+                  {mon.types.map((t) => (
+                    <TypeBadge key={t} type={t} />
+                  ))}
+                </span>
+              </>
+            )}
           </li>
         );
       })}
