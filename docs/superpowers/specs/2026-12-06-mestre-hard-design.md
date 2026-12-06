@@ -97,8 +97,7 @@ no `CLAUDE.md`), então a qualidade da cutscene importa tanto quanto a regra.
   Hard"). O Normal continua todo aberto.
 - **Senha de progresso (pedido do Gabriel: um código universal simples):** cada região do Hard
   tem uma senha fixa, igual para todo mundo, mostrada quando ela é liberada: o nome de um
-  lendário dela (Johto `LUGIA`, Hoenn `RAYQUAZA`, Sinnoh `DIALGA`, Unova `ZEKROM`, Kalos
-  `XERNEAS`, Alola `SOLGALEO`, Galar `ZACIAN`, Paldea `KORAIDON`, Magnara `MEWTWO`). Um campo
+  Pokémon pouco óbvio dela (Johto `DUNSPARCE`, Hoenn `SPINDA`, Sinnoh `BRONZONG`, Unova `STUNFISK`, Kalos `KLEFKI`, Alola `PYUKUMUKU`, Galar `FALINKS`, Paldea `TINKATON`, Magnara `SMEARGLE`). Um campo
   "Tenho uma senha" no Hard aceita a senha (sem diferenciar maiúsculas) e libera aquela região
   e todas as anteriores. Serve para recuperar o progresso em outro aparelho ou depois de limpar
   o navegador; o repositório é público, então as senhas não são segredo, e tudo bem num jogo

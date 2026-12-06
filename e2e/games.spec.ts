@@ -124,7 +124,7 @@ test('Mestre Pokémon Hard: regions unlock one by one, also by password', async 
   await password.fill('xyz');
   await page.getByRole('button', { name: 'Usar senha' }).click();
   await expect(page.getByRole('status')).toContainText('Senha não reconhecida');
-  await password.fill(' lugia ');
+  await password.fill(' dunsparce ');
   await page.getByRole('button', { name: 'Usar senha' }).click();
   await expect(page.getByRole('status')).toContainText('Johto liberada');
   await expect(johto).toBeEnabled();

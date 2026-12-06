@@ -4,7 +4,7 @@ import type { CareerRegion } from './career-data';
 /*
  * Mestre Pokémon HARD opens one region at a time: becoming Pokémon Master in one opens the
  * next, and Magnara only after all nine. Progress stays on the device; each region has a simple
- * password, the same for everyone (a legendary of it), to bring it back on another device.
+ * password, the same for everyone (a Pokémon of it), to bring it back on another device.
  */
 
 export const HARD_ORDER: CareerRegion[] = [
@@ -21,15 +21,15 @@ export const HARD_ORDER: CareerRegion[] = [
 ];
 
 export const HARD_PASSWORDS: Partial<Record<CareerRegion, string>> = {
-  johto: 'LUGIA',
-  hoenn: 'RAYQUAZA',
-  sinnoh: 'DIALGA',
-  unova: 'ZEKROM',
-  kalos: 'XERNEAS',
-  alola: 'SOLGALEO',
-  galar: 'ZACIAN',
-  paldea: 'KORAIDON',
-  nacional: 'MEWTWO',
+  johto: 'DUNSPARCE',
+  hoenn: 'SPINDA',
+  sinnoh: 'BRONZONG',
+  unova: 'STUNFISK',
+  kalos: 'KLEFKI',
+  alola: 'PYUKUMUKU',
+  galar: 'FALINKS',
+  paldea: 'TINKATON',
+  nacional: 'SMEARGLE',
 };
 
 export const HARD_KEY = 'mestre:hard:liberadas';
