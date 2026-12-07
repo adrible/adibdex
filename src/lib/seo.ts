@@ -1,6 +1,7 @@
 import { GENERATIONS } from '@/lib/pokemon/constants';
 import { getSiteLanguage, localized } from '@/lib/language';
 import { pokemonSearchDescription } from '@/lib/pokemon-search';
+import { LINK_PREVIEW, previewImageFor } from '@/lib/link-preview';
 import { INFO_PAGES, INFO_PATHS, type InfoPageId } from '@/lib/site-info';
 
 export const SITE_URL = 'https://adibdex.com';
@@ -190,29 +191,40 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
   } else if (path !== '/') indexable = false;
   const imageId = pokemonMatch ? pokemonMatch[1] : path === '/mega' ? '6' : '25';
   const image = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${imageId}.png`;
+  // A shared link of the home page shows the latest big feature (see src/lib/link-preview.ts);
+  // search results keep the site's own title and description.
+  const home = path === '/';
+  const preview = previewImageFor(path);
   return {
     title,
     description,
     canonical: `${SITE_URL}${canonicalPath === '/' ? '/' : `${canonicalPath}/`}`,
     indexable,
     image,
+    shareTitle: home ? localized(LINK_PREVIEW.title, LINK_PREVIEW.titleEn) : title,
+    shareDescription: home
+      ? localized(LINK_PREVIEW.description, LINK_PREVIEW.descriptionEn)
+      : description,
+    shareImage: pokemonMatch || path === '/mega' ? image : preview.image,
+    shareImageAlt: pokemonMatch || path === '/mega' ? title : preview.alt,
   };
 }
 
 export function applyPageMetadata(metadata: ReturnType<typeof getPageMetadata>) {
   const { title, description, canonical, indexable, image } = metadata;
+  const { shareTitle, shareDescription, shareImage, shareImageAlt } = metadata;
   document.title = title;
   for (const [attribute, key, content] of [
     ['name', 'description', description],
     ['name', 'robots', indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'],
-    ['property', 'og:title', title],
-    ['property', 'og:description', description],
+    ['property', 'og:title', shareTitle],
+    ['property', 'og:description', shareDescription],
     ['property', 'og:url', canonical],
-    ['property', 'og:image', image],
-    ['property', 'og:image:alt', title],
-    ['name', 'twitter:image', image],
-    ['name', 'twitter:title', title],
-    ['name', 'twitter:description', description],
+    ['property', 'og:image', shareImage],
+    ['property', 'og:image:alt', shareImageAlt],
+    ['name', 'twitter:image', shareImage],
+    ['name', 'twitter:title', shareTitle],
+    ['name', 'twitter:description', shareDescription],
   ]) {
     let meta = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
     if (!meta) {

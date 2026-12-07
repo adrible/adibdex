@@ -2,6 +2,7 @@
 // description instead of the home page's (the app sets the same ones, see src/lib/seo.ts), and the
 // game's guide as the page's content before JavaScript (see src/lib/guides.ts).
 import { renderGuideHtml } from '../../src/lib/guides';
+import { previewImageFor } from '../../src/lib/link-preview';
 
 const PAGES = {
   '': [
@@ -55,6 +56,8 @@ export async function onRequestGet({ request, params, env }) {
   if (!meta || !known) return new Response(page.body, { status: 404, headers: page.headers });
   const [title, description] = meta;
   const path = game ? `/jogos/${game}/` : '/jogos/';
+  // The page comes from the home page, whose picture is the latest feature's: set this page's own.
+  const preview = previewImageFor(path.slice(0, -1));
   const content = (value) => ({
     element(element) {
       element.setAttribute('content', value);
@@ -72,6 +75,9 @@ export async function onRequestGet({ request, params, env }) {
     .on('meta[property="og:description"]', content(description))
     .on('meta[name="twitter:description"]', content(description))
     .on('meta[property="og:url"]', content(`${url.origin}${path}`))
+    .on('meta[property="og:image"]', content(preview.image))
+    .on('meta[name="twitter:image"]', content(preview.image))
+    .on('meta[property="og:image:alt"]', content(preview.alt))
     .on('link[rel="canonical"]', {
       element(element) {
         element.setAttribute('href', `${url.origin}${path}`);
