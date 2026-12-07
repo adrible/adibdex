@@ -112,17 +112,26 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
 test('Mestre Pokémon: coming back in the middle of a journey shows the game at the top', async ({
   page,
 }) => {
+  const top = () =>
+    page.locator('.gm-page').evaluate((el) => Math.round(el.getBoundingClientRect().top));
   await page.goto('/jogos/mestre-pokemon');
   await page.getByRole('button', { name: 'Desafio do dia' }).click();
   await page.locator('.gm-offer').first().click();
   await page.goto('/jogos');
   await page.getByRole('link', { name: /^Mestre Pokémon/ }).click();
   await expect(page.locator('.gm-offer').first()).toBeVisible();
-  await expect
-    .poll(() =>
-      page.locator('.gm-page').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
-    )
-    .toBeLessThanOrEqual(8);
+  await expect.poll(top).toBeLessThanOrEqual(8);
+
+  // In the middle of the battles too: the screen no longer follows them down.
+  for (let round = 1; round < 6; round++) await page.locator('.gm-offer').first().click();
+  await page.getByRole('button', { name: 'Partir para a jornada' }).click();
+  await expect(page.locator('.gm-battle').nth(1)).toBeVisible();
+  await page.goto('/jogos');
+  await page.getByRole('link', { name: /^Mestre Pokémon/ }).click();
+  await expect.poll(top).toBeGreaterThanOrEqual(0);
+  await page.waitForTimeout(3000);
+  expect(await top()).toBeGreaterThanOrEqual(0);
+  expect(await top()).toBeLessThanOrEqual(8);
 });
 
 test('Mestre Pokémon Hard: regions unlock one by one, also by password', async ({ page }) => {

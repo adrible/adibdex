@@ -758,10 +758,12 @@ export default function CareerPage() {
     return () => window.clearTimeout(timer);
   }, [run?.started, shown, battles.length, speed, auto]);
 
-  // The newest battle scrolls into view, so the screen follows the journey.
+  // The newest battle scrolls into view, so the screen follows the journey; not after coming
+  // back to the page in the middle of one, which stays at the top.
   const journeyRef = useRef<HTMLOListElement>(null);
+  const following = useRef(!current?.run.started);
   useEffect(() => {
-    if (shown < 2 || shown > battles.length) return;
+    if (!following.current || shown < 2 || shown > battles.length) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     journeyRef.current?.lastElementChild?.scrollIntoView?.({
       behavior: reduced ? 'auto' : 'smooth',
@@ -821,6 +823,7 @@ export default function CareerPage() {
     if (madness ? !madnessOpen : mode === 'hard' && !isHardOpen(region)) return;
     saveState(START_SCROLL_KEY, window.scrollY);
     setEntering(true);
+    following.current = true;
     const saved = daily ? loadState<Run>(runKey(day, region, mode, madness)) : null;
     if (saved) {
       // Today's challenge goes on where it stopped; a journey already seen shows up whole.
@@ -1255,6 +1258,7 @@ export default function CareerPage() {
                 type="button"
                 className="tb-button"
                 onClick={() => {
+                  following.current = true;
                   setShown(0);
                   setRun({ ...run, started: true });
                 }}
@@ -1275,7 +1279,10 @@ export default function CareerPage() {
                   <button
                     type="button"
                     className="tb-button"
-                    onClick={() => setShown((n) => n + 1)}
+                    onClick={() => {
+                      following.current = true;
+                      setShown((n) => n + 1);
+                    }}
                   >
                     <Play aria-hidden="true" />
                     {localized('Próxima batalha', 'Next battle')}
