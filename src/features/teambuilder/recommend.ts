@@ -1,7 +1,7 @@
 import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
-import { canLearn, type TbDex, type TbMove, type TbPokemon } from './data';
+import { canLearn, type TbDex, type TbMove, type TbPokemon, type TbUsage } from './data';
 import { effectiveness, offensiveCoverage } from './analysis';
-import { battleForm, type Team, type TeamMember } from './team';
+import { battleForm, memberFromPick, type Team, type TeamMember } from './team';
 
 /*
  * Casual recommendations: no ladder data exists for the regular games, so moves and items
@@ -362,4 +362,50 @@ export function suggestSpreads(
     label: ['Resistente (PS e defesas)', 'Bulky (HP and defenses)'],
   });
   return tips;
+}
+
+/**
+ * A team that arrived with species only (from the Randomizer) gets a starting set for each
+ * member: the most used set in Champions, or else the fitting nature and the suggested moves,
+ * all legal in the team's game. Members that already have moves stay as they are.
+ */
+export function fillTeam(dex: TbDex, team: Team, usage: TbUsage | null | undefined): Team {
+  const competitive = team.mode === 'competitive';
+  const members: TeamMember[] = [...team.members];
+  const items = new Set(members.flatMap((m) => (m.item ? [m.item] : [])));
+  members.forEach((member, i) => {
+    const pokemon = dex.byId.get(member.species);
+    if (!pokemon || member.moves.length) return;
+    if (competitive) {
+      const set = memberFromPick(dex, pokemon, usage?.pokemon[pokemon.id], items);
+      if (set.item) items.add(set.item);
+      members[i] = set;
+      // Rarely used on the ladder: no set to copy, so it gets the suggestions below.
+      if (set.moves.length) return;
+    }
+    const next = { ...members[i] };
+    if (!dex.noNatures) next.nature = suggestNature(pokemon);
+    members[i] = next;
+    // Each member's moves count the coverage of the ones already filled.
+    next.moves = suggestMoves(dex, { ...team, members }, i)
+      .slice(0, 4)
+      .map((tip) => tip.id);
+  });
+  return { ...team, members };
+}
+
+/** Four different moves drawn from all it can learn in the game. */
+export function randomMoves(
+  dex: TbDex,
+  pokemon: TbPokemon,
+  random: () => number = Math.random,
+): string[] {
+  const options = [...new Set([...pokemon.moves, ...Object.keys(pokemon.prevoMoves ?? {})])].filter(
+    (id) => dex.moves[id] && id !== 'struggle',
+  );
+  const picked: string[] = [];
+  while (picked.length < 4 && options.length) {
+    picked.push(...options.splice(Math.floor(random() * options.length), 1));
+  }
+  return picked;
 }

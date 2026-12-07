@@ -14,11 +14,13 @@ import { readSessionJson, writeStorage } from '@/lib/session-storage';
 import { HIDDEN_VERSION_GROUPS, VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { applyFilters } from '@/features/catalog/filtering';
+import { useGameDex } from '@/features/teambuilder/data';
 import { cloneFilters, filtersSchema, type FilterState } from '@/features/catalog/filter-state';
 import {
   RANDOM_TEAM_SIZE,
   drawSlots,
   emptySlots,
+  poolInGame,
   teamBuilderCode,
   type Slots,
 } from '@/features/games/randomizer';
@@ -72,7 +74,15 @@ export default function RandomizerPage() {
   const [opening, setOpening] = useState(false);
 
   const all = query.data;
-  const pool = useMemo(() => (all ? applyFilters(all, filters) : []), [all, filters]);
+  // With a game, the pool is what the Team Builder accepts there, so the team opens whole.
+  const game = useGameDex(filters.game);
+  const waitingGame = !!filters.game && !game.dex;
+  const pool = useMemo(() => {
+    if (!all) return [];
+    const filtered = applyFilters(all, filters);
+    if (!filters.game) return filtered;
+    return game.dex ? poolInGame(filtered, game.dex) : [];
+  }, [all, filters, game.dex]);
   const gameOptions = useMemo(() => {
     const available = new Set<string>();
     for (const pokemon of all ?? [])
@@ -102,6 +112,9 @@ export default function RandomizerPage() {
   }, [filters, slots, locked]);
 
   const team = slots.filter((p): p is PokemonBasic => p !== null);
+  // A team drawn under other rules may not fit the game now chosen: then it opens for any game.
+  const fitsGame = !!game.dex && poolInGame(team, game.dex).length === team.length;
+  const openGame = fitsGame ? filters.game : '';
   const open = slots.flatMap((_, i) => (locked.has(i) ? [] : [i]));
   const nextEmpty = slots.findIndex((p, i) => !p && !locked.has(i));
   const draw = (targets: number[]) => setSlots((current) => drawSlots(pool, current, targets));
@@ -115,7 +128,9 @@ export default function RandomizerPage() {
   const openInTeamBuilder = async () => {
     setOpening(true);
     try {
-      navigate(`/teambuilder/${await teamBuilderCode(team)}/`);
+      const code = await teamBuilderCode(team, openGame, game.dex);
+      // The builder fills in natures and moves for the game, since the link has species only.
+      navigate(`/teambuilder/${code}/`, { state: { fill: true } });
     } finally {
       setOpening(false);
     }
@@ -153,9 +168,14 @@ export default function RandomizerPage() {
           <ActiveFilterChips filters={filters} onChange={setFilters} />
         </div>
 
-        {query.isError ? (
-          <QueryErrorState onRetry={() => void query.refetch()} />
-        ) : !all ? (
+        {query.isError || game.isError ? (
+          <QueryErrorState
+            onRetry={() => {
+              void query.refetch();
+              game.refetch();
+            }}
+          />
+        ) : !all || waitingGame ? (
           <p className="tb-note" aria-busy="true">
             {localized('Carregando…', 'Loading…')}
           </p>
@@ -210,6 +230,14 @@ export default function RandomizerPage() {
                 {localized('Limpar', 'Clear')}
               </button>
             </div>
+            {filters.game && game.dex && team.length > 0 && !fitsGame && (
+              <p className="rd-count">
+                {localized(
+                  `Nem todo o time existe em ${VERSION_GROUP_NAMES[filters.game]}: o Team Builder abre para qualquer jogo.`,
+                  `Not the whole team exists in ${VERSION_GROUP_NAMES[filters.game]}: the Team Builder opens for any game.`,
+                )}
+              </p>
+            )}
 
             <ol
               className="gm-ball-team rd-team"

@@ -31,7 +31,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Ao voltar da ficha de um Pokémon (pelo botão Lista ou pelo voltar do navegador), a lista reabre na mesma página e na mesma altura, inclusive quando o toque vem logo depois de rolar. Já a ficha sempre abre no topo da página.',
       'Sudomon e Tic Poke Toe: Megas, formas Primais e Gigantamax também valem como resposta, com os tipos próprios; condições novas de evolução (evoluiu por pedra, troca, amizade ou item, ainda evolui, evolução ramificada); blocos de condição maiores, com o que cada um pede e a regra completa. Farfetch’d, Mr. Mime, Corsola, Qwilfish e Linoone deixaram de contar como Pokémon que evoluem, já que só as formas regionais deles evoluem.',
       'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
-      'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder.',
+      'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder, que abre no jogo do filtro (Champions no modo competitivo) com natureza e golpes sugeridos para cada Pokémon. Com um jogo escolhido, o sorteio usa só os Pokémon que dá para ter nele.',
+      'Team Builder: botão Golpes aleatórios, que sorteia 4 golpes entre os que o Pokémon aprende no jogo do time.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -51,7 +52,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Coming back from a Pokémon page (with the List button or the browser back button) reopens the list on the same page and at the same height, even when the tap comes right after scrolling. The Pokémon page itself always opens at the top.',
       'Sudomon and Tic Poke Toe: Megas, Primal forms and Gigantamax also count as answers, with their own types; new evolution conditions (evolved by stone, trade, friendship or item, not fully evolved, branched evolution); bigger condition blocks showing what each one asks for and the full rule. Farfetch’d, Mr. Mime, Corsola, Qwilfish and Linoone no longer count as evolving, since only their regional forms evolve.',
       'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
-      'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder.',
+      'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder, which opens in the filter’s game (Champions in competitive mode) with a suggested nature and moves for each Pokémon. With a game chosen, the draw only uses Pokémon you can get in it.',
+      'Team Builder: Random moves button, which draws 4 moves among the ones the Pokémon learns in the team’s game.',
     ],
   },
   {

@@ -19,7 +19,14 @@ import {
   validate,
 } from './analysis';
 import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
-import { suggestItems, suggestMoves, suggestNature, suggestSpreads } from './recommend';
+import {
+  fillTeam,
+  randomMoves,
+  suggestItems,
+  suggestMoves,
+  suggestNature,
+  suggestSpreads,
+} from './recommend';
 import { teamVerdict } from './verdict';
 import { decodeTeam, encodeTeam, moveTeam, teamToText, textToTeam } from './share';
 
@@ -321,5 +328,54 @@ describe('casual mode', () => {
     expect(moved.mode).toBe('competitive');
     expect(moved.members[0].species).toBe('garchomp');
     expect(moved.members[0].moves).toEqual(['earthquake']);
+  });
+
+  it('fills a team from the Randomizer with sets legal in its game', () => {
+    const species = ['charizard', 'gengar', 'snorlax'];
+    const bare = (game: string, d: typeof sv): Team => ({
+      mode: 'casual',
+      format: 'vgc',
+      game,
+      members: species.map((id) => newMember(d.byId.get(id)!)),
+    });
+    const filled = fillTeam(sv, bare('scarlet-violet', sv), null);
+    for (const member of filled.members) {
+      const pokemon = sv.byId.get(member.species)!;
+      expect(member.moves).toHaveLength(4);
+      expect(
+        member.moves.every((id) => pokemon.moves.includes(id) || pokemon.prevoMoves?.[id]),
+      ).toBe(true);
+      expect(member.nature).toBe(suggestNature(pokemon));
+    }
+    // Red/Blue: moves of that game only, and no natures.
+    const old = fillTeam(rb, bare('red-blue', rb), null);
+    expect(old.members.every((m) => m.moves.length > 0 && m.nature === 'serious')).toBe(true);
+    expect(old.members.flatMap((m) => m.moves).every((id) => rb.moves[id])).toBe(true);
+    // Members that already have moves are kept.
+    const kept = bare('scarlet-violet', sv);
+    kept.members[0].moves = ['flamethrower'];
+    expect(fillTeam(sv, kept, null).members[0].moves).toEqual(['flamethrower']);
+    // Champions: the most used set, with no repeated items.
+    const champs = fillTeam(
+      dex,
+      { ...COMPETITIVE, members: ['incineroar', 'garchomp'].map((id) => newMember(get(id))) },
+      usage,
+    );
+    expect(champs.members[0].moves).toHaveLength(4);
+    expect(champs.members[0].item).not.toBe(champs.members[1].item);
+    // Off the ladder: suggested nature and moves instead of an empty set.
+    const rare = dex.pickable.find((p) => !usage.pokemon[p.id])!;
+    const [alone] = fillTeam(dex, { ...COMPETITIVE, members: [newMember(rare)] }, usage).members;
+    expect(alone.moves).toHaveLength(4);
+    expect(alone.nature).toBe(suggestNature(rare));
+  });
+
+  it('draws four different moves it can learn in the game', () => {
+    const gengar = rb.byId.get('gengar')!;
+    for (let i = 0; i < 20; i++) {
+      const moves = randomMoves(rb, gengar);
+      expect(new Set(moves).size).toBe(4);
+      expect(moves.every((id) => gengar.moves.includes(id) || gengar.prevoMoves?.[id])).toBe(true);
+    }
   });
 });

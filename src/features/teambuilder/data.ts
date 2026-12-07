@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCatalog } from '@/lib/pokeapi/catalog';
 import { HIDDEN_VERSION_GROUPS } from '@/lib/pokemon/constants';
@@ -360,5 +361,27 @@ export function useCasualSources(enabled: boolean) {
       void casual.refetch();
       void catalog.refetch();
     },
+  };
+}
+
+/**
+ * The Team Builder data for one game, the same the builder will open with: Champions is the
+ * competitive data, any other game the casual one. Nothing is loaded without a game.
+ */
+export function useGameDex(game: string) {
+  const champions = game === 'champions';
+  const competitive = useTeamBuilderData(champions);
+  const sources = useCasualSources(!!game && !champions);
+  const casual = useMemo(
+    () =>
+      game && !champions && sources.catalog && sources.casual
+        ? casualDex(sources.catalog, sources.casual, game)
+        : undefined,
+    [game, champions, sources.catalog, sources.casual],
+  );
+  return {
+    dex: champions ? competitive.data : casual,
+    isError: champions ? competitive.isError : !!game && sources.isError,
+    refetch: champions ? () => void competitive.refetch() : sources.refetch,
   };
 }

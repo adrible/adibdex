@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Trash2 } from 'lucide-react';
+import { Dices, Sparkles, Trash2 } from 'lucide-react';
 import { localized } from '@/lib/language';
 import {
   spriteFor,
@@ -23,6 +23,7 @@ import { TypeBadge } from '@/components/TypeBadge';
 import {
   statProfile,
   suggestNature,
+  randomMoves,
   suggestSpreads,
   type ItemTip,
   type MoveTip,
@@ -173,6 +174,18 @@ export function MemberEditor({
               {localized('Set mais usado', 'Most used set')}
             </button>
           )}
+          <button
+            type="button"
+            className="tb-button"
+            onClick={() => update({ moves: randomMoves(dex, pokemon) })}
+            title={localized(
+              'Sorteia 4 golpes entre os que ele aprende neste jogo',
+              'Draws 4 moves among the ones it learns in this game',
+            )}
+          >
+            <Dices aria-hidden="true" />
+            {localized('Golpes aleatórios', 'Random moves')}
+          </button>
           <button type="button" className="tb-button tb-button--quiet" onClick={onRemove}>
             <Trash2 aria-hidden="true" />
             {localized('Remover', 'Remove')}
