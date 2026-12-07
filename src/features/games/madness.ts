@@ -153,6 +153,19 @@ export function madnessRate(data: GamesIndex, runs: number) {
 /** Madness opens by beating Arceus (on this device) or with its password. */
 export const MADNESS_KEY = 'mestre:madness:liberado';
 export const MADNESS_PASSWORD = 'ARCEUS';
-export const isMadnessOpen = () => loadState<boolean>(MADNESS_KEY) === true;
+/** Open, or Arceus was beaten on this device before Madness existed (its result is kept). */
+export function isMadnessOpen() {
+  if (loadState<boolean>(MADNESS_KEY) === true) return true;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('adibdex-games:mestre:arceus:') && localStorage.getItem(key) === 'true')
+        return true;
+    }
+  } catch {
+    // Storage blocked: only the password opens it.
+  }
+  return false;
+}
 export const openMadness = () => saveState(MADNESS_KEY, true);
 export const isMadnessPassword = (text: string) => normalizePassword(text) === MADNESS_PASSWORD;

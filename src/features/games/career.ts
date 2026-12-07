@@ -344,20 +344,20 @@ export function leagueFor(region: CareerRegion, seed: string): League {
 
 /**
  * Hard fine-tuning per region, from simulations (always picking the strongest offer, no
- * rerolls): about 6% of drafts become Pokémon Master in each region; in Magnara about 3% beat
+ * rerolls): about 10% of drafts become Pokémon Master in each region; in Magnara about 5% beat
  * Blue.
  */
 export const HARD_TUNING: Partial<Record<CareerRegion, number>> = {
-  kanto: 1.005,
-  johto: 1.027,
-  hoenn: 1.002,
-  sinnoh: 1.002,
-  unova: 0.892,
-  kalos: 0.93,
-  alola: 1.005,
-  galar: 0.986,
-  paldea: 0.973,
-  nacional: 0.98,
+  kanto: 0.974,
+  johto: 1.009,
+  hoenn: 0.976,
+  sinnoh: 0.967,
+  unova: 0.868,
+  kalos: 0.91,
+  alola: 0.974,
+  galar: 0.961,
+  paldea: 0.948,
+  nacional: 0.969,
 };
 const hardScale = (region: CareerRegion, mode: Mode) =>
   mode === 'hard' ? (HARD_TUNING[region] ?? 1) : 1;
@@ -520,7 +520,7 @@ export function simulationRates(
 /** Arceus, the secret last battle of Magnara in Hard: you and Red together against it. */
 export const ARCEUS = 493;
 /** How hard Arceus hits and how much it takes, tuned so that it stays rare. */
-export const ARCEUS_POWER = 0.41;
+export const ARCEUS_POWER = 0.39;
 export const ARCEUS_BULK = 1.5;
 
 export interface ArceusTurn {

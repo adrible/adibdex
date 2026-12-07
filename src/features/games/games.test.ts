@@ -41,6 +41,7 @@ import {
 } from './hard-progress';
 import {
   MADNESS_TRAINERS,
+  isMadnessOpen,
   isMadnessPassword,
   madnessBracket,
   madnessOffers,
@@ -558,12 +559,12 @@ describe('Mestre Pokémon type choices', () => {
     );
   });
 
-  it('keeps Normal about as hard as before and Hard much harder', () => {
+  it('keeps Normal about as hard as before and Hard clearly harder', () => {
     const normal = simulationRates(data, 'kanto', 300);
     const hard = simulationRates(data, 'kanto', 300, 'hard');
     expect(normal.champion).toBeGreaterThan(0.1);
     expect(normal.champion).toBeLessThan(0.32);
-    expect(hard.champion).toBeLessThan(0.12);
+    expect(hard.champion).toBeLessThan(0.17);
     expect(hard.champion).toBeLessThan(normal.champion);
   }, 60000);
 });
@@ -766,6 +767,16 @@ describe('Mestre Pokémon Madness', () => {
     expect(rate).toBeGreaterThan(0.04);
     expect(rate).toBeLessThan(0.18);
   }, 60000);
+
+  it('counts an Arceus win from before Madness existed', () => {
+    localStorage.clear();
+    expect(isMadnessOpen()).toBe(false);
+    localStorage.setItem('adibdex-games:mestre:arceus:hard:x', 'false');
+    expect(isMadnessOpen()).toBe(false);
+    localStorage.setItem('adibdex-games:mestre:arceus:hard:y', 'true');
+    expect(isMadnessOpen()).toBe(true);
+    localStorage.clear();
+  });
 
   it('opens with its password', () => {
     expect(isMadnessPassword(' Arceus ')).toBe(true);
