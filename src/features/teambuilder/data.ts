@@ -202,7 +202,7 @@ export interface CatalogPokemon {
   id: number;
   baseId?: number;
   name: string;
-  category: 'base' | 'regional' | 'mega' | 'gmax';
+  category: 'base' | 'regional' | 'mega' | 'gmax' | 'form';
   types: string[];
   abilities: { name: string; isHidden: boolean }[];
   moves: string[];

@@ -68,6 +68,7 @@ const FORM_LABELS = {
   regional: 'Forma regional',
   mega: 'Mega/Primal',
   gmax: 'Gigantamax',
+  form: 'Forma alternativa',
 };
 const CLASSIFICATIONS = [
   [STARTER_IDS, 'Inicial'],

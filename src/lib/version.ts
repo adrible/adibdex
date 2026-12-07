@@ -32,6 +32,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Sudomon e Tic Poke Toe: Megas, formas Primais e Gigantamax também valem como resposta, com os tipos próprios; condições novas de evolução (evoluiu por pedra, troca, amizade ou item, ainda evolui, evolução ramificada); blocos de condição maiores, com o que cada um pede e a regra completa. Farfetch’d, Mr. Mime, Corsola, Qwilfish e Linoone deixaram de contar como Pokémon que evoluem, já que só as formas regionais deles evoluem.',
       'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
       'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder.',
+      'Formas alternativas, como Rotom Calor, Giratina Origem e Urshifu Golpe Fluido, ganharam ficha própria, que também abre direto pelo link e aparece na busca da tela inicial.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -52,6 +53,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Sudomon and Tic Poke Toe: Megas, Primal forms and Gigantamax also count as answers, with their own types; new evolution conditions (evolved by stone, trade, friendship or item, not fully evolved, branched evolution); bigger condition blocks showing what each one asks for and the full rule. Farfetch’d, Mr. Mime, Corsola, Qwilfish and Linoone no longer count as evolving, since only their regional forms evolve.',
       'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
       'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder.',
+      'Alternate forms, such as Heat Rotom, Origin Forme Giratina and Rapid Strike Urshifu, now have their own page, which also opens straight from a link and shows up in the home search.',
     ],
   },
   {
