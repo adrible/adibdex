@@ -8,7 +8,7 @@ export const catalogEntrySchema = z.object({
   id: z.number().int().positive(),
   baseId: z.number().int().min(1).max(NATIONAL_POKEDEX_SIZE),
   name: z.string().min(1),
-  category: z.enum(['base', 'regional', 'mega', 'gmax']),
+  category: z.enum(['base', 'regional', 'mega', 'gmax', 'form']),
   types: z.array(z.string().min(1)).min(1).max(2),
   abilities: z.array(z.object({ name: z.string().min(1), isHidden: z.boolean() })).max(4),
   moves: z.array(z.string().min(1)).default([]),

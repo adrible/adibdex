@@ -166,7 +166,11 @@ for (const p of pokemon) {
           ? 'mega'
           : p.identifier.includes('-gmax') && baseId <= NATIONAL_POKEDEX_SIZE
             ? 'gmax'
-            : null;
+            : // Other alternate forms (Rotom Heat, Giratina Origin...): the record links to them,
+              // so they need their own page, but they stay out of the lists.
+              p.is_default !== '1' && !p.identifier.includes('-totem')
+              ? 'form'
+              : null;
   if (!category) continue;
   const s = statMap.get(p.id);
   const entryTypes = (typeMap.get(p.id) || [])
@@ -193,9 +197,9 @@ for (const p of pokemon) {
     moveGames: [...(moveMap.get(p.id) || [])]
       .sort()
       .map((name) => gameSetId(moveGameMap.get(p.id).get(name))),
-    // Regional forms never Mega Evolve or Gigantamax (Alolan Raichu has no Mega).
-    hasMega: category !== 'regional' && megaSpecies.has(baseId),
-    hasGmax: category !== 'regional' && gmaxSpecies.has(baseId),
+    // Regional and other alternate forms never Mega Evolve or Gigantamax (Alolan Raichu has no Mega).
+    hasMega: category !== 'regional' && category !== 'form' && megaSpecies.has(baseId),
+    hasGmax: category !== 'regional' && category !== 'form' && gmaxSpecies.has(baseId),
     stats: { hp: s[1], attack: s[2], defense: s[3], spAtk: s[4], spDef: s[5], speed: s[6] },
     height: Number(p.height),
     weight: Number(p.weight),
