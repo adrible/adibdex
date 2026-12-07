@@ -16,33 +16,31 @@ export async function onRequestGet({ request, env }) {
       element.setAttribute('content', value);
     },
   });
-  return (
-    new HTMLRewriter()
-      .on('title', {
-        element(element) {
-          element.setInnerContent(TITLE);
-        },
-      })
-      .on('meta[name="description"]', content(DESCRIPTION))
-      .on('meta[property="og:title"]', content(TITLE))
-      .on('meta[name="twitter:title"]', content(TITLE))
-      .on('meta[property="og:description"]', content(DESCRIPTION))
-      .on('meta[name="twitter:description"]', content(DESCRIPTION))
-      .on('meta[property="og:url"]', content(`${url.origin}/teambuilder/`))
-      // The page comes from the home page, whose picture is the latest feature's.
-      .on('meta[property="og:image"]', content(DEFAULT_PREVIEW_IMAGE))
-      .on('meta[name="twitter:image"]', content(DEFAULT_PREVIEW_IMAGE))
-      .on('meta[property="og:image:alt"]', content(DEFAULT_PREVIEW_IMAGE_ALT))
-      .on('link[rel="canonical"]', {
-        element(element) {
-          element.setAttribute('href', `${url.origin}/teambuilder/`);
-        },
-      })
-      .on('div#root', {
-        element(element) {
-          element.setInnerContent(renderGuideHtml('teambuilder', DESCRIPTION), { html: true });
-        },
-      })
-      .transform(page)
-  );
+  // The page comes from the home page, whose picture is the latest feature's: set its own.
+  return new HTMLRewriter()
+    .on('title', {
+      element(element) {
+        element.setInnerContent(TITLE);
+      },
+    })
+    .on('meta[name="description"]', content(DESCRIPTION))
+    .on('meta[property="og:title"]', content(TITLE))
+    .on('meta[name="twitter:title"]', content(TITLE))
+    .on('meta[property="og:description"]', content(DESCRIPTION))
+    .on('meta[name="twitter:description"]', content(DESCRIPTION))
+    .on('meta[property="og:url"]', content(`${url.origin}/teambuilder/`))
+    .on('meta[property="og:image"]', content(DEFAULT_PREVIEW_IMAGE))
+    .on('meta[name="twitter:image"]', content(DEFAULT_PREVIEW_IMAGE))
+    .on('meta[property="og:image:alt"]', content(DEFAULT_PREVIEW_IMAGE_ALT))
+    .on('link[rel="canonical"]', {
+      element(element) {
+        element.setAttribute('href', `${url.origin}/teambuilder/`);
+      },
+    })
+    .on('div#root', {
+      element(element) {
+        element.setInnerContent(renderGuideHtml('teambuilder', DESCRIPTION), { html: true });
+      },
+    })
+    .transform(page);
 }
