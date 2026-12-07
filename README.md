@@ -141,6 +141,10 @@ npm run seo:audit -- https://endereco-do-preview.pages.dev --preview
 
 A auditoria verifica o sitemap e a resposta HTTP, HTML e metadados das rotas publicadas, além do favicon. O modo preview permite o cabeçalho de não indexação do host de teste e continua verificando as canônicas de produção. Já o relatório de **Core Web Vitals** do Search Console acompanha a experiência de visitantes reais. Um build aprovado e testes de navegação verificam funcionamento, enquanto métricas como INP e LCP dependem de medição em campo.
 
+### Prévia do link compartilhado
+
+Ao compartilhar `adibdex.com` no WhatsApp, Discord ou X, a prévia mostra a última novidade grande do site (título, texto e imagem em `LINK_PREVIEW`, no arquivo `src/lib/link-preview.ts`). Só a home e a página da própria novidade usam essa imagem; as outras páginas mantêm a delas, e o título e a descrição que aparecem na busca do Google não mudam. Quando sair uma funcionalidade grande, atualize a entrada com um nome de imagem novo (os aplicativos guardam a imagem antiga pelo endereço) e gere a imagem com `npm run preview:image`.
+
 ## Referências do projeto
 
 - [Arquitetura e atualização do catálogo](docs/architecture.md)

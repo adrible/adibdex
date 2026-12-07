@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PokemonBasic } from '../lib/pokemon/types';
 const generatorPath = '../../scripts/generate-metadata-pages.mjs';
+import { LINK_PREVIEW } from '../lib/link-preview';
 import { getPageMetadata } from '../lib/seo';
 
 // Use the full checked-in catalog: every species and alternate form must be crawlable.
@@ -80,6 +81,19 @@ describe('generated Pokémon search pages', () => {
         'https://adibdex.com/',
       );
       expect(home.querySelector('a[href="/pokemon/7/"]')).not.toBeNull();
+      // A shared link shows the latest big feature; search results keep the site's own text.
+      const meta = (key: string) =>
+        home.querySelector<HTMLMetaElement>(`meta[property="${key}"], meta[name="${key}"]`)!
+          .content;
+      expect(meta('og:title')).toBe(LINK_PREVIEW.title);
+      expect(meta('twitter:description')).toBe(LINK_PREVIEW.description);
+      expect(meta('og:image')).toBe(`https://adibdex.com/previa/${LINK_PREVIEW.image}`);
+      expect(meta('twitter:image')).toBe(meta('og:image'));
+      expect(home.title).toBe('AdibDex — Uma Pokédex de visual único');
+      expect(meta('description')).not.toBe(LINK_PREVIEW.description);
+      expect(meta('og:image')).not.toBe(
+        national.querySelector<HTMLMetaElement>('meta[property="og:image"]')!.content,
+      );
       // The site's own tools are described and linked on the home before JavaScript.
       expect(home.querySelector('#root a[href="/teambuilder/"]')).not.toBeNull();
       expect(home.querySelector('#root a[href="/jogos/sudomon/"]')).not.toBeNull();

@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { PageMetadata } from '@/components/PageMetadata';
+import { DEFAULT_PREVIEW_IMAGE, LINK_PREVIEW } from '@/lib/link-preview';
 import { getPageMetadata, SITE_TITLE, SITE_URL } from '@/lib/seo';
 
 describe('search metadata', () => {
@@ -54,6 +55,19 @@ describe('search metadata', () => {
     );
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
+  });
+  it('shares the home page with the latest big feature and keeps its search title', () => {
+    const home = getPageMetadata('/');
+    expect(home.title).toBe(SITE_TITLE);
+    expect(home.shareTitle).toBe(LINK_PREVIEW.title);
+    expect(home.shareImage).toBe(`${SITE_URL}/previa/${LINK_PREVIEW.image}`);
+    expect(existsSync(`public/previa/${LINK_PREVIEW.image}`)).toBe(true);
+    expect(getPageMetadata(`${LINK_PREVIEW.page}/`).shareImage).toBe(home.shareImage);
+    expect(getPageMetadata('/jogos/dailymon/')).toMatchObject({
+      shareTitle: 'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
+      shareImage: DEFAULT_PREVIEW_IMAGE,
+    });
+    expect(getPageMetadata('/pokemon/6').shareImage).toContain('/official-artwork/6.png');
   });
   it('provides a complete sitemap with public canonical URLs and a robots reference', () => {
     const xml = readFileSync('public/sitemap.xml', 'utf8');

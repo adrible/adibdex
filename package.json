@@ -21,7 +21,8 @@
     "data:update": "node scripts/generate-catalog.mjs --latest",
     "data:teambuilder": "node scripts/generate-teambuilder-data.mjs",
     "seo:generate": "node scripts/generate-sitemap.mjs",
-    "seo:audit": "node --use-env-proxy scripts/audit-sitemap.mjs"
+    "seo:audit": "node --use-env-proxy scripts/audit-sitemap.mjs",
+    "preview:image": "node scripts/generate-link-preview.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.14",

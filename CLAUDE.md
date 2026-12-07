@@ -8,6 +8,7 @@ Pokédex web do Gabriel (adibdex.com). Frontend estático em React 18 + TypeScri
 - **Siglas:** na primeira vez, escreva o nome completo com a sigla entre parênteses; depois pode usar só a sigla.
 - **Poucos commits:** agrupe o trabalho no menor número de commits possível (de preferência um por PR). Trabalhe num branch e abra PR; não faça push direto no `main`.
 - **Versão:** não mude a versão por conta própria (`package.json` e `src/lib/version.ts`). O Gabriel avisa quando avançar, e só em mudanças grandes. A versão atual é a **0.9.9** (atualização dos Jogos); a próxima será a **1.0**. Novidades de uma versão em andamento entram na entrada já existente do `CHANGELOG` em `src/lib/version.ts`, em português (`changes`) e inglês (`changesEn`).
+- **Prévia do link:** ao compartilhar o adibdex.com, a prévia (WhatsApp, Discord, X…) mostra a última novidade grande, nunca correções. Quando sair uma funcionalidade grande, atualize `LINK_PREVIEW` em `src/lib/link-preview.ts` (com um nome de imagem novo) e gere a imagem com `npm run preview:image`. O título e a descrição de busca do Google não mudam.
 - **Antes de abrir PR**, rode o mesmo que o CI (`.github/workflows/ci.yml`):
 
   ```sh
