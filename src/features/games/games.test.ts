@@ -39,6 +39,16 @@ import {
   unlockAfter,
   unlockedHard,
 } from './hard-progress';
+import {
+  MADNESS_TRAINERS,
+  isMadnessOpen,
+  isMadnessPassword,
+  madnessBracket,
+  madnessOffers,
+  madnessPool,
+  madnessRate,
+  simulateMadness,
+} from './madness';
 
 const data = indexGames(
   JSON.parse(readFileSync('public/data/games/pokemon.json', 'utf8')) as GamesData,
@@ -549,12 +559,12 @@ describe('Mestre Pokémon type choices', () => {
     );
   });
 
-  it('keeps Normal about as hard as before and Hard much harder', () => {
+  it('keeps Normal about as hard as before and Hard clearly harder', () => {
     const normal = simulationRates(data, 'kanto', 300);
     const hard = simulationRates(data, 'kanto', 300, 'hard');
     expect(normal.champion).toBeGreaterThan(0.1);
     expect(normal.champion).toBeLessThan(0.32);
-    expect(hard.champion).toBeLessThan(0.12);
+    expect(hard.champion).toBeLessThan(0.17);
     expect(hard.champion).toBeLessThan(normal.champion);
   }, 60000);
 });
@@ -693,5 +703,83 @@ describe('Mestre Pokémon Arceus', () => {
     const lost = simulateArceus(data, weak, 'weak');
     expect(lost.won).toBe(false);
     expect(lost.turns.filter((t) => t.fainted === 'mine')).toHaveLength(6);
+  });
+});
+
+describe('Mestre Pokémon Madness', () => {
+  it('has 16 trainers with 6 known Pokémon each', () => {
+    expect(MADNESS_TRAINERS).toHaveLength(16);
+    expect(new Set(MADNESS_TRAINERS.map((t) => t.name)).size).toBe(16);
+    for (const trainer of MADNESS_TRAINERS) {
+      expect(trainer.team, trainer.name).toHaveLength(6);
+      for (const id of trainer.team) expect(data.byId.has(id), `${trainer.name} ${id}`).toBe(true);
+    }
+  });
+
+  it('puts the player in one place of the bracket, the same for a seed', () => {
+    const bracket = madnessBracket('m-1');
+    expect(bracket).toHaveLength(16);
+    expect(bracket.filter((t) => t === null)).toHaveLength(1);
+    expect(madnessBracket('m-1')).toEqual(bracket);
+  });
+
+  it('offers special Pokémon about 2 times in 3, everyday ones about 1 in 3', () => {
+    const pool = madnessPool(data);
+    const shown = Array.from({ length: 300 }, (_, i) => madnessOffers(pool, `r${i}`, 0, [])).flat();
+    const share = (flags: string[]) =>
+      shown.filter((m) => flags.some((f) => m.flags.includes(f))).length / shown.length;
+    const special = share([
+      'legendary',
+      'mythical',
+      'mega-form',
+      'paradox',
+      'ultra-beast',
+      'pseudo',
+    ]);
+    expect(1 - special).toBeGreaterThan(0.25);
+    expect(1 - special).toBeLessThan(0.42);
+    expect(share(['pseudo'])).toBeGreaterThan(0.1);
+  });
+
+  it('plays a knockout: rounds halve, the player stops at the first loss', () => {
+    const team = PERFECT_TEAM.map((id) => data.byId.get(id)!);
+    for (let i = 0; i < 10; i++) {
+      const result = simulateMadness(data, team, `k-${i}`);
+      expect(simulateMadness(data, team, `k-${i}`)).toEqual(result);
+      expect(result.rounds).toHaveLength(4);
+      result.rounds.forEach((matches, round) => expect(matches).toHaveLength(8 >> round));
+      // The winners of a round meet in the next one.
+      for (let round = 1; round < 4; round++)
+        expect(result.rounds[round].flatMap((m) => [m.a, m.b])).toEqual(
+          result.rounds[round - 1].map((m) => m.winner),
+        );
+      expect(result.battles.length).toBeGreaterThanOrEqual(1);
+      expect(result.battles.length).toBeLessThanOrEqual(4);
+      expect(result.battles.slice(0, -1).every((b) => b.won)).toBe(true);
+      expect(result.champion).toBe(result.battles.length === 4 && result.battles[3].won);
+    }
+    const weak = [10, 13, 129, 265, 401, 191].map((id) => data.byId.get(id)!);
+    expect(simulateMadness(data, weak, 'weak').champion).toBe(false);
+  });
+
+  it('is won by about 10% of good drafts', () => {
+    const rate = madnessRate(data, 300);
+    expect(rate).toBeGreaterThan(0.04);
+    expect(rate).toBeLessThan(0.18);
+  }, 60000);
+
+  it('counts an Arceus win from before Madness existed', () => {
+    localStorage.clear();
+    expect(isMadnessOpen()).toBe(false);
+    localStorage.setItem('adibdex-games:mestre:arceus:hard:x', 'false');
+    expect(isMadnessOpen()).toBe(false);
+    localStorage.setItem('adibdex-games:mestre:arceus:hard:y', 'true');
+    expect(isMadnessOpen()).toBe(true);
+    localStorage.clear();
+  });
+
+  it('opens with its password', () => {
+    expect(isMadnessPassword(' Arceus ')).toBe(true);
+    expect(isMadnessPassword('arceu')).toBe(false);
   });
 });

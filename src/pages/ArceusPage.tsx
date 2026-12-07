@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, Check, FastForward, Share2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, FastForward, KeyRound, Share2, Sparkles } from 'lucide-react';
 import { localized } from '@/lib/language';
 import { TypeBadge } from '@/components/TypeBadge';
 import { TYPE_TRANSLATIONS } from '@/lib/pokeapi';
@@ -22,6 +22,7 @@ import {
   type ArceusTurn,
   type SilverTrip,
 } from '@/features/games/career';
+import { MADNESS_PASSWORD, openMadness } from '@/features/games/madness';
 import './teambuilder.css';
 import './games.css';
 
@@ -275,7 +276,10 @@ export default function ArceusPage() {
   }, [intro, inBattle]);
   // Once the battle starts, Arceus has been faced: no second try on this journey.
   useEffect(() => {
-    if (inBattle && fight && trip) saveState(arceusResultKey(trip.seed), fight.won);
+    if (!inBattle || !fight || !trip) return;
+    saveState(arceusResultKey(trip.seed), fight.won);
+    // Beating Arceus opens the secret Madness challenge.
+    if (fight.won) openMadness();
   }, [inBattle, fight, trip]);
   useEffect(() => {
     if (!inBattle || over || !frames.length) return;
@@ -492,6 +496,24 @@ export default function ArceusPage() {
                   'Arceus rises back to the sky. Red stays silent beside you.',
                 )}
           </p>
+          {won && (
+            <div className="gm-hard-unlock">
+              <p>
+                <KeyRound aria-hidden="true" />
+                {localized(
+                  'Um desafio secreto foi liberado: o Madness. Anote a senha: ',
+                  'A secret challenge is open: Madness. Write down the password: ',
+                )}
+                <strong>{MADNESS_PASSWORD}</strong>
+              </p>
+              <small>
+                {localized(
+                  'Em outro aparelho, ou se limpar os dados do navegador, digite-a em "Tenho uma senha" no início do Mestre Pokémon para liberar o Madness de novo.',
+                  'On another device, or if you clear the browser\'s data, type it in "I have a password" at the start of Mestre Pokémon to open Madness again.',
+                )}
+              </small>
+            </div>
+          )}
           <div className="ms-end-actions">
             <button type="button" className="tb-button" onClick={share}>
               {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}

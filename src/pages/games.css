@@ -1191,6 +1191,153 @@ a.gm-hub-card:hover {
 .gm-region--mega[aria-checked='true'] {
   border-style: solid;
 }
+/* Madness: a black strip with a padlock while sealed; dark and gold once open. */
+.gm-region--madness {
+  --cond: 43 74% 49%;
+  grid-column: 1 / -1;
+  border-color: hsl(43 74% 40%);
+  background: linear-gradient(110deg, hsl(280 30% 12%), hsl(0 0% 4%) 75%);
+  color: hsl(45 85% 70%);
+}
+.gm-region--madness[aria-checked='true'] {
+  border-color: hsl(43 80% 55%);
+  background: linear-gradient(110deg, hsl(280 35% 18%), hsl(0 0% 6%) 75%);
+}
+.gm-region--madness.is-sealed {
+  justify-content: center;
+  min-height: 52px;
+  border-color: #000;
+  background: #000;
+  cursor: not-allowed;
+}
+.gm-region--madness.is-sealed:hover {
+  transform: none;
+}
+.gm-madness-lock {
+  width: 20px;
+  height: 20px;
+  color: hsl(0 0% 32%);
+}
+.gm-bracket h3 {
+  margin: 0 0 8px;
+}
+/* The bracket chart: columns joined by lines drawn with borders. */
+.gm-bk {
+  --bk-gap: 22px;
+  --bk-line: 2px solid hsl(43 70% 45%);
+  display: flex;
+  gap: var(--bk-gap);
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.gm-bk-col {
+  display: flex;
+  flex: 1 0 112px;
+  flex-direction: column;
+}
+.gm-bk-col--champion {
+  flex-basis: 104px;
+}
+.gm-bk-title {
+  margin: 0 0 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.gm-bk-games {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.gm-bk-pair {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.gm-bk-match {
+  position: relative;
+  display: grid;
+  margin: 4px 0;
+  border: 1px solid var(--tb-line);
+  border-radius: 6px;
+  background: hsl(var(--background) / 0.6);
+  font-size: 0.78rem;
+}
+/* From each match a line goes right, half the gap. */
+.gm-bk-col:not(.gm-bk-col--champion) .gm-bk-match::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--bk-gap) / -2 - 1px);
+  width: calc(var(--bk-gap) / 2);
+  border-top: var(--bk-line);
+}
+/* Two matches meet: a vertical line between their middles, then on to the next round. */
+.gm-bk-pair:not(.is-single)::before {
+  content: '';
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  right: calc(var(--bk-gap) / -2 - 1px);
+  border-right: var(--bk-line);
+}
+.gm-bk-pair:not(.is-single)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--bk-gap) * -1);
+  width: calc(var(--bk-gap) / 2);
+  border-top: var(--bk-line);
+}
+.gm-bk-pair.is-single .gm-bk-match::after {
+  width: var(--bk-gap);
+  right: calc(var(--bk-gap) * -1 - 1px);
+}
+.gm-bk-slot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  min-height: 1.6em;
+  padding: 2px 7px 2px 3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-bk-sprite {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  object-position: top;
+  image-rendering: pixelated;
+}
+.gm-bk-slot + .gm-bk-slot {
+  border-top: 1px solid var(--tb-line);
+}
+.gm-bk-slot.is-winner {
+  font-weight: 700;
+}
+.gm-bk-slot.is-out {
+  opacity: 0.45;
+}
+.gm-bk-slot.is-player {
+  background: hsl(43 80% 55% / 0.3);
+}
+.gm-bk-champion {
+  justify-items: center;
+  padding-top: 4px;
+  border: 2px solid hsl(43 70% 45%);
+}
+.gm-bk-champion svg {
+  width: 18px;
+  height: 18px;
+  color: hsl(43 80% 45%);
+}
 .gm-region-done {
   position: absolute;
   top: 6px;
