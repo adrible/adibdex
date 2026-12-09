@@ -6,6 +6,7 @@
  */
 import { createImage, drawScaled, fillRect, visibleBox, type Image } from './png';
 import type { readTeamText } from './team-code';
+import { pokemonName } from './pokemon-name';
 
 export interface PreviewMember {
   name: string;
@@ -15,11 +16,6 @@ type Team = NonNullable<ReturnType<typeof readTeamText>>;
 type GetJson = (path: string) => Promise<unknown>;
 
 const toID = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const words = (text: string) =>
-  text
-    .split('-')
-    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
-    .join(' ');
 
 interface ChampionsData {
   pokemon: { id: string; name: string; dexId: number; base?: string; stone?: string }[];
@@ -57,7 +53,7 @@ export async function teamMembers(team: Team, getJson: GetJson): Promise<Preview
       new Map(
         d.entries
           .filter((e) => e.category === 'base' || e.category === 'regional')
-          .map((e) => [toID(e.name), { name: words(e.name), dexId: e.id }]),
+          .map((e) => [toID(e.name), { name: pokemonName(e.name), dexId: e.id }]),
       ),
   );
   const byId = await casual;

@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { EvolutionCondition } from '@/lib/pokemon/types';
 import { EvolutionRequirements } from './EvolutionRequirements';
 import { localized } from '@/lib/language';
+import { pokemonName } from '@/lib/pokemon-name';
 
 interface Props {
   conditions: EvolutionCondition[];
@@ -19,7 +20,7 @@ export function EvolutionTransition({
   horizontal = false,
   showSource = true,
 }: Props) {
-  const name = (value: string) => value.replace(/-/g, ' ');
+  const name = pokemonName;
   return (
     <div
       className={`evolution-transition ${horizontal ? 'evolution-transition--linear' : ''}`}

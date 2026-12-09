@@ -149,13 +149,13 @@ test('three-stage evolution is linked, highlights the current Pokémon and separ
   );
   await page.goto('/pokemon/2');
   const panel = page.getByRole('region', { name: 'Linha Evolutiva' });
-  await expect(panel.getByRole('link', { name: /ivysaur/ })).toHaveAttribute(
+  await expect(panel.getByRole('link', { name: /Ivysaur/ })).toHaveAttribute(
     'aria-current',
     'page',
   );
   await expect(panel.getByText('Nível 16', { exact: true })).toBeVisible();
-  const toIvysaur = panel.getByRole('group', { name: 'Como evoluir bulbasaur para ivysaur' });
-  const toVenusaur = panel.getByRole('group', { name: 'Como evoluir ivysaur para venusaur' });
+  const toIvysaur = panel.getByRole('group', { name: 'Como evoluir Bulbasaur para Ivysaur' });
+  const toVenusaur = panel.getByRole('group', { name: 'Como evoluir Ivysaur para Venusaur' });
   await expect(toIvysaur.getByText('Nível 16', { exact: true })).toBeVisible();
   await expect(toIvysaur.getByText('Nível 32', { exact: true })).toHaveCount(0);
   await expect(toVenusaur.getByText('Nível 32', { exact: true })).toBeVisible();
@@ -227,13 +227,13 @@ test('branching evolutions show every alternative condition on mobile', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/pokemon/133');
   const panel = page.getByRole('region', { name: 'Linha Evolutiva' });
-  await expect(panel.getByRole('group', { name: /^Como evoluir eevee para / })).toHaveCount(8);
-  await expect(panel.getByText('8 evoluções possíveis de eevee', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('group', { name: /^Como evoluir Eevee para / })).toHaveCount(8);
+  await expect(panel.getByText('8 evoluções possíveis de Eevee', { exact: true })).toBeVisible();
   await expect(panel.locator('[data-layout="branched"]')).toHaveCount(1);
   await expect(panel.locator('.evolution-tree-children--many > .evolution-tree-node')).toHaveCount(
     8,
   );
-  const toLeafeon = panel.getByRole('group', { name: 'Como evoluir eevee para leafeon' });
+  const toLeafeon = panel.getByRole('group', { name: 'Como evoluir Eevee para Leafeon' });
   // The current method (stone) comes first; the old Moss Rock location is an alternative.
   await expect(toLeafeon.getByText('Pedra de Folha', { exact: true })).toBeVisible();
   await expect(toLeafeon.getByText('Eterna Floresta', { exact: true })).toBeHidden();

@@ -66,9 +66,9 @@ const REGION_STARTERS: Record<string, string[]> = {
 };
 
 const MEGA_SPRITES = [
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10034.png', // Charizard Mega X
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10043.png', // Mewtwo Mega Y
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10059.png', // Lucario Mega
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10034.png', // Mega Charizard X
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10043.png', // Mega Mewtwo Y
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10059.png', // Mega Lucario
 ];
 
 const GMAX_SPRITES = [

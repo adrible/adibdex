@@ -7,6 +7,7 @@ import { PokemonFilterButton } from '@/components/PokemonFilters';
 import type { useCatalogView } from '@/features/catalog/use-catalog-view';
 import type { FilterProps } from '@/features/catalog/filter-state';
 import { localized } from '@/lib/language';
+import { pokemonName } from '@/lib/pokemon-name';
 
 type View = ReturnType<typeof useCatalogView>;
 interface Props extends Pick<FilterProps, 'showRegionFilter' | 'showSpecialFormFilters'> {
@@ -70,9 +71,7 @@ export function CatalogToolbar({ view, children, onSuggestion, ...filterOptions 
                   onClick={() => onSuggestion?.(p.id)}
                 >
                   <img src={p.sprite} alt="" className="h-8 w-8 object-contain" loading="lazy" />
-                  <span className="text-sm font-medium capitalize">
-                    {p.name.replace(/-/g, ' ')}
-                  </span>
+                  <span className="text-sm font-medium capitalize">{pokemonName(p.name)}</span>
                   <span className="ml-auto text-xs text-muted-foreground">
                     #{String(p.baseId ?? p.id).padStart(4, '0')}
                   </span>

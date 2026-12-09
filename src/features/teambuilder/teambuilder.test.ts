@@ -74,7 +74,7 @@ describe('team analysis', () => {
     const member = memberFromPick(dex, get('charizardmegay'), usage.pokemon.charizardmegay);
     expect(member.species).toBe('charizard');
     expect(member.item).toBe('charizarditey');
-    expect(speedTiers(dex, { ...COMPETITIVE, members: [member] })[0].name).toBe('Charizard Mega Y');
+    expect(speedTiers(dex, { ...COMPETITIVE, members: [member] })[0].name).toBe('Mega Charizard Y');
   });
 
   it('reads types, abilities and roles', () => {

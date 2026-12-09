@@ -33,7 +33,7 @@ describe('learned attack game tags', () => {
     expect(within(tags).getByText('Sword / Shield')).toBeTruthy();
     expect(within(tags).queryByText('Red / Blue')).toBeNull();
     expect(
-      screen.getByRole('heading', { name: 'pikachu' }).compareDocumentPosition(tags) &
+      screen.getByRole('heading', { name: 'Pikachu' }).compareDocumentPosition(tags) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/pokemon/25/');
@@ -67,13 +67,13 @@ describe('card sprites', () => {
           <PokemonCard pokemon={entry} originPath={originPath} />
         </MemoryRouter>,
       );
-      expect(screen.getByRole('img', { name: 'pikachu' }).getAttribute('src')).toBe('pixel.png');
+      expect(screen.getByRole('img', { name: 'Pikachu' }).getAttribute('src')).toBe('pixel.png');
       rerender(
         <MemoryRouter>
           <PokemonCard pokemon={entry} originPath={originPath} isShiny />
         </MemoryRouter>,
       );
-      expect(screen.getByRole('img', { name: 'pikachu' }).getAttribute('src')).toBe(
+      expect(screen.getByRole('img', { name: 'Pikachu' }).getAttribute('src')).toBe(
         'pixel-shiny.png',
       );
     },
@@ -84,7 +84,7 @@ describe('card sprites', () => {
         <PokemonCard pokemon={{ ...pokemon, sprite: 'missing.png' }} />
       </MemoryRouter>,
     );
-    fireEvent.error(screen.getByRole('img', { name: 'pikachu' }));
+    fireEvent.error(screen.getByRole('img', { name: 'Pikachu' }));
     expect(screen.getByRole('img', { name: 'Imagem indisponível' })).toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 import { test, expect, entries } from './fixtures';
 import { CHANGELOG } from '../src/lib/version';
+import { pokemonName } from '../src/lib/pokemon-name';
 
 test.use({ locale: 'pt-BR' });
 
@@ -46,7 +47,7 @@ test('text remains readable on narrow screens and detail controls still work', a
 }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/pokemon/1');
-  const title = page.getByRole('heading', { name: 'bulbasaur', exact: true });
+  const title = page.getByRole('heading', { name: 'Bulbasaur', exact: true });
   await expect(title).toHaveClass(/pokedex-name/);
   await expect(page.locator('.pokedex-measurements dd')).toHaveText(['0,7 m', '6,9 kg']);
   await expect(page.getByRole('heading', { name: 'Habilidades', exact: true })).toHaveClass(
@@ -71,13 +72,13 @@ test('long Pokémon names wrap instead of being truncated', async ({ page }, tes
   await page.getByRole('searchbox').fill(longest.name);
   const card = page.locator(`main a.group[href="/pokemon/${longest.id}/"]`);
   const name = card.locator('h3');
-  await expect(name).toHaveText(longest.name.replace(/-/g, ' '));
+  await expect(name).toHaveText(pokemonName(longest.name));
   await expect(name).toHaveCSS('white-space', 'normal');
   await expect(name).toHaveCSS('text-overflow', 'clip');
   expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await card.screenshot({ path: testInfo.outputPath('long-name-mobile.png') });
   await card.click();
-  await expect(page.locator('main h2')).toHaveText(longest.name.replace(/-/g, ' '));
+  await expect(page.locator('main h2')).toHaveText(pokemonName(longest.name));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

@@ -8,7 +8,7 @@ for (const width of [320, 390, 768, 1280]) {
   }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pokemon/1');
-    await expect(page.locator('.pokedex-name')).toHaveText('bulbasaur');
+    await expect(page.locator('.pokedex-name')).toHaveText('Bulbasaur');
     await expect(page.locator('.pokedex-measurements dd')).toHaveText(['0,7 m', '6,9 kg']);
     const nav = page.getByRole('navigation', { name: 'Seções do Pokémon' });
     await expect(nav.getByRole('link')).toHaveCount(6);
@@ -36,7 +36,7 @@ test('Pokédex keeps shiny, navigation, species details and game entries functio
   await shiny.click();
   await expect(shiny).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Próximo Pokémon', exact: true }).click();
-  await expect(page.locator('.pokedex-name')).toHaveText('ivysaur');
+  await expect(page.locator('.pokedex-name')).toHaveText('Ivysaur');
   await page.getByRole('link', { name: 'Pokédex', exact: true }).click();
   await expect(page).toHaveURL(/#entradas-pokedex$/);
   await expect(page.locator('#entradas-pokedex details')).not.toHaveAttribute('open', '');

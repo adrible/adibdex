@@ -26,6 +26,7 @@ import {
 } from '@/features/games/randomizer';
 import './teambuilder.css';
 import './games.css';
+import { pokemonName } from '@/lib/pokemon-name';
 
 const STORAGE_KEY = 'adibdex:randomizer';
 
@@ -51,11 +52,7 @@ function readSaved(): Saved | null {
   };
 }
 
-const displayName = (pokemon: PokemonBasic) =>
-  pokemon.name
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+const displayName = (pokemon: PokemonBasic) => pokemonName(pokemon.name);
 
 export default function RandomizerPage() {
   const navigate = useNavigate();
