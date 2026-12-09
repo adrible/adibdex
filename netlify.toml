@@ -1,0 +1,13 @@
+# Usado só pelo site antigo no Netlify (adibdex.netlify.app). O Cloudflare Pages ignora este arquivo.
+# O Netlify não gera mais o site: publica uma pasta mínima e manda todo caminho para adibdex.com
+# com 301, preservando o caminho e a consulta.
+
+[build]
+  command = "echo 'adibdex.netlify.app redireciona para adibdex.com'"
+  publish = "netlify-redirect"
+
+[[redirects]]
+  from = "/*"
+  to = "https://adibdex.com/:splat"
+  status = 301
+  force = true

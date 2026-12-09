@@ -26,6 +26,7 @@ import {
   renderSitemap,
 } from './seo-routes.mjs';
 import { loadInsightData, pokemonInsights } from './pokemon-insights.mjs';
+import { LINK_PREVIEW, LINK_PREVIEW_IMAGE } from '../src/lib/link-preview.ts';
 const artwork = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const safeJson = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -68,6 +69,7 @@ const FORM_LABELS = {
   regional: 'Forma regional',
   mega: 'Mega/Primal',
   gmax: 'Gigantamax',
+  form: 'Forma alternativa',
 };
 const CLASSIFICATIONS = [
   [STARTER_IDS, 'Inicial'],
@@ -253,24 +255,29 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
     const { path, entry } = route;
     const { title, description, imageId } = pageMetadata(route);
     const canonical = canonicalUrl(path);
+    // A shared link of the home page shows the latest big feature (src/lib/link-preview.ts);
+    // search results keep the page's own title and description.
+    const home = path === '/';
+    const shareTitle = home ? LINK_PREVIEW.title : title;
+    const shareDescription = home ? LINK_PREVIEW.description : description;
+    const shareImage = home ? LINK_PREVIEW_IMAGE : artwork(imageId);
+    const shareImageAlt = home
+      ? LINK_PREVIEW.imageAlt
+      : `${displayName(byId.get(imageId)?.name ?? 'Pokémon')} — Pokémon #${String(imageId).padStart(4, '0')}`;
     let page = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`);
     page = page.replace(
       /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/,
       `$1${escape(description)}$2`,
     );
     for (const [attribute, key, value] of [
-      ['property', 'og:title', title],
-      ['property', 'og:description', description],
+      ['property', 'og:title', shareTitle],
+      ['property', 'og:description', shareDescription],
       ['property', 'og:url', canonical],
-      ['property', 'og:image', artwork(imageId)],
-      [
-        'property',
-        'og:image:alt',
-        `${displayName(byId.get(imageId)?.name ?? 'Pokémon')} — Pokémon #${String(imageId).padStart(4, '0')}`,
-      ],
-      ['name', 'twitter:title', title],
-      ['name', 'twitter:description', description],
-      ['name', 'twitter:image', artwork(imageId)],
+      ['property', 'og:image', shareImage],
+      ['property', 'og:image:alt', shareImageAlt],
+      ['name', 'twitter:title', shareTitle],
+      ['name', 'twitter:description', shareDescription],
+      ['name', 'twitter:image', shareImage],
     ]) {
       const pattern = new RegExp(`(<meta\\s+${attribute}="${key}"\\s+content=")[^"]*("\\s*\\/?>)`);
       if (!pattern.test(page)) throw new Error(`Missing ${key} metadata`);
