@@ -62,6 +62,7 @@ function TeamVerdict({ verdict }: { verdict: Verdict }) {
           <Meter label={localized('Cobertura', 'Coverage')} value={verdict.coverage} />
           <Meter label={localized('Defesa', 'Defense')} value={verdict.defense} />
           <Meter label={localized('Equilíbrio', 'Balance')} value={verdict.balance} />
+          <Meter label={localized('Montagem', 'Build')} value={verdict.build} />
         </div>
       </div>
       {verdict.strengths.length > 0 && (
@@ -105,8 +106,8 @@ function TeamVerdict({ verdict }: { verdict: Verdict }) {
       )}
       <p className="tb-note">
         {localized(
-          'A nota olha atributos base, tipos e golpes: sem nível nem treino, como no modo casual.',
-          'The score reads base stats, types and moves: no levels or training, as in casual mode.',
+          'A nota olha atributos base, tipos, golpes, habilidades, naturezas e itens: sem nível nem treino, como no modo casual.',
+          'The score reads base stats, types, moves, abilities, natures and items: no levels or training, as in casual mode.',
         )}
       </p>
     </div>

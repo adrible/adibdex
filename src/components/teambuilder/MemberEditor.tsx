@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Dices, Sparkles, Trash2 } from 'lucide-react';
-import { localized } from '@/lib/language';
+import { getSiteLanguage, localized } from '@/lib/language';
 import {
   spriteFor,
+  useAbilityTextPt,
   type TbDex,
   type TbMove,
   type TbPokemon,
@@ -128,6 +129,8 @@ export function MemberEditor({
     return { popular, rest };
   }, [dex, usage, member.species]);
 
+  const abilityPt = useAbilityTextPt(getSiteLanguage() === 'pt' && !dex.noAbilities);
+
   if (!pokemon || !form) return null;
   const competitive = mode === 'competitive';
   const recommended = suggestNature(form);
@@ -214,10 +217,14 @@ export function MemberEditor({
                 </option>
               ))}
             </select>
-            {dex.abilities[member.ability]?.desc && (
-              <small className="tb-field-note" lang="en">
-                {dex.abilities[member.ability].desc}
-              </small>
+            {abilityPt?.[member.ability] ? (
+              <small className="tb-field-note">{abilityPt[member.ability]}</small>
+            ) : (
+              dex.abilities[member.ability]?.desc && (
+                <small className="tb-field-note" lang="en">
+                  {dex.abilities[member.ability].desc}
+                </small>
+              )
             )}
           </label>
         )}
