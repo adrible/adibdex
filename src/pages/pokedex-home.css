@@ -197,12 +197,14 @@
   align-items: center;
   width: 100%;
   min-width: 0;
-  height: 68px;
+  height: 84px;
   flex-shrink: 0;
 }
+/* The 96 × 96 sprites have wide transparent margins: they may overlap a little to grow. */
 .home-starters img {
-  width: min(31%, 64px);
-  height: 64px;
+  width: min(38%, 84px);
+  height: 84px;
+  margin-inline: -2.5%;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -346,10 +348,10 @@
     font-size: 0.7rem;
   }
   .home-starters {
-    height: 48px;
+    height: 60px;
   }
   .home-starters img {
-    height: 48px;
+    height: 60px;
   }
   .national-globe {
     width: 46px;
