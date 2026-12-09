@@ -33,6 +33,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Botão "Enviar feedback" no rodapé abre um formulário: escreva a mensagem e anexe até 3 prints (ou cole direto no texto), sem sair do site.',
       'Randomizer: sorteia um time de 6 Pokémon, inteiro ou um de cada vez, sem critério ou com os filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais), trocando as regras entre um sorteio e outro; trave os que quiser manter e abra o time no Team Builder.',
       'Formas alternativas, como Rotom Calor, Giratina Origem e Urshifu Golpe Fluido, ganharam ficha própria, que também abre direto pelo link e aparece na busca da tela inicial.',
+      'A região "Desconhecida" saiu: Meltan e Melmetal agora aparecem em Alola, a geração deles. No lugar, a Geração 10 (Pokémon Winds e Pokémon Waves, previstos para 2027) aparece apagada na tela inicial, como "???", à espera dos novos Pokémon.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -54,6 +55,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'The "Send feedback" button in the footer opens a form: write your message and attach up to 3 screenshots (or paste them into the text), without leaving the site.',
       'Randomizer: draws a team of 6 Pokémon, all at once or one at a time, with no criteria or with the Pokédex filters (type, region, game, stage, legendaries and more), changing the rules between draws; lock the ones you want to keep and open the team in the Team Builder.',
       'Alternate forms, such as Heat Rotom, Origin Forme Giratina and Rapid Strike Urshifu, now have their own page, which also opens straight from a link and shows up in the home search.',
+      'The "Unknown" region is gone: Meltan and Melmetal now show up in Alola, their generation. In its place, Generation 10 (Pokémon Winds and Pokémon Waves, planned for 2027) shows up greyed out on the home screen as "???", waiting for the new Pokémon.',
     ],
   },
   {

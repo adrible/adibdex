@@ -22,7 +22,6 @@ import {
   checkBuiltPages,
   origin,
   readSeoRoutes,
-  regionName,
   renderSitemap,
 } from './seo-routes.mjs';
 import { loadInsightData, pokemonInsights } from './pokemon-insights.mjs';
@@ -148,7 +147,7 @@ function pokemonSummary(entry, description, byId, entries, gameSets, insights) {
     .map((other) => `<a href="/pokemon/${other.id}/">${escape(displayName(other.name))}</a>`)
     .join(' · ');
   // This visible initial content is replaced by React, so users never see duplicate facts.
-  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(regionName(region))}</a>` : ''}</nav>
+  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a>${region ? ` · <a href="/generation/${region.id}/">${escape(region.region)}</a>` : ''}</nav>
     <article><h1>${escape(name)} #${number}</h1><p>${escape(description)}</p>
     <img src="${artwork(entry.id)}" alt="${escape(name)}" width="240" height="240" />
     <h2>Perfil</h2><ul>${profile}</ul>
@@ -183,6 +182,7 @@ function catalogSummary(route, title, description, entries, catalogs) {
     if (path === '/national') return true;
     if (path === '/') return [1, 4, 7, 25].includes(entry.id);
     if (category) return entry.category === category;
+    if (!pokemonRange) return false;
     const [first, last] = pokemonRange;
     return entry.category === 'base' && entry.id >= first && entry.id <= last;
   });
@@ -222,7 +222,7 @@ function infoSummary(route) {
 }
 
 function pageMetadata(route) {
-  const { path, entry, title, info } = route;
+  const { path, entry, title, info, description } = route;
   if (info) {
     const text = INFO_PAGES[info].pt;
     return { title: `${text.title} — AdibDex`, description: text.description, imageId: 25 };
@@ -239,6 +239,7 @@ function pageMetadata(route) {
   return {
     title: path === '/' ? 'AdibDex — Uma Pokédex de visual único' : `${title} — AdibDex`,
     description:
+      description ??
       catalogDescriptions[path] ??
       `Conheça os Pokémon de ${title} na AdibDex. Consulte tipos, habilidades, ataques, jogos e evoluções.`,
     imageId: path === '/mega' ? 6 : 25,

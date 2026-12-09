@@ -10,17 +10,21 @@ export const GENERATIONS: Generation[] = [
   { id: 4, name: 'Sinnoh', region: 'Sinnoh', pokemonRange: [387, 493] },
   { id: 5, name: 'Unova', region: 'Unova', pokemonRange: [494, 649] },
   { id: 6, name: 'Kalos', region: 'Kalos', pokemonRange: [650, 721] },
-  { id: 7, name: 'Alola', region: 'Alola', pokemonRange: [722, 807] },
-  {
-    id: 10,
-    name: localized('Desconhecida', 'Unknown'),
-    region: localized('Desconhecida', 'Unknown'),
-    pokemonRange: [808, 809],
-  },
+  // Meltan and Melmetal (#808–#809) are Generation 7 Pokémon (PokeAPI too), so they stay in Alola.
+  { id: 7, name: 'Alola', region: 'Alola', pokemonRange: [722, 809] },
   { id: 8, name: 'Galar', region: 'Galar', pokemonRange: [810, 898] },
   { id: 11, name: 'Hisui', region: 'Hisui', pokemonRange: [899, 905] },
   { id: 9, name: 'Paldea', region: 'Paldea', pokemonRange: [906, 1025] },
 ];
+
+/** The next generation, announced but not released: /generation/10/ shows it as coming soon. */
+export const UPCOMING_GENERATION = {
+  id: 10,
+  name: localized('Geração 10', 'Generation 10'),
+  games: localized('Pokémon Winds e Pokémon Waves', 'Pokémon Winds and Pokémon Waves'),
+  platform: 'Nintendo Switch 2',
+  year: 2027,
+} as const;
 
 // Product-maintained classification; includes the Primal forms.
 export const MEGA_POKEMON_IDS = new Set([

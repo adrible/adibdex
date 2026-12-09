@@ -216,6 +216,9 @@
   .catalog-empty {
     @apply col-span-full py-12 text-center text-muted-foreground;
   }
+  .catalog-upcoming {
+    @apply mx-auto flex max-w-xl flex-col items-center gap-6 py-12 text-center text-muted-foreground;
+  }
   .catalog-pagination {
     @apply my-8 flex items-center justify-center gap-3;
   }

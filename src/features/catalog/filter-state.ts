@@ -54,7 +54,6 @@ export type RegionOption =
   | 'Unova'
   | 'Kalos'
   | 'Alola'
-  | 'Desconhecida'
   | 'Galar'
   | 'Hisui'
   | 'Paldea';

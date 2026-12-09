@@ -1,6 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { GENERATIONS, NATIONAL_POKEDEX_SIZE } from '../src/lib/pokemon/constants.ts';
+import {
+  GENERATIONS,
+  NATIONAL_POKEDEX_SIZE,
+  UPCOMING_GENERATION,
+} from '../src/lib/pokemon/constants.ts';
 import { INFO_PATHS } from '../src/lib/site-info.ts';
 
 export const origin = 'https://adibdex.com';
@@ -21,8 +25,12 @@ export const FUNCTION_PAGE_PATHS = [
 const sitemapPaths = (routes) => [...routes.map(({ path }) => path), ...FUNCTION_PAGE_PATHS];
 const catalogPath = 'public/data/catalog.json';
 // The prerendered pages are in Portuguese, but Node's navigator.language may make the shared
-// constants English: name Meltan and Melmetal's "region" explicitly.
-export const regionName = ({ id, region }) => (id === 10 ? 'Desconhecida' : region);
+// constants English: the upcoming generation is named here.
+export const UPCOMING_GENERATION_ROUTE = {
+  path: `/generation/${UPCOMING_GENERATION.id}`,
+  title: `Geração ${UPCOMING_GENERATION.id}`,
+  description: `Geração ${UPCOMING_GENERATION.id} da Pokédex: Pokémon Winds e Pokémon Waves, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
+};
 
 export async function readSeoRoutes(source = catalogPath) {
   const { entries, gameSets = [] } = JSON.parse(await readFile(source, 'utf8'));
@@ -54,9 +62,10 @@ export async function readSeoRoutes(source = catalogPath) {
     { path: '/gmax', title: 'Gigantamax', category: 'gmax' },
     ...generations.map(({ id, region, pokemonRange }) => ({
       path: `/generation/${id}`,
-      title: regionName({ id, region }),
+      title: region,
       pokemonRange,
     })),
+    UPCOMING_GENERATION_ROUTE,
   ];
   const routes = [
     ...catalogs,

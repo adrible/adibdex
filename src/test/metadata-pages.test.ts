@@ -73,6 +73,20 @@ describe('generated Pokémon search pages', () => {
         'text/html',
       );
       expect(national.querySelectorAll('a[href^="/pokemon/"]')).toHaveLength(entries.length);
+      // Generation 10 is the upcoming one, not Meltan and Melmetal (now listed in Alola).
+      const nextGeneration = new DOMParser().parseFromString(
+        await readFile(join(outDir, 'generation/10/index.html'), 'utf8'),
+        'text/html',
+      );
+      expect(nextGeneration.querySelector('#root h1')!.textContent).toContain('Geração 10');
+      expect(nextGeneration.querySelectorAll('#root a[href^="/pokemon/"]')).toHaveLength(0);
+      expect(
+        nextGeneration.querySelector<HTMLMetaElement>('meta[name="description"]')!.content,
+      ).toContain('Pokémon Winds e Pokémon Waves');
+      const alola = await readFile(join(outDir, 'generation/7/index.html'), 'utf8');
+      expect(alola).toContain('href="/pokemon/809/"');
+      const meltan = await readFile(join(outDir, 'pokemon/808/index.html'), 'utf8');
+      expect(meltan).toContain('<a href="/generation/7/">Alola</a>');
       const home = new DOMParser().parseFromString(
         await readFile(join(outDir, 'index.html'), 'utf8'),
         'text/html',
@@ -97,9 +111,11 @@ describe('generated Pokémon search pages', () => {
       // The site's own tools are described and linked on the home before JavaScript.
       expect(home.querySelector('#root a[href="/teambuilder/"]')).not.toBeNull();
       expect(home.querySelector('#root a[href="/jogos/sudomon/"]')).not.toBeNull();
-      // Portuguese pages: the region of Meltan and Melmetal is not named in English.
-      expect(home.querySelector('#root')!.textContent).toContain('Desconhecida');
-      expect(home.querySelector('#root')!.textContent).not.toContain('Unknown');
+      // Portuguese pages: the upcoming generation is not named in English, and the old
+      // "Unknown" region of Meltan and Melmetal (now in Alola) is gone.
+      expect(home.querySelector('#root')!.textContent).toContain('Geração 10');
+      expect(home.querySelector('#root')!.textContent).not.toContain('Generation 10');
+      expect(home.querySelector('#root')!.textContent).not.toContain('Desconhecida');
       const sitemap = new DOMParser().parseFromString(
         await readFile(join(outDir, 'sitemap.xml'), 'utf8'),
         'text/xml',

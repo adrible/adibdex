@@ -1,4 +1,4 @@
-import { GENERATIONS } from '@/lib/pokemon/constants';
+import { GENERATIONS, UPCOMING_GENERATION } from '@/lib/pokemon/constants';
 import { getSiteLanguage, localized } from '@/lib/language';
 import { pokemonSearchDescription } from '@/lib/pokemon-search';
 import { LINK_PREVIEW, previewImageFor } from '@/lib/link-preview';
@@ -45,6 +45,12 @@ function formatPokemonName(name: string) {
 function capitalize(word: string) {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
+
+const upcomingGenerationDescription = () =>
+  localized(
+    `Geração 10 da Pokédex: ${UPCOMING_GENERATION.games}, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
+    `Generation 10 of the Pokédex: ${UPCOMING_GENERATION.games}, planned for ${UPCOMING_GENERATION.year} on ${UPCOMING_GENERATION.platform}. The new Pokémon join AdibDex once the games are out.`,
+  );
 
 export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -95,8 +101,12 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
     description = text.description;
   } else if (generationMatch) {
     const generation = GENERATIONS.find((g) => g.id === Number(generationMatch[1]));
-    if (generation) {
-      title = `${generation.region === 'Desconhecida' ? localized('Desconhecida', 'Unknown') : generation.region} — AdibDex`;
+    if (Number(generationMatch[1]) === UPCOMING_GENERATION.id) {
+      title = `${UPCOMING_GENERATION.name} — AdibDex`;
+      description = upcomingGenerationDescription();
+      canonicalPath = `/generation/${UPCOMING_GENERATION.id}`;
+    } else if (generation) {
+      title = `${generation.region} — AdibDex`;
       description = localized(
         `Conheça os Pokémon de ${generation.region} na AdibDex. Consulte tipos, habilidades, ataques e jogos e explore suas evoluções.`,
         `Explore Pokémon from ${generation.region} in AdibDex. View types, abilities, moves, and games, and discover their evolution paths.`,

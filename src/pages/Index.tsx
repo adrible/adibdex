@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FRESH_SEARCH_STATE } from '@/features/catalog/use-catalog-view';
-import { GENERATIONS } from '@/lib/pokeapi';
+import { GENERATIONS, NATIONAL_POKEDEX_SIZE, UPCOMING_GENERATION } from '@/lib/pokeapi';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { ChevronRight } from 'lucide-react';
 import { Changelog } from '@/components/Changelog';
@@ -58,10 +58,6 @@ const REGION_STARTERS: Record<string, string[]> = {
     'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/906.png',
     'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/909.png',
     'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/912.png',
-  ],
-  Desconhecida: [
-    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/808.png',
-    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/809.png',
   ],
 };
 
@@ -193,13 +189,8 @@ export default function Index() {
               state={FRESH_SEARCH_STATE}
               className="home-region-button"
             >
-              <StarterDisplay
-                sprites={REGION_STARTERS[gen.id === 10 ? 'Desconhecida' : gen.region] ?? []}
-                label={gen.region}
-              />
-              <h3>
-                {gen.region === 'Desconhecida' ? localized('Desconhecida', 'Unknown') : gen.region}
-              </h3>
+              <StarterDisplay sprites={REGION_STARTERS[gen.region] ?? []} label={gen.region} />
+              <h3>{gen.region}</h3>
               <span className="home-region-code">
                 #{String(gen.pokemonRange[0]).padStart(4, '0')} — #
                 {String(gen.pokemonRange[1]).padStart(4, '0')}
@@ -207,6 +198,35 @@ export default function Index() {
               <ChevronRight className="home-region-arrow" aria-hidden="true" />
             </Link>
           ))}
+          {/* Generation 10 is announced but not out: a disabled card, not a link. */}
+          <div
+            className="home-region-button home-region-button--upcoming"
+            aria-disabled="true"
+            title={localized(
+              `${UPCOMING_GENERATION.name} · em breve (${UPCOMING_GENERATION.year})`,
+              `${UPCOMING_GENERATION.name} · coming in ${UPCOMING_GENERATION.year}`,
+            )}
+          >
+            <div className="home-starters" aria-hidden="true">
+              {['?', '?', '?'].map((mark, index) => (
+                <span key={index} className="home-upcoming-mark">
+                  {mark}
+                </span>
+              ))}
+            </div>
+            <h3>
+              <span aria-hidden="true">???</span>
+              <span className="sr-only">
+                {localized(
+                  `${UPCOMING_GENERATION.name}, em breve`,
+                  `${UPCOMING_GENERATION.name}, coming soon`,
+                )}
+              </span>
+            </h3>
+            <span className="home-region-code">
+              #{String(NATIONAL_POKEDEX_SIZE + 1).padStart(4, '0')} — ???
+            </span>
+          </div>
           {SPECIAL_CATALOGS.map(({ path, label, sprites }) => (
             <Link key={path} to={path} state={FRESH_SEARCH_STATE} className="home-region-button">
               <StarterDisplay sprites={sprites} label={label} />
