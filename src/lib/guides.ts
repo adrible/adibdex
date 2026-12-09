@@ -430,7 +430,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Tipo: só tipo Água, por exemplo, ou Pokémon que tenham dois tipos escolhidos ao mesmo tempo.',
             'Fraquezas e vantagens: Pokémon fracos a um tipo ou que acertem um tipo com vantagem.',
-            'Jogo: só Pokémon que aprendem golpes naquele jogo.',
+            'Jogo: só Pokémon que dá para ter naquele jogo (Pokédex regional, encontros, evoluções e trocas dentro do jogo), os mesmos que o Team Builder aceita lá.',
             'Região, estágio de evolução e grupos como iniciais, lendários, míticos, Ultracriaturas, Paradoxo, bebês e fósseis.',
             'Mega Evolução e Gigantamax: com ou sem essas formas.',
           ],
@@ -439,7 +439,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Um de cada vez, com regras diferentes',
           paragraphs: [
             'Randomizar um sorteia só a próxima Poké Ball vazia, e o dado embaixo de cada Pokémon sorteia de novo só aquele. Assim dá para montar o time aos poucos: sorteie um lutador, trave, troque as regras (um tipo Fogo, depois um lendário de Johto) e sorteie o próximo.',
-            'Gostou de algum? Trave-o e toque em Randomizar de novo: só os outros mudam. Quando o time estiver pronto, abra-o no Team Builder para escolher golpes, habilidades e itens e ver a análise de fraquezas e cobertura.',
+            'Gostou de algum? Trave-o e toque em Randomizar de novo: só os outros mudam. Quando o time estiver pronto, abra-o no Team Builder: ele abre no jogo escolhido no filtro (Champions no modo competitivo), e cada Pokémon já chega com natureza e golpes sugeridos daquele jogo, que você troca à vontade ou sorteia com Golpes aleatórios. Lá também dá para escolher habilidades e itens e ver a análise de fraquezas e cobertura.',
           ],
         },
       ],
@@ -463,7 +463,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Type: only Water types, for example, or Pokémon that have two chosen types at once.',
             'Weaknesses and strengths: Pokémon weak to a type or that hit a type super effectively.',
-            'Game: only Pokémon that learn moves in that game.',
+            'Game: only Pokémon you can get in that game (regional Pokédex, encounters, evolutions and in-game trades), the same ones the Team Builder accepts there.',
             'Region, evolution stage and groups such as starters, legendaries, mythicals, Ultra Beasts, Paradox, babies and fossils.',
             'Mega Evolution and Gigantamax: with or without those forms.',
           ],
@@ -472,7 +472,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'One at a time, with different rules',
           paragraphs: [
             'Randomize one draws only the next empty Poké Ball, and the die under each Pokémon redraws only that one. That way you can build the team bit by bit: draw a fighter, lock it, change the rules (a Fire type, then a Johto legendary) and draw the next one.',
-            'Like one of them? Lock it and tap Randomize again: only the others change. When the team is ready, open it in the Team Builder to pick moves, abilities and items and see the weakness and coverage analysis.',
+            'Like one of them? Lock it and tap Randomize again: only the others change. When the team is ready, open it in the Team Builder: it opens in the game chosen in the filter (Champions in competitive mode), and each Pokémon arrives with a suggested nature and moves from that game, which you can change freely or draw with Random moves. There you can also pick abilities and items and see the weakness and coverage analysis.',
           ],
         },
       ],

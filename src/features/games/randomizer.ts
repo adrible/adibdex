@@ -1,5 +1,6 @@
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { textToCode } from '@/lib/team-code';
+import type { TbPokemon } from '@/features/teambuilder/data';
 
 export const RANDOM_TEAM_SIZE = 6;
 
@@ -40,7 +41,40 @@ export function drawSlots<T extends Mon>(
 /** Same IDs as the casual Team Builder ("raichu-alola" → "raichualola"). */
 const teamBuilderId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-/** Team Builder link code for the team: casual mode, any game, species only. */
-export function teamBuilderCode(team: Pick<PokemonBasic, 'name'>[]): Promise<string> {
-  return textToCode(['c', 'all', ...team.map((p) => `${teamBuilderId(p.name)},,,,,`)].join('~'));
+/** Megas are never in the list: they come from holding the stone. */
+type DexEntry = Pick<TbPokemon, 'id' | 'dexId'>;
+
+/** The Team Builder entry of a Pokédex Pokémon in one game (Champions uses Showdown IDs). */
+export function speciesInGame(
+  dex: { pickable: DexEntry[] },
+  pokemon: Pick<PokemonBasic, 'id' | 'name'>,
+) {
+  const options = dex.pickable.filter((p) => p.dexId === pokemon.id);
+  return (options.find((p) => p.id === teamBuilderId(pokemon.name)) ?? options[0])?.id;
+}
+
+/**
+ * Only the Pokémon the Team Builder accepts in the chosen game (regional Pokédex, encounters,
+ * evolutions), so the team that opens there is the same team that was drawn.
+ */
+export function poolInGame<T extends Pick<PokemonBasic, 'id' | 'name'>>(
+  pool: T[],
+  dex: { pickable: DexEntry[] },
+): T[] {
+  const ids = new Set(dex.pickable.map((p) => p.dexId));
+  return pool.filter((p) => ids.has(p.id));
+}
+
+/**
+ * Team Builder link code for the team, species only. With a game, it opens in that game
+ * (Champions is the competitive mode); without one, casual mode for any game.
+ */
+export function teamBuilderCode(
+  team: Pick<PokemonBasic, 'id' | 'name'>[],
+  game = '',
+  dex?: { pickable: DexEntry[] },
+): Promise<string> {
+  const header = game === 'champions' ? ['1', 'vgc'] : ['c', game || 'all'];
+  const species = team.map((p) => (dex && speciesInGame(dex, p)) || teamBuilderId(p.name));
+  return textToCode([...header, ...species.map((id) => `${id},,,,,`)].join('~'));
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Lock, Plus, RotateCcw } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { GameGuide } from '@/components/GameGuide';
@@ -25,7 +25,12 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
-import { suggestItems, suggestMoves, suggestNature } from '@/features/teambuilder/recommend';
+import {
+  fillTeam,
+  suggestItems,
+  suggestMoves,
+  suggestNature,
+} from '@/features/teambuilder/recommend';
 import {
   decodeText,
   encodeTeam,
@@ -65,6 +70,9 @@ export default function TeamBuilderPage() {
   const { code: linkCode } = useParams();
   const [code] = useState(() => linkCode ?? readLastTeam());
   const navigate = useNavigate();
+  /** A team from the Randomizer has species only: give it starting sets once. */
+  const location = useLocation();
+  const [fill] = useState(() => !!(location.state as { fill?: boolean } | null)?.fill);
   const [team, setTeam] = useState<Team>(START);
   /** A shared link, or the team before a mode/game switch, waiting for its data. */
   const [pending, setPending] = useState<string | null>(null);
@@ -111,14 +119,17 @@ export default function TeamBuilderPage() {
 
   useEffect(() => {
     if (!pending || !dex) return;
-    const loaded = textToTeam(pending, dex);
+    // Champions sets come from the ladder numbers (null when they could not load).
+    if (fill && !ready && competitive && usage === undefined) return;
+    const read = textToTeam(pending, dex);
+    const loaded = read && fill && !ready ? fillTeam(dex, read, usage) : read;
     if (loaded) {
       setTeam(loaded);
       setSelected(loaded.members.length ? 0 : 'new');
     }
     setPending(null);
     setReady(true);
-  }, [pending, dex]);
+  }, [pending, dex, fill, ready, competitive, usage]);
 
   // Keep the address (and this device) in sync, so the current link is always the team.
   useEffect(() => {

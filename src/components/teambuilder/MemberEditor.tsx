@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Trash2 } from 'lucide-react';
+import { Dices, Sparkles, Trash2 } from 'lucide-react';
 import { localized } from '@/lib/language';
 import {
   spriteFor,
@@ -20,9 +20,11 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { TypeBadge } from '@/components/TypeBadge';
+import { list } from '@/features/teambuilder/verdict';
 import {
   statProfile,
   suggestNature,
+  randomMoves,
   suggestSpreads,
   type ItemTip,
   type MoveTip,
@@ -165,6 +167,14 @@ export function MemberEditor({
               {localized('ver na Pokédex', 'see in the Pokédex')}
             </Link>
           </p>
+          {pokemon.finalHere && (
+            <p className="tb-field-note">
+              {localized(
+                `Forma final neste jogo: ${list(pokemon.finalHere, 'e')} não ${pokemon.finalHere.length > 1 ? 'estão' : 'está'} nele, então não tem como evoluir.`,
+                `Final form in this game: ${list(pokemon.finalHere, 'and')} ${pokemon.finalHere.length > 1 ? 'are' : 'is'} not in it, so it can't evolve.`,
+              )}
+            </p>
+          )}
         </div>
         <div className="tb-editor-actions">
           {usage && (
@@ -173,6 +183,18 @@ export function MemberEditor({
               {localized('Set mais usado', 'Most used set')}
             </button>
           )}
+          <button
+            type="button"
+            className="tb-button"
+            onClick={() => update({ moves: randomMoves(dex, pokemon) })}
+            title={localized(
+              'Sorteia 4 golpes entre os que ele aprende neste jogo',
+              'Draws 4 moves among the ones it learns in this game',
+            )}
+          >
+            <Dices aria-hidden="true" />
+            {localized('Golpes aleatórios', 'Random moves')}
+          </button>
           <button type="button" className="tb-button tb-button--quiet" onClick={onRemove}>
             <Trash2 aria-hidden="true" />
             {localized('Remover', 'Remove')}

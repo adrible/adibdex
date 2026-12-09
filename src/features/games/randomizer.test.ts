@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { codeToText } from '@/lib/team-code';
 import { seededRandom } from './daily';
-import { drawSlots, emptySlots, teamBuilderCode } from './randomizer';
+import { drawSlots, emptySlots, poolInGame, speciesInGame, teamBuilderCode } from './randomizer';
 
 const mon = (id: number, baseId = id) => ({ id, baseId });
 type Mon = ReturnType<typeof mon>;
@@ -45,7 +45,36 @@ describe('Randomizer', () => {
   });
 
   it('opens in the casual Team Builder for any game', async () => {
-    const code = await teamBuilderCode([{ name: 'raichu-alola' }, { name: 'mr-mime' }]);
+    const code = await teamBuilderCode([
+      { id: 10100, name: 'raichu-alola' },
+      { id: 122, name: 'mr-mime' },
+    ]);
     expect(await codeToText(code)).toBe('c~all~raichualola,,,,,~mrmime,,,,,');
+  });
+
+  it('keeps the game: only what the Team Builder accepts there, with its own IDs', async () => {
+    const dex = {
+      pickable: [
+        { id: 'pikachu', dexId: 25 },
+        { id: 'pyroar', dexId: 668 },
+        { id: 'rotomwash', dexId: 479 },
+        { id: 'rotom', dexId: 479 },
+      ],
+    };
+    const team = [
+      { id: 25, name: 'pikachu' },
+      { id: 668, name: 'pyroar-male' },
+      { id: 479, name: 'rotom' },
+      { id: 1, name: 'bulbasaur' },
+    ];
+    expect(poolInGame(team, dex).map((p) => p.id)).toEqual([25, 668, 479]);
+    expect(speciesInGame(dex, team[2])).toBe('rotom');
+    const fits = team.slice(0, 3);
+    expect(await codeToText(await teamBuilderCode(fits, 'champions', dex))).toBe(
+      '1~vgc~pikachu,,,,,~pyroar,,,,,~rotom,,,,,',
+    );
+    expect(await codeToText(await teamBuilderCode(fits.slice(0, 1), 'x-y', dex))).toBe(
+      'c~x-y~pikachu,,,,,',
+    );
   });
 });
