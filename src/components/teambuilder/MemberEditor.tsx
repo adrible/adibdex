@@ -20,6 +20,7 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { TypeBadge } from '@/components/TypeBadge';
+import { list } from '@/features/teambuilder/verdict';
 import {
   statProfile,
   suggestNature,
@@ -166,6 +167,14 @@ export function MemberEditor({
               {localized('ver na Pokédex', 'see in the Pokédex')}
             </Link>
           </p>
+          {pokemon.finalHere && (
+            <p className="tb-field-note">
+              {localized(
+                `Forma final neste jogo: ${list(pokemon.finalHere, 'e')} não ${pokemon.finalHere.length > 1 ? 'estão' : 'está'} nele, então não tem como evoluir.`,
+                `Final form in this game: ${list(pokemon.finalHere, 'and')} ${pokemon.finalHere.length > 1 ? 'are' : 'is'} not in it, so it can't evolve.`,
+              )}
+            </p>
+          )}
         </div>
         <div className="tb-editor-actions">
           {usage && (

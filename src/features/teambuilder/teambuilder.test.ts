@@ -370,6 +370,44 @@ describe('casual mode', () => {
     expect(alone.nature).toBe(suggestNature(rare));
   });
 
+  it('treats a Pokémon whose evolutions are not in the game as a final form', () => {
+    const scyther = rb.byId.get('scyther')!;
+    expect(scyther.nfe).toBeUndefined();
+    expect(scyther.finalHere).toEqual(expect.arrayContaining(['Scizor']));
+    expect(rb.byId.get('golbat')!.finalHere).toEqual(['Crobat']);
+    // Evolutions in the game keep it unevolved.
+    expect(rb.byId.get('eevee')!.nfe).toBe(true);
+    expect(rb.byId.get('eevee')!.finalHere).toBeUndefined();
+    expect(sv.byId.get('scyther')!.nfe).toBe(true);
+    // Any game: everything it can become counts.
+    const any = casualDex(catalog, casual, 'all');
+    expect(any.byId.get('golbat')!.nfe).toBe(true);
+    // Final here, so it can be suggested as a partner.
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'red-blue',
+      members: ['snorlax', 'lapras', 'pikachu'].map((id) => newMember(rb.byId.get(id)!)),
+    };
+    expect(suggestPartners(rb, team, null).map((s) => s.pokemon.id)).toContain('scyther');
+  });
+
+  it('suggests ordinary Pokémon before legendaries', () => {
+    expect(sv.byId.get('chienpao')!.legendary).toBe(true);
+    expect(rb.byId.get('zapdos')!.legendary).toBe(true);
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'red-blue',
+      members: ['garchomp', 'gengar']
+        .filter((id) => rb.byId.has(id))
+        .map((id) => newMember(rb.byId.get(id)!)),
+    };
+    const top = suggestPartners(rb, team, null).slice(0, 6);
+    expect(top.length).toBeGreaterThan(0);
+    expect(top.some((s) => s.pokemon.legendary)).toBe(false);
+  });
+
   it('draws four different moves it can learn in the game', () => {
     const gengar = rb.byId.get('gengar')!;
     for (let i = 0; i < 20; i++) {

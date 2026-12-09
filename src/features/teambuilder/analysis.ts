@@ -299,6 +299,9 @@ export interface Suggestion {
  *   Speed the team lacks, and the doubles roles it misses;
  * - the ladder (competitive): frequent teammates and usage. Casual leans on base stats instead.
  */
+/** Enough to put legendaries after the ordinary Pokémon that fit about as well. */
+const LEGENDARY_PENALTY = 1.5;
+
 export function suggestPartners(
   dex: TbDex,
   team: Team,
@@ -448,6 +451,9 @@ export function suggestPartners(
     if (stats) score += Math.min(stats.usage, 0.5);
     // Without ladder data, prefer sturdier Pokémon among those that fit the same way.
     if (team.mode === 'casual') score += (Math.min(total, 600) / 600) * 0.8;
+    // Legendaries are scarce in a playthrough (often one of each) and rarely on real teams:
+    // suggest them after the others. Champions already ranks by ladder usage.
+    if (team.mode === 'casual' && pokemon.legendary) score -= LEGENDARY_PENALTY;
     if (stacks.length >= 2) score -= 0.5;
     if (reasons.length && score > 0) results.push({ pokemon, score, reasons: reasons.slice(0, 3) });
   }

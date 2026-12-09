@@ -25,7 +25,7 @@ export interface Verdict {
 }
 
 const pt = (type: string) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type;
-const list = (items: string[], and: string) =>
+export const list = (items: string[], and: string) =>
   items.length <= 1
     ? (items[0] ?? '')
     : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`;
