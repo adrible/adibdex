@@ -14,6 +14,11 @@ describe('search metadata', () => {
     });
     expect(getPageMetadata('/generation/11').title).toContain('Hisui');
     expect(getPageMetadata('/generation/999').indexable).toBe(false);
+    expect(getPageMetadata('/generation/10')).toMatchObject({
+      canonical: `${SITE_URL}/generation/10/`,
+      indexable: true,
+    });
+    expect(getPageMetadata('/generation/10').description).toContain('2027');
     expect(getPageMetadata('/pokemon/invalid').indexable).toBe(false);
     expect(getPageMetadata('/not-found').indexable).toBe(false);
     expect(getPageMetadata('/jogos/dailymon')).toMatchObject({
