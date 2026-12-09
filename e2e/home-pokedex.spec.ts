@@ -47,7 +47,7 @@ test('home navigation and readable typography carry into catalogs and Pokémon r
   await page.locator('a.home-region-button[href="/generation/1/"]').click();
   await expect(page).toHaveURL(/\/generation\/1\/$/);
   await page.goto('/pokemon/1');
-  await expect(page.locator('.pokedex-name')).toHaveText('bulbasaur');
+  await expect(page.locator('.pokedex-name')).toHaveText('Bulbasaur');
   expect(
     await page.locator('.pokedex-page').evaluate((element) => getComputedStyle(element).fontFamily),
   ).toContain('Chakra Petch');

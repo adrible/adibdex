@@ -89,7 +89,7 @@ test('two-way branches keep their descendants in separate paths on mobile', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/pokemon/265');
   const panel = page.getByRole('region', { name: 'Linha Evolutiva' });
-  await expect(panel.getByText('2 evoluções possíveis de wurmple', { exact: true })).toBeVisible();
+  await expect(panel.getByText('2 evoluções possíveis de Wurmple', { exact: true })).toBeVisible();
   const silcoon = panel.locator('[data-species-id="266"]');
   const cascoon = panel.locator('[data-species-id="268"]');
   await expect(silcoon.locator('a[href="/pokemon/267/"]')).toHaveCount(1);

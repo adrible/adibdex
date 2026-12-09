@@ -36,6 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Team Builder casual: quem só evolui em Pokémon que não estão no jogo escolhido (Scyther em Red/Blue, sem Scizor) conta como forma final, com um aviso na ficha; as sugestões de parceiros mostram primeiro os Pokémon comuns e deixam lendários e míticos para depois.',
       'Formas alternativas, como Rotom Calor, Giratina Origem e Urshifu Golpe Fluido, ganharam ficha própria, que também abre direto pelo link e aparece na busca da tela inicial.',
       'A região "Desconhecida" saiu: Meltan e Melmetal agora aparecem em Alola, a geração deles. No lugar, a Geração 10 (Pokémon Winds e Pokémon Waves, previstos para 2027) aparece apagada na tela inicial, como "???", à espera dos novos Pokémon, e a página dela mostra os iniciais Browt, Pombon e Gecqua com sprites feitos pela AdibDex.',
+      'Megas e formas Primais com o nome sempre na mesma ordem em todo o site (Pokédex, Team Builder, Jogos e Randomizer): Mega Charizard X, Mega Lucario, Primal Groudon. A busca acha pelos dois jeitos.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -60,6 +61,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Casual Team Builder: a Pokémon that only evolves into Pokémon missing from the chosen game (Scyther in Red/Blue, without Scizor) counts as a final form, with a note on its card; partner suggestions show ordinary Pokémon first and leave legendaries and mythicals for later.',
       'Alternate forms, such as Heat Rotom, Origin Forme Giratina and Rapid Strike Urshifu, now have their own page, which also opens straight from a link and shows up in the home search.',
       'The "Unknown" region is gone: Meltan and Melmetal now show up in Alola, their generation. In its place, Generation 10 (Pokémon Winds and Pokémon Waves, planned for 2027) shows up greyed out on the home screen as "???", waiting for the new Pokémon, and its page shows the starters Browt, Pombon and Gecqua with sprites made by AdibDex.',
+      'Megas and Primal forms are named in the same order across the whole site (Pokédex, Team Builder, Games and Randomizer): Mega Charizard X, Mega Lucario, Primal Groudon. Search finds them either way.',
     ],
   },
   {
@@ -79,7 +81,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'O shiny ligado numa lista continua ligado ao abrir a ficha.',
       'Paginado/Todos também em Mega, Gigantamax e formas regionais.',
       'Ataques aprendidos em Pokémon Legends: Z-A, com o jogo disponível no filtro do catálogo.',
-      'Habilidades de Golisopod Mega e Baxcalibur Mega e peso de Dipplin corrigidos conforme a PokeAPI.',
+      'Habilidades de Mega Golisopod e Mega Baxcalibur e peso de Dipplin corrigidos conforme a PokeAPI.',
     ],
     changesEn: [
       'Team Builder: casual mode for any game, only with Pokémon you can get in it (types, coverage and suggestions) and a Pokémon Champions competitive mode (VGC and singles) with Stat Points, doubles roles, speed, threats and ladder partners. The team is saved in the link and on the device, with move, item, nature and Stat Point suggestions.',
@@ -93,7 +95,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Shiny turned on in a list stays on when opening a record.',
       'Paged/All controls also on Mega, Gigantamax and regional forms.',
       'Moves learned in Pokémon Legends: Z-A, with the game available in the catalog filter.',
-      'Golisopod Mega and Baxcalibur Mega abilities and Dipplin weight corrected to match PokeAPI.',
+      'Mega Golisopod and Mega Baxcalibur abilities and Dipplin weight corrected to match PokeAPI.',
     ],
   },
   {

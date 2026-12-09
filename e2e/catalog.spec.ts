@@ -246,9 +246,9 @@ test('rapid next/back navigation does not display a stale detail response', asyn
   await page.goto('/pokemon/1');
   await page.getByRole('link', { name: 'Próximo Pokémon', exact: true }).click();
   await page.goto('/pokemon/3');
-  await expect(page.locator('h2')).toContainText('venusaur');
+  await expect(page.locator('h2')).toContainText('Venusaur');
   release();
-  await expect(page.locator('h2')).toContainText('venusaur');
+  await expect(page.locator('h2')).toContainText('Venusaur');
   await expect(page).toHaveURL(/\/pokemon\/3$/);
 });
 
@@ -267,7 +267,7 @@ test('invalid detail IDs fail locally and HTTP errors can be retried', async ({ 
   });
   failing = false;
   await page.getByRole('button', { name: 'Tentar novamente' }).first().click();
-  await expect(page.locator('h2')).toContainText('pikachu');
+  await expect(page.locator('h2')).toContainText('Pikachu');
 });
 
 test('mobile keyboard interaction opens, applies and closes filters', async ({ page }) => {

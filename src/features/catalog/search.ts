@@ -1,6 +1,7 @@
 import type { PokemonBasic } from '@/lib/pokemon/types';
 import { HIDDEN_VERSION_GROUPS, TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
 import { searchTypeName } from '@/lib/pokemon-search';
+import { pokemonName } from '@/lib/pokemon-name';
 
 /** Shorter queries only match a move by its full name, so "char" style prefixes stay readable. */
 export const MIN_MOVE_SEARCH_LENGTH = 4;
@@ -45,11 +46,12 @@ export function createPokemonSearchRank(search: string, game = '') {
   const type = typeForQuery(query);
 
   return (pokemon: PokemonBasic): number | null => {
-    const name = label(pokemon.name);
+    // Both "charizard mega x" (the slug) and "mega charizard x" (the name shown) find it.
+    const names = [label(pokemon.name), label(pokemonName(pokemon.name))];
     const number = String(pokemon.baseId ?? pokemon.id);
-    if (name.startsWith(query) || number === query) return 0;
+    if (names.some((name) => name.startsWith(query)) || number === query) return 0;
     if (number.includes(query) || String(pokemon.id).includes(query)) return 1;
-    if (name.includes(query)) return 2;
+    if (names.some((name) => name.includes(query))) return 2;
     if (type && pokemon.types.includes(type)) return 3;
     if (pokemon.abilities?.some((ability) => label(ability.name).includes(query))) return 4;
     if (

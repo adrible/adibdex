@@ -34,6 +34,8 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
         const name = normalizeSearch(p.name);
         return (
           name.includes(q) ||
+          // "charizard mega" still finds "Mega Charizard X" (the id keeps Showdown's order).
+          p.id.includes(q.replace(/ /g, '')) ||
           p.types.some((t) => normalizeSearch(t) === q || normalizeSearch(typeLabel(t)) === q)
         );
       })

@@ -5,6 +5,7 @@ import type { PokemonBasic } from '@/lib/pokemon/types';
 import { EvolutionCard } from './EvolutionCard';
 import { EvolutionTransition } from './EvolutionTransition';
 import { localized } from '@/lib/language';
+import { pokemonName } from '@/lib/pokemon-name';
 
 interface Props {
   nodes: EvolutionNode[];
@@ -38,14 +39,14 @@ function Branch({
           <GitBranch className="h-4 w-4" aria-hidden="true" />
           <p>
             {children.length} {localized('evoluções possíveis de', 'possible evolutions from')}{' '}
-            <span className="capitalize">{step.name.replace(/-/g, ' ')}</span>
+            <span className="capitalize">{pokemonName(step.name)}</span>
           </p>
         </div>
       )}
       <div
         className={`evolution-tree-children ${split ? 'evolution-tree-children--split' : ''} ${children.length > 3 ? 'evolution-tree-children--many' : ''}`}
         role="group"
-        aria-label={`${localized('Evoluções de', 'Evolutions from')} ${step.name.replace(/-/g, ' ')}`}
+        aria-label={`${localized('Evoluções de', 'Evolutions from')} ${pokemonName(step.name)}`}
       >
         {children.map((child) => (
           <Branch key={child.step.id} node={child} parentName={step.name} {...context} />
@@ -58,12 +59,12 @@ function Branch({
       {parentName ? (
         <article
           className={`evolution-outcome ${children.length ? 'evolution-outcome--continued' : ''}`}
-          aria-label={`${localized('Evolução de', 'Evolution from')} ${parentName.replace(/-/g, ' ')} ${localized('para', 'to')} ${step.name.replace(/-/g, ' ')}`}
+          aria-label={`${localized('Evolução de', 'Evolution from')} ${pokemonName(parentName)} ${localized('para', 'to')} ${pokemonName(step.name)}`}
         >
           <h5 className="evolution-outcome-heading">
-            <span className="capitalize">{parentName.replace(/-/g, ' ')}</span>
+            <span className="capitalize">{pokemonName(parentName)}</span>
             <ArrowRight aria-hidden="true" />
-            <span className="capitalize">{step.name.replace(/-/g, ' ')}</span>
+            <span className="capitalize">{pokemonName(step.name)}</span>
           </h5>
           <EvolutionTransition
             conditions={step.conditions}

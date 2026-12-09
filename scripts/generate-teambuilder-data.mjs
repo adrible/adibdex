@@ -184,6 +184,16 @@ const chart = Object.fromEntries(
   ]),
 );
 
+/** "Charizard" + "Mega-Y" → "Mega Charizard Y"; "Meowstic" + "F-Mega" → "Mega Meowstic F". */
+function formeName(base, forme) {
+  const words = forme.split('-');
+  const prefix = words.find((w) => w === 'Mega' || w === 'Primal');
+  if (!prefix) return `${base} ${words.join(' ')}`;
+  const rest = words.filter((w) => w !== prefix);
+  const letter = rest.length && /^[XYZ]$/.test(rest.at(-1)) ? rest.pop() : '';
+  return [prefix, base, ...rest, letter].filter(Boolean).join(' ');
+}
+
 const MOVE_FLAGS = ['contact', 'sound', 'punch', 'bite', 'slicing', 'pulse', 'bullet', 'wind'];
 const usedMoves = new Set();
 const usedAbilities = new Set();
@@ -204,8 +214,9 @@ const pokemon = species
     const b = s.baseStats;
     return {
       id: s.id,
-      // "Charizard Mega Y" like the Pokédex, keeping hyphens that belong to the name (Ho-Oh).
-      name: s.forme ? `${s.baseSpecies} ${s.forme.replace(/-/g, ' ')}` : s.name,
+      // "Raichu Alola" like the Pokédex, keeping hyphens that belong to the name (Ho-Oh); Megas
+      // and Primals always lead with the prefix: "Mega Charizard Y", "Mega Meowstic F".
+      name: s.forme ? formeName(s.baseSpecies, s.forme) : s.name,
       dexId: entry.id,
       ...(exact ? {} : { approxSprite: true }),
       ...(s.baseSpecies && s.baseSpecies !== s.name ? { base: toID(s.baseSpecies) } : {}),

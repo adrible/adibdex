@@ -61,8 +61,8 @@ describe('incoming evolution methods', () => {
       [step(2, 'ivysaur', 1, [16])],
       [step(3, 'venusaur', 2, [32])],
     ]);
-    const first = screen.getByRole('group', { name: 'Como evoluir bulbasaur para ivysaur' });
-    const second = screen.getByRole('group', { name: 'Como evoluir ivysaur para venusaur' });
+    const first = screen.getByRole('group', { name: 'Como evoluir Bulbasaur para Ivysaur' });
+    const second = screen.getByRole('group', { name: 'Como evoluir Ivysaur para Venusaur' });
     expect(within(first).getByText('Nível 16')).toBeVisible();
     expect(within(first).queryByText('Nível 32')).toBeNull();
     expect(within(second).getByText('Nível 32')).toBeVisible();
@@ -80,23 +80,23 @@ describe('incoming evolution methods', () => {
       [step(2, 'left', 1, [16, 20]), step(3, 'right', 1, [32])],
       [step(4, 'final', 2, [40])],
     ]);
-    const left = screen.getByRole('article', { name: 'Evolução de base para left' });
+    const left = screen.getByRole('article', { name: 'Evolução de Base para Left' });
     expect(within(left).getByText('Nível 16')).toBeVisible();
     expect(within(left).getByText('Outras condições (1)')).toBeVisible();
     expect(within(left).getByText('Nível 20')).not.toBeVisible();
-    expect(screen.getByRole('group', { name: 'Como evoluir base para right' })).toHaveTextContent(
+    expect(screen.getByRole('group', { name: 'Como evoluir Base para Right' })).toHaveTextContent(
       'Nível 32',
     );
-    expect(screen.getByRole('group', { name: 'Como evoluir left para final' })).toHaveTextContent(
+    expect(screen.getByRole('group', { name: 'Como evoluir Left para Final' })).toHaveTextContent(
       'Nível 40',
     );
     expect(
-      within(left).getByRole('article', { name: 'Evolução de left para final' }),
+      within(left).getByRole('article', { name: 'Evolução de Left para Final' }),
     ).toBeVisible();
     expect(
-      within(screen.getByRole('article', { name: 'Evolução de base para right' })).queryByRole(
+      within(screen.getByRole('article', { name: 'Evolução de Base para Right' })).queryByRole(
         'article',
-        { name: 'Evolução de left para final' },
+        { name: 'Evolução de Left para Final' },
       ),
     ).toBeNull();
     expect(container.querySelector('.evolution-tree-member .evolution-requirements')).toBeNull();

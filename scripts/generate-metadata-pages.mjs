@@ -17,6 +17,7 @@ import {
 } from '../src/lib/pokemon/constants.ts';
 
 import { CONTACT_EMAIL, FEEDBACK_MAILTO, INFO_PAGES } from '../src/lib/site-info.ts';
+import { pokemonName } from '../src/lib/pokemon-name.ts';
 import {
   canonicalUrl,
   checkBuiltPages,
@@ -35,24 +36,8 @@ const escape = (value) =>
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
-const displayName = (name) => {
-  const special = {
-    'mr-mime': 'Mr. Mime',
-    'mime-jr': 'Mime Jr.',
-    'type-null': 'Type: Null',
-    'ho-oh': 'Ho-Oh',
-    'jangmo-o': 'Jangmo-o',
-    'hakamo-o': 'Hakamo-o',
-    'kommo-o': 'Kommo-o',
-  };
-  return (
-    special[name] ||
-    name
-      .split('-')
-      .map((word) => word[0].toUpperCase() + word.slice(1))
-      .join(' ')
-  );
-};
+// Same names as the app: "Mega Charizard X", "Mr. Mime", "Ho-Oh".
+const displayName = pokemonName;
 
 const STAT_LABELS = {
   hp: 'HP',

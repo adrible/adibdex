@@ -3,6 +3,7 @@ import { getSiteLanguage, localized } from '@/lib/language';
 import { pokemonSearchDescription } from '@/lib/pokemon-search';
 import { LINK_PREVIEW, previewImageFor } from '@/lib/link-preview';
 import { INFO_PAGES, INFO_PATHS, type InfoPageId } from '@/lib/site-info';
+import { pokemonName } from '@/lib/pokemon-name';
 
 export const SITE_URL = 'https://adibdex.com';
 export const SITE_TITLE = localized(
@@ -30,16 +31,7 @@ function formatPokemonName(name: string) {
     return getSiteLanguage() === 'pt' ? `${pokemon} de ${region}` : `${region} ${pokemon}`;
   }
 
-  const specialNames: Record<string, string> = {
-    'mr-mime': 'Mr. Mime',
-    'mime-jr': 'Mime Jr.',
-    'type-null': 'Type: Null',
-    'ho-oh': 'Ho-Oh',
-    'jangmo-o': 'Jangmo-o',
-    'hakamo-o': 'Hakamo-o',
-    'kommo-o': 'Kommo-o',
-  };
-  return specialNames[name] ?? name.split('-').map(capitalize).join(' ');
+  return pokemonName(name);
 }
 
 function capitalize(word: string) {

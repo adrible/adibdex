@@ -4,6 +4,7 @@ import type { PokemonNavigationState } from '@/lib/navigation';
 import { TypeBadge } from '@/components/TypeBadge';
 import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
 import { localized } from '@/lib/language';
+import { pokemonName } from '@/lib/pokemon-name';
 
 interface Props {
   id: number;
@@ -35,7 +36,7 @@ function Artwork({ id, name, shiny }: { id: number; name: string; shiny: boolean
   return (
     <img
       src={sources[fallback]}
-      alt={name}
+      alt={pokemonName(name)}
       loading="lazy"
       decoding="async"
       className="evolution-artwork"
@@ -76,7 +77,7 @@ export function EvolutionCard({
       </span>
       <span className="evolution-card-info">
         <span className="evolution-number">#{String(speciesId).padStart(4, '0')}</span>
-        <span className="evolution-name">{label ?? name.replace(/-/g, ' ')}</span>
+        <span className="evolution-name">{label ?? pokemonName(name)}</span>
         {!!types?.length && (
           <span className="evolution-card-types">
             {types.map((type) => (

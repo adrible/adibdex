@@ -6,6 +6,7 @@ import { NATIONAL_POKEDEX_SIZE, VERSION_GROUP_NAMES } from '@/lib/pokemon/consta
 import { TypeBadge } from './TypeBadge';
 import { localized } from '@/lib/language';
 import { ImageUnavailable } from './ImageUnavailable';
+import { pokemonName } from '@/lib/pokemon-name';
 
 interface Props {
   pokemon: PokemonBasic & { baseId?: number };
@@ -38,9 +39,7 @@ export const PokemonCard = React.memo(function PokemonCard({
   const imageSrc = isShiny ? pokemon.spriteShiny : pokemon.sprite;
   const [failedSrc, setFailedSrc] = useState('');
 
-  const pokemonName = useMemo(() => {
-    return pokemon.name.replace(/-/g, ' ');
-  }, [pokemon.name]);
+  const displayName = useMemo(() => pokemonName(pokemon.name), [pokemon.name]);
 
   return (
     <Link
@@ -60,7 +59,7 @@ export const PokemonCard = React.memo(function PokemonCard({
         {imageSrc && failedSrc !== imageSrc ? (
           <img
             src={imageSrc}
-            alt={pokemon.name}
+            alt={displayName}
             className="h-32 w-32 object-contain relative z-10 transition-all duration-300 group-hover:scale-110"
             loading="lazy"
             decoding="async"
@@ -73,7 +72,7 @@ export const PokemonCard = React.memo(function PokemonCard({
 
       {displayId && <p className="text-code mb-2">#{String(displayId).padStart(4, '0')}</p>}
 
-      <h3 className="catalog-card-name">{pokemonName}</h3>
+      <h3 className="catalog-card-name">{displayName}</h3>
 
       {matchingMoves.length > 0 && (
         <div

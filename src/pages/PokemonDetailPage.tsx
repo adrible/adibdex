@@ -31,6 +31,7 @@ import { ImageUnavailable } from '@/components/ImageUnavailable';
 import { locationLabel, gameVersionLabel } from '@/lib/resource-labels';
 import { SourceText } from '@/components/SourceText';
 import './pokedex-detail.css';
+import { pokemonName } from '@/lib/pokemon-name';
 
 function StatBar({ name, value }: { name: string; value: number }) {
   const percentage = Math.min((value / 255) * 100, 100);
@@ -495,7 +496,7 @@ export default function PokemonDetailPage() {
               aria-label={localized('Resumo do Pokémon', 'Pokémon overview')}
             >
               <div className="pokedex-identity">
-                <h2 className="pokedex-name">{pokemon.name.replace(/-/g, ' ')}</h2>
+                <h2 className="pokedex-name">{pokemonName(pokemon.name)}</h2>
                 <span className="pokedex-number">#{String(displayId).padStart(4, '0')}</span>
                 <div className="pokedex-types">
                   {pokemon.types.map((t) => (
@@ -505,7 +506,11 @@ export default function PokemonDetailPage() {
               </div>
               <div className="pokedex-artwork">
                 {artworkSrc ? (
-                  <img key={`${pokemonId}-${isShiny}`} src={artworkSrc} alt={pokemon.name} />
+                  <img
+                    key={`${pokemonId}-${isShiny}`}
+                    src={artworkSrc}
+                    alt={pokemonName(pokemon.name)}
+                  />
                 ) : (
                   <ImageUnavailable className="h-40 w-40" />
                 )}
