@@ -48,8 +48,8 @@ function capitalize(word: string) {
 
 const upcomingGenerationDescription = () =>
   localized(
-    `Geração 10 da Pokédex: ${UPCOMING_GENERATION.games}, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
-    `Generation 10 of the Pokédex: ${UPCOMING_GENERATION.games}, planned for ${UPCOMING_GENERATION.year} on ${UPCOMING_GENERATION.platform}. The new Pokémon join AdibDex once the games are out.`,
+    `Geração 10 da Pokédex: ${UPCOMING_GENERATION.games}, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}, com os iniciais Browt, Pombon e Gecqua. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
+    `Generation 10 of the Pokédex: ${UPCOMING_GENERATION.games}, planned for ${UPCOMING_GENERATION.year} on ${UPCOMING_GENERATION.platform}, with the starters Browt, Pombon and Gecqua. The new Pokémon join AdibDex once the games are out.`,
   );
 
 export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {

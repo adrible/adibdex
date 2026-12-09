@@ -29,7 +29,7 @@ const catalogPath = 'public/data/catalog.json';
 export const UPCOMING_GENERATION_ROUTE = {
   path: `/generation/${UPCOMING_GENERATION.id}`,
   title: `Geração ${UPCOMING_GENERATION.id}`,
-  description: `Geração ${UPCOMING_GENERATION.id} da Pokédex: Pokémon Winds e Pokémon Waves, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
+  description: `Geração ${UPCOMING_GENERATION.id} da Pokédex: Pokémon Winds e Pokémon Waves, previstos para ${UPCOMING_GENERATION.year} no ${UPCOMING_GENERATION.platform}, com os iniciais Browt, Pombon e Gecqua. Os novos Pokémon entram na AdibDex quando os jogos forem lançados.`,
 };
 
 export async function readSeoRoutes(source = catalogPath) {

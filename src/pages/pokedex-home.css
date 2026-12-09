@@ -216,13 +216,6 @@
   background: transparent;
   border-color: hsl(var(--home-line) / 0.9);
 }
-.home-upcoming-mark {
-  width: min(31%, 64px);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-  text-align: center;
-}
 .national-globe {
   width: 58px;
   height: 58px;

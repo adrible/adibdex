@@ -24,6 +24,13 @@ export const UPCOMING_GENERATION = {
   games: localized('Pokémon Winds e Pokémon Waves', 'Pokémon Winds and Pokémon Waves'),
   platform: 'Nintendo Switch 2',
   year: 2027,
+  /** Announced starters. Numbers are a guess (grass, fire, water every 3, as usual) and the
+   * pixel sprites are AdibDex's own, until the games and the official data come out. */
+  starters: [
+    { name: 'Browt', type: 'grass', estimatedId: 1026, sprite: '/sprites/geracao-10/browt.png' },
+    { name: 'Pombon', type: 'fire', estimatedId: 1029, sprite: '/sprites/geracao-10/pombon.png' },
+    { name: 'Gecqua', type: 'water', estimatedId: 1032, sprite: '/sprites/geracao-10/gecqua.png' },
+  ],
 } as const;
 
 // Product-maintained classification; includes the Primal forms.

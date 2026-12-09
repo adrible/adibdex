@@ -207,21 +207,13 @@ export default function Index() {
               `${UPCOMING_GENERATION.name} · coming in ${UPCOMING_GENERATION.year}`,
             )}
           >
-            <div className="home-starters" aria-hidden="true">
-              {['?', '?', '?'].map((mark, index) => (
-                <span key={index} className="home-upcoming-mark">
-                  {mark}
-                </span>
-              ))}
-            </div>
+            <StarterDisplay
+              sprites={UPCOMING_GENERATION.starters.map(({ sprite }) => sprite)}
+              label={UPCOMING_GENERATION.name}
+            />
             <h3>
               <span aria-hidden="true">???</span>
-              <span className="sr-only">
-                {localized(
-                  `${UPCOMING_GENERATION.name}, em breve`,
-                  `${UPCOMING_GENERATION.name}, coming soon`,
-                )}
-              </span>
+              <span className="sr-only">{localized('em breve', 'coming soon')}</span>
             </h3>
             <span className="home-region-code">
               #{String(NATIONAL_POKEDEX_SIZE + 1).padStart(4, '0')} — ???

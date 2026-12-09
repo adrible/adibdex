@@ -83,6 +83,9 @@ describe('generated Pokémon search pages', () => {
       expect(
         nextGeneration.querySelector<HTMLMetaElement>('meta[name="description"]')!.content,
       ).toContain('Pokémon Winds e Pokémon Waves');
+      expect(nextGeneration.querySelector('#root')!.textContent).toContain(
+        'Browt, Pombon e Gecqua',
+      );
       const alola = await readFile(join(outDir, 'generation/7/index.html'), 'utf8');
       expect(alola).toContain('href="/pokemon/809/"');
       const meltan = await readFile(join(outDir, 'pokemon/808/index.html'), 'utf8');
