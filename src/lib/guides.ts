@@ -210,7 +210,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Regras',
           paragraphs: [
-            'Todo dia há um Pokémon secreto, mostrado só como silhueta. No começo, a imagem está bem de perto e mostra apenas um pedaço do contorno. A cada palpite errado, ela se afasta um pouco e revela mais do formato.',
+            'Todo dia há um Pokémon secreto, mostrado só como silhueta. No começo, a imagem está bem de perto e mostra apenas um pedaço do contorno. A cada palpite errado, ela se afasta um pouco e revela mais do formato. Qualquer Pokémon pode ser a resposta, inclusive formas regionais, Megas e Gigantamax.',
             'São 5 tentativas. Quanto antes você acertar, melhor o resultado, que pode ser compartilhado sem revelar a resposta.',
           ],
         },
@@ -230,7 +230,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Rules',
           paragraphs: [
-            'Every day there is a secret Pokémon, shown only as a silhouette. At first the image is very close and shows just part of the outline. After each wrong guess it zooms out a bit and reveals more of the shape.',
+            'Every day there is a secret Pokémon, shown only as a silhouette. At first the image is very close and shows just part of the outline. After each wrong guess it zooms out a bit and reveals more of the shape. Any Pokémon can be the answer, including regional forms, Megas and Gigantamax.',
             'You have 5 tries. The sooner you get it right, the better the result, which you can share without giving away the answer.',
           ],
         },
@@ -257,15 +257,14 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Tipos: verde se o tipo está certo, amarelo se o tipo existe mas na outra posição.',
             'Região: se errou, uma seta diz se a região do secreto é mais nova ou mais antiga. Formas regionais contam na região da forma (Raichu de Alola é de Alola).',
-            'Evoluiu por: como o Pokémon chegou a esse estágio (nível, pedra, troca, amizade, item ou outro). Amarelo se uma das formas coincide.',
-            'Cor: a cor do Pokémon na Pokédex (vermelho, azul, verde, amarelo, roxo, rosa, marrom, preto, cinza ou branco).',
+            'Evoluiu por: como o Pokémon chegou a esse estágio (nível, pedra, troca, amizade, item ou outro); “—” quando é básico. Amarelo se uma das formas coincide.',
             'Estágio de evolução, altura, peso e número na Pokédex Nacional: uma seta indica se o secreto é maior ou menor. Formas regionais têm o número da espécie (Raichu de Alola é o nº 26).',
           ],
         },
         {
           heading: 'Estratégia',
           paragraphs: [
-            'Os primeiros palpites servem para cortar possibilidades: um Pokémon de tipo duplo de uma região do meio dá muita informação. Depois, use a cor, a evolução e as setas de altura, peso e número para fechar o cerco.',
+            'Os primeiros palpites servem para cortar possibilidades: um Pokémon de tipo duplo de uma região do meio dá muita informação. Depois, use a evolução e as setas de altura, peso e número para fechar o cerco.',
             'Como no Quem é esse Pokémon?, dá para jogar com a Pokédex Nacional ou com uma região só, e cada escolha tem o seu Pokémon do dia.',
           ],
         },
@@ -283,15 +282,14 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Types: green if the type is right, yellow if it exists but in the other slot.',
             "Region: if wrong, an arrow tells whether the secret one's region is newer or older. Regional forms count in their form's region (Alolan Raichu is from Alola).",
-            'Evolved by: how the Pokémon reached its stage (level, stone, trade, friendship, item or other). Yellow if one of the ways matches.',
-            'Color: the Pokémon’s Pokédex color (red, blue, green, yellow, purple, pink, brown, black, gray or white).',
+            'Evolved by: how the Pokémon reached its stage (level, stone, trade, friendship, item or other); “—” for a basic Pokémon. Yellow if one of the ways matches.',
             'Evolution stage, height, weight and National Pokédex number: an arrow tells whether the secret one is higher or lower. Regional forms have their species’ number (Alolan Raichu is No. 26).',
           ],
         },
         {
           heading: 'Strategy',
           paragraphs: [
-            'The first guesses are for ruling things out: a dual-type Pokémon from a middle region gives a lot of information. Then use the color, the evolution and the height, weight and number arrows to close in.',
+            'The first guesses are for ruling things out: a dual-type Pokémon from a middle region gives a lot of information. Then use the evolution and the height, weight and number arrows to close in.',
             "As in Who's That Pokémon?, you can play with the National Pokédex or a single region, and each choice has its own Pokémon of the day.",
           ],
         },
@@ -505,6 +503,12 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
         },
         {
+          heading: 'Megas e shiny',
+          paragraphs: [
+            'Quem tem Mega Evolução ganha o campo Forma: escolha a Mega e o Pokémon passa a segurar a Mega Stone certa, com o item travado (para trocar o item, volte para a forma normal). Os tipos, atributos e a análise passam a ser os da Mega. O botão Shiny troca o sprite pelo shiny; é só a aparência, e fica salvo no link.',
+          ],
+        },
+        {
           heading: 'Sugestões e estatísticas de uso',
           paragraphs: [
             'O Team Builder sugere parceiros que cobrem as fraquezas do time e, no competitivo, golpes, itens, naturezas e distribuições de Stat Points mais usados, a partir de estatísticas agregadas de uso de partidas ranqueadas. As regras e a legalidade de cada Pokémon seguem o Pokémon Showdown.',
@@ -514,6 +518,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Salvar e compartilhar',
           paragraphs: [
             'Não precisa de conta: o time fica salvo no próprio link. Copie o link para guardar o time ou mandar para um amigo; ao abrir, o time aparece completo, com prévia nos aplicativos de mensagem.',
+            'Para jogar no Pokémon Showdown, use "Exportar para o Showdown": o time aparece no texto de importação do Showdown, pronto para copiar e colar em "Import from text" no Teambuilder de lá.',
           ],
         },
       ],
@@ -542,6 +547,12 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
         },
         {
+          heading: 'Megas and shiny',
+          paragraphs: [
+            'Pokémon with a Mega Evolution get a Form field: pick the Mega and it holds the right Mega Stone, with the item locked (to change the item, go back to the regular form). Types, stats and the analysis follow the Mega. The Shiny button swaps the sprite for the shiny one; it is looks only, and it is saved in the link.',
+          ],
+        },
+        {
           heading: 'Suggestions and usage stats',
           paragraphs: [
             'The Team Builder suggests partners that cover the team’s weaknesses and, in competitive mode, the most used moves, items, natures and Stat Point spreads, from aggregated usage statistics of ranked battles. Rules and legality of each Pokémon follow Pokémon Showdown.',
@@ -551,6 +562,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Save and share',
           paragraphs: [
             'No account needed: the team is saved in the link itself. Copy the link to keep the team or send it to a friend; when opened, the whole team shows up, with a preview in messaging apps.',
+            'To play on Pokémon Showdown, use "Export to Showdown": the team shows up in Showdown’s import text, ready to copy and paste into "Import from text" in its Teambuilder.',
           ],
         },
       ],

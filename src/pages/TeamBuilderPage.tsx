@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Link2, Lock, Plus, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  ClipboardCopy,
+  FileText,
+  Link2,
+  Lock,
+  Plus,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
 import { GameGuide } from '@/components/GameGuide';
 import { localized, siteLocale } from '@/lib/language';
@@ -25,6 +35,7 @@ import {
   type TeamMode,
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
+import { teamToShowdown } from '@/features/teambuilder/showdown';
 import {
   fillTeam,
   suggestItems,
@@ -79,6 +90,7 @@ export default function TeamBuilderPage() {
   const [ready, setReady] = useState(!code);
   const [selected, setSelected] = useState<number | 'new'>('new');
   const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const lastCode = useRef<string | undefined>(linkCode);
 
   const competitive = team.mode === 'competitive';
@@ -269,6 +281,17 @@ export default function TeamBuilderPage() {
           <CopyLink team={team} copied={copied} setCopied={setCopied} />
           <button
             type="button"
+            className="tb-button"
+            aria-expanded={exporting}
+            aria-controls="tb-export"
+            onClick={() => setExporting(!exporting)}
+            disabled={!team.members.length}
+          >
+            <FileText aria-hidden="true" />
+            {localized('Exportar para o Showdown', 'Export to Showdown')}
+          </button>
+          <button
+            type="button"
             className="tb-button tb-button--quiet"
             onClick={() => {
               setTeam({ ...team, members: [] });
@@ -350,6 +373,10 @@ export default function TeamBuilderPage() {
       <div className="tb-page">
         {toolbar}
 
+        {exporting && team.members.length > 0 && (
+          <ShowdownExport dex={dex} team={team} onClose={() => setExporting(false)} />
+        )}
+
         <ol className="tb-slots" aria-label={localized('Time', 'Team')}>
           {Array.from({ length: TEAM_SIZE }, (_, i) => {
             const member = team.members[i];
@@ -379,7 +406,10 @@ export default function TeamBuilderPage() {
                   aria-current={selected === i ? 'true' : undefined}
                   onClick={() => setSelected(i)}
                 >
-                  <img src={spriteFor(form.dexId)} alt="" />
+                  <img src={spriteFor(form.dexId, member.shiny)} alt="" />
+                  {member.shiny && (
+                    <Sparkles className="tb-shiny-mark" aria-label={localized('Shiny', 'Shiny')} />
+                  )}
                   <span className="tb-slot-name">{form.name}</span>
                   <span className="tb-types">
                     {form.types.map((t) => (
@@ -421,12 +451,15 @@ export default function TeamBuilderPage() {
                 onPopular={() => {
                   const form = battleForm(dex, current);
                   if (!form) return;
-                  const member = memberFromPick(
-                    dex,
-                    form,
-                    usageFor(current),
-                    itemsExcept(selected as number),
-                  );
+                  const member = {
+                    ...memberFromPick(
+                      dex,
+                      form,
+                      usageFor(current),
+                      itemsExcept(selected as number),
+                    ),
+                    ...(current.shiny ? { shiny: true } : {}),
+                  };
                   setMembers(team.members.map((m, i) => (i === selected ? member : m)));
                 }}
                 onRemove={() => {
@@ -490,5 +523,55 @@ function CopyLink({
       {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
       {copied ? localized('Link copiado', 'Link copied') : localized('Copiar link', 'Copy link')}
     </button>
+  );
+}
+
+/** The team in Pokémon Showdown's text, ready to paste in its Teambuilder. */
+function ShowdownExport({ dex, team, onClose }: { dex: TbDex; team: Team; onClose: () => void }) {
+  const text = teamToShowdown(dex, team);
+  const [copied, setCopied] = useState(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // No clipboard access: leave the text selected so it can be copied by hand.
+      area.current?.select();
+    }
+  };
+  return (
+    <section id="tb-export" className="tb-panel tb-export" aria-labelledby="tb-export-title">
+      <div className="tb-panel-head">
+        <h3 id="tb-export-title">{localized('Exportar para o Showdown', 'Export to Showdown')}</h3>
+      </div>
+      <p className="tb-note">
+        {localized(
+          'No Pokémon Showdown, abra o Teambuilder, crie um time e use "Import from text". Cole este texto e salve.',
+          'In Pokémon Showdown, open the Teambuilder, make a new team and use "Import from text". Paste this text and save.',
+        )}
+      </p>
+      <textarea
+        ref={area}
+        className="tb-export-text"
+        readOnly
+        value={text}
+        rows={Math.min(18, text.split('\n').length)}
+        aria-label={localized('Time no formato do Showdown', 'Team in Showdown format')}
+        onFocus={(e) => e.currentTarget.select()}
+      />
+      <div className="tb-export-actions">
+        <button type="button" className="tb-button" onClick={copy}>
+          {copied ? <Check aria-hidden="true" /> : <ClipboardCopy aria-hidden="true" />}
+          {copied
+            ? localized('Texto copiado', 'Text copied')
+            : localized('Copiar texto', 'Copy text')}
+        </button>
+        <button type="button" className="tb-button tb-button--quiet" onClick={onClose}>
+          {localized('Fechar', 'Close')}
+        </button>
+      </div>
+    </section>
   );
 }

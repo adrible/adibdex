@@ -54,7 +54,7 @@ test('Dailymon: each guess becomes a row of clues', async ({ page }) => {
   await input.fill('pikachu');
   await input.press('Enter');
   await expect(page.locator('.gm-clue')).toHaveCount(1);
-  await expect(page.locator('.gm-clue-tile')).toHaveCount(9);
+  await expect(page.locator('.gm-clue-tile')).toHaveCount(8);
   await page.reload();
   await expect(page.locator('.gm-clue')).toHaveCount(1);
 });
@@ -234,6 +234,10 @@ test('Tic Poke Toe: players take turns and a wrong answer passes the turn', asyn
   await expect(page.locator('.gm-final')).toBeVisible();
   await page.getByRole('button', { name: 'Nova partida' }).click();
   await expect(page.locator('.gm-turn')).toContainText('Vez do Azul');
+  // Playing again brings the game's top back to the top of the screen.
+  await expect
+    .poll(() => page.locator('.gm-page').evaluate((el) => el.getBoundingClientRect().top))
+    .toBeLessThanOrEqual(8);
 });
 
 test('search boxes clear with the X key', async ({ page }) => {

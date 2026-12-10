@@ -832,7 +832,7 @@ a.gm-hub-card:hover {
 }
 .gm-clue {
   display: grid;
-  grid-template-columns: 96px repeat(9, minmax(0, 1fr));
+  grid-template-columns: 96px repeat(8, minmax(0, 1fr));
   gap: 5px;
   align-items: stretch;
   animation: gm-slide 0.3s ease-out;
@@ -1012,7 +1012,7 @@ a.gm-hub-card:hover {
   }
   /* Narrow screens: the guess on top, its clues in two rows of tiles. */
   .gm-clue {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 6px;
     border: 2px solid var(--tb-line);
     border-radius: 6px;

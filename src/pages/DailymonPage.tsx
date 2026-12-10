@@ -28,7 +28,6 @@ const COLUMNS: Record<Comparison['key'], string> = {
   region: localized('Região', 'Region'),
   stage: localized('Estágio', 'Stage'),
   evolution: localized('Evoluiu por', 'Evolved by'),
-  color: localized('Cor', 'Color'),
   height: localized('Altura', 'Height'),
   weight: localized('Peso', 'Weight'),
   number: localized('Nº', 'No.'),
@@ -41,25 +40,10 @@ const METHOD_LABELS: Record<EvolutionMethod, string> = {
   item: localized('Item', 'Item'),
   other: localized('Outro', 'Other'),
 };
-/** The Pokédex colors (PokeAPI), with a swatch so the clue reads at a glance. */
-const COLORS: Record<string, [string, string]> = {
-  black: [localized('Preto', 'Black'), '0 0% 15%'],
-  blue: [localized('Azul', 'Blue'), '215 75% 50%'],
-  brown: [localized('Marrom', 'Brown'), '28 50% 38%'],
-  gray: [localized('Cinza', 'Gray'), '0 0% 58%'],
-  green: [localized('Verde', 'Green'), '130 50% 40%'],
-  pink: [localized('Rosa', 'Pink'), '330 75% 72%'],
-  purple: [localized('Roxo', 'Purple'), '275 50% 50%'],
-  red: [localized('Vermelho', 'Red'), '0 75% 50%'],
-  white: [localized('Branco', 'White'), '0 0% 97%'],
-  yellow: [localized('Amarelo', 'Yellow'), '50 95% 55%'],
-};
-
-/** The swatch beside a type or color clue. */
+/** The swatch beside a type clue. */
 function clueDot(item: Comparison) {
-  if (!item.value) return null;
-  if (item.key === 'type1' || item.key === 'type2') return `var(--type-${item.value})`;
-  if (item.key === 'color') return COLORS[item.value as string]?.[1] ?? null;
+  if (item.value && (item.key === 'type1' || item.key === 'type2'))
+    return `var(--type-${item.value})`;
   return null;
 }
 
@@ -78,12 +62,9 @@ function cellText(item: Comparison) {
       return `${((item.value as number) / 10).toLocaleString()} kg`;
     case 'evolution': {
       const methods = item.value as EvolutionMethod[];
-      return methods.length
-        ? methods.map((m) => METHOD_LABELS[m]).join(' / ')
-        : localized('Não evoluiu', 'Not evolved');
+      // A basic Pokémon did not evolve from anything: a dash, like an empty second type.
+      return methods.length ? methods.map((m) => METHOD_LABELS[m]).join(' / ') : '—';
     }
-    case 'color':
-      return item.value ? (COLORS[item.value as string]?.[0] ?? item.value) : '—';
     case 'number':
       return `#${String(item.value).padStart(4, '0')}`;
   }
@@ -139,8 +120,8 @@ export default function DailymonPage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, cor, altura, peso e número na Pokédex. Formas regionais também podem ser a resposta. São 8 tentativas.',
-            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, color, height, weight and Pokédex number. Regional forms can be the answer too. 8 tries.',
+            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, altura, peso e número na Pokédex. Qualquer Pokémon pode ser a resposta, inclusive formas regionais, Megas e Gigantamax. São 8 tentativas.',
+            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, height, weight and Pokédex number. Any Pokémon can be the answer, including regional forms, Megas and Gigantamax. 8 tries.',
           )}
         </p>
 

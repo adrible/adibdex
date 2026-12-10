@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { indexGames, monName, searchMons, type GameMon, type GamesData } from './data';
+import { dexNumber, indexGames, monName, searchMons, type GameMon, type GamesData } from './data';
 import { seededRandom, todayKey } from './daily';
 import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
 import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
@@ -144,7 +144,6 @@ describe("Who's that Pokémon?", () => {
     const a = dailyTarget(data, 'silhueta', 'johto', '2026-12-01');
     expect(dailyTarget(data, 'silhueta', 'johto', '2026-12-01').id).toBe(a.id);
     expect(a.region).toBe('johto');
-    expect(poolFor(data, 'nacional').every((m) => !m.flags.includes('regional-form'))).toBe(true);
   });
 
   it('compares a guess with the answer', () => {
@@ -159,7 +158,6 @@ describe("Who's that Pokémon?", () => {
       height: 'higher',
       weight: 'higher',
       evolution: 'miss',
-      color: 'match',
       number: 'higher',
     });
     const swapped = Object.fromEntries(
@@ -510,23 +508,26 @@ describe('whole roster and evolution criteria', () => {
 });
 
 describe('Dailymon clues', () => {
-  it('draws regional forms too, in their own region', () => {
-    const alola = poolFor(data, 'alola', 'dados');
+  it('can draw any Pokémon: regional forms in their own region, Megas and Gigantamax', () => {
+    const alola = poolFor(data, 'alola');
     expect(alola.some((m) => m.name === 'raichu-alola')).toBe(true);
-    expect(poolFor(data, 'alola').some((m) => m.name === 'raichu-alola')).toBe(false);
-    expect(poolFor(data, 'nacional', 'dados').some((m) => m.flags.includes('mega-form'))).toBe(
-      false,
-    );
+    expect(poolFor(data, 'kanto').some((m) => m.name === 'raichu-alola')).toBe(false);
+    const national = poolFor(data, 'nacional');
+    expect(national).toHaveLength(data.grid.length);
+    expect(national.some((m) => m.name === 'charizard-mega-x')).toBe(true);
+    expect(national.some((m) => m.name === 'charizard-gmax')).toBe(true);
+    // Forms share their species' number.
+    expect(dexNumber(byForm('charizard-mega-x'))).toBe(6);
+    expect(dexNumber(byForm('toxtricity-amped-gmax'))).toBe(849);
+    expect(data.grid.every((m) => dexNumber(m) <= 1025)).toBe(true);
   });
 
-  it('compares how they evolved, their color and their Pokédex number', () => {
+  it('compares how they evolved and their Pokédex number', () => {
     const clue = (guess: string, answer: string, key: string) =>
       compare(byForm(guess), byForm(answer)).find((c) => c.key === key)!.verdict;
     expect(clue('leafeon', 'glaceon', 'evolution')).toBe('match');
     expect(clue('leafeon', 'vaporeon', 'evolution')).toBe('close');
     expect(clue('alakazam', 'vaporeon', 'evolution')).toBe('miss');
-    expect(clue('pikachu', 'raichu', 'color')).toBe('match');
-    expect(clue('pikachu', 'mew', 'color')).toBe('miss');
     // A regional form has its species' number: Alolan Raichu is No. 26, like Raichu.
     expect(clue('raichu-alola', 'raichu', 'number')).toBe('match');
     expect(clue('raichu-alola', 'pikachu', 'number')).toBe('lower');
@@ -537,7 +538,6 @@ describe('Dailymon clues', () => {
       'region',
       'stage',
       'evolution',
-      'color',
       'height',
       'weight',
       'number',

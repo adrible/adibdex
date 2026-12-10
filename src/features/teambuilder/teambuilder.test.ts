@@ -7,7 +7,9 @@ import {
   type CatalogPokemon,
   type TbData,
   type TbUsage,
+  stoneFor,
 } from './data';
+import { teamToShowdown } from './showdown';
 import {
   commonThreats,
   effectiveness,
@@ -18,7 +20,15 @@ import {
   teamRoles,
   validate,
 } from './analysis';
-import { calcStats, memberFromPick, newMember, setSp, type Team } from './team';
+import {
+  battleForm,
+  calcStats,
+  megasOf,
+  memberFromPick,
+  newMember,
+  setSp,
+  type Team,
+} from './team';
 import {
   fillTeam,
   randomMoves,
@@ -161,6 +171,17 @@ describe('share links', () => {
     expect(await decodeTeam(code, dex)).toEqual(team);
   });
 
+  it('keeps shiny members, and reads older links as not shiny', () => {
+    const shiny: Team = {
+      ...team,
+      members: [{ ...team.members[0], shiny: true }, team.members[1]],
+    };
+    const text = teamToText(shiny);
+    expect(text.split('~')[2]).toMatch(/,s$/);
+    expect(textToTeam(text, dex)).toEqual(shiny);
+    expect(textToTeam(teamToText(team), dex)!.members[0].shiny).toBeUndefined();
+  });
+
   it('drops what is not legal and ignores broken codes', async () => {
     const text = '1~vgc~garchomp,notanitem,levitate,jolly,earthquake.fly.splash,40.40.0.0.0.0';
     const decoded = textToTeam(text, dex)!;
@@ -170,6 +191,42 @@ describe('share links', () => {
     expect(decoded.members[0].sp.slice(0, 2)).toEqual([32, 32]);
     expect(await decodeTeam('z!!!', dex)).toBeNull();
     expect(await decodeTeam('', dex)).toBeNull();
+  });
+});
+
+describe('Showdown export', () => {
+  it('writes the import/export text, with Stat Points as EVs and the Mega as its stone', () => {
+    const charizard = {
+      ...newMember(get('charizard')),
+      item: 'charizarditey',
+      ability: 'solarpower',
+      nature: 'timid',
+      moves: ['heatwave', 'protect'],
+      sp: [2, 0, 0, 32, 0, 32] as Team['members'][0]['sp'],
+      shiny: true,
+    };
+    const text = teamToShowdown(dex, {
+      ...COMPETITIVE,
+      members: [charizard, newMember(get('raichualola'))],
+    });
+    expect(text).toBe(
+      [
+        'Charizard @ Charizardite Y',
+        'Ability: Solar Power',
+        'Level: 50',
+        'Shiny: Yes',
+        'EVs: 2 HP / 32 SpA / 32 Spe',
+        'Timid Nature',
+        '- Heat Wave',
+        '- Protect',
+        '',
+        'Raichu-Alola',
+        'Ability: Surge Surfer',
+        'Level: 50',
+        'Serious Nature',
+        '',
+      ].join('\n'),
+    );
   });
 });
 
@@ -450,6 +507,32 @@ describe('casual mode', () => {
     const top = suggestPartners(rb, team, null).slice(0, 6);
     expect(top.length).toBeGreaterThan(0);
     expect(top.some((s) => s.pokemon.legendary)).toBe(false);
+  });
+
+  it('offers Megas where the game has them, each locked to its own stone', () => {
+    const xy = casualDex(catalog, casual, 'x-y');
+    const charizard = megasOf(xy, 'charizard');
+    expect(charizard.map((m) => [m.name, m.stone])).toEqual([
+      ['Mega Charizard X', 'charizarditex'],
+      ['Mega Charizard Y', 'charizarditey'],
+    ]);
+    const oras = casualDex(catalog, casual, 'omega-ruby-alpha-sapphire');
+    expect(megasOf(oras, 'latias')[0].stone).toBe('latiasite');
+    expect(megasOf(oras, 'latios')[0].stone).toBe('latiosite');
+    const member = { ...newMember(xy.byId.get('charizard')!), item: 'charizarditey' };
+    expect(battleForm(xy, member)!.abilities).toEqual(['drought']);
+    // Every stone in the data belongs to exactly one Mega, the same one Showdown links it to.
+    const any = casualDex(catalog, casual, 'all');
+    const stones = any.pokemon.filter((p) => p.mega).map((p) => p.stone);
+    expect(new Set(stones).size).toBe(stones.length);
+    for (const [id, item] of Object.entries(dex.items))
+      if (item.mega && any.items[id])
+        for (const mega of item.mega)
+          if (any.byId.has(mega)) expect(any.byId.get(mega)!.stone).toBe(id);
+    // No Megas in games without them.
+    expect(megasOf(sv, 'charizard')).toEqual([]);
+    expect(megasOf(rb, 'charizard')).toEqual([]);
+    expect(stoneFor('pikachu-mega', ['charizarditex'])).toBeUndefined();
   });
 
   it('draws four different moves it can learn in the game', () => {
