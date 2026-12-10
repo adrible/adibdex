@@ -6,7 +6,7 @@ import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } fro
 import { categoryOf, compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
 import { restoreRound } from './useWhoRound';
 import { isBlocked, outcome, winningLine, type Claim } from './velha';
-import { LEAGUES } from './career-data';
+import { LEAGUES, type CareerRegion, type League } from './career-data';
 import {
   RARE_SHARE,
   TEAM_SIZE,
@@ -598,6 +598,23 @@ describe('Mestre Pokémon Hard', () => {
     expect(team[5]).toBe(viola.team[viola.team.length - 1]);
     for (const id of team.filter((id) => !viola.team.includes(id)))
       expect(data.byId.get(id)!.types).toContain('bug');
+  });
+
+  it('keeps every Normal team of 6 as it is, and brings it where the trainer has fewer', () => {
+    for (const [region, league] of Object.entries(LEAGUES) as [CareerRegion, League][])
+      for (const t of [
+        ...league.gyms,
+        ...league.elite,
+        league.champion,
+        ...(league.master ? [league.master] : []),
+      ])
+        if (t.team.length === 6)
+          expect(hardTeam(region, t, data), `${region} ${t.name}`).toEqual(t.team);
+    const lance = LEAGUES.kanto.elite.find((t) => t.name === 'Lance')!;
+    expect(lance.team.length).toBeLessThan(6);
+    expect(hardTeam('kanto', lance, data)).toEqual(
+      LEAGUES.nacional.elite.find((t) => t.name === 'Lance')!.team,
+    );
   });
 
   it('keeps the normal journey and its saves unchanged', () => {

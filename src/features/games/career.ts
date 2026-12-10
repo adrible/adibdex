@@ -348,7 +348,7 @@ export function leagueFor(region: CareerRegion, seed: string): League {
  * Blue.
  */
 export const HARD_TUNING: Partial<Record<CareerRegion, number>> = {
-  kanto: 0.974,
+  kanto: 0.945,
   johto: 1.009,
   hoenn: 0.976,
   sinnoh: 0.967,
