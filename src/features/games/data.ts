@@ -35,7 +35,12 @@ export interface GameMon {
   color: string | null;
   /** 0 = least known, 100 = most known (percentile). */
   fame: number;
+  /** National Pokédex number of a regional form's species (set by indexGames). */
+  dex?: number;
 }
+
+/** National Pokédex number: a regional form shares its species' number (Alolan Raichu: 26). */
+export const dexNumber = (mon: GameMon) => mon.dex ?? mon.id;
 
 export type EvolutionMethod = 'level' | 'stone' | 'trade' | 'friendship' | 'item' | 'other';
 
@@ -97,13 +102,19 @@ export interface GamesIndex extends GamesData {
 
 export function indexGames(data: GamesData): GamesIndex {
   const forms = data.forms ?? [];
-  const grid = [...data.pokemon, ...forms];
+  const species = data.pokemon.filter((p) => !p.flags.includes('regional-form'));
+  const numbers = new Map(species.map((p) => [p.label, p.id]));
+  const pokemon = data.pokemon.map((p) =>
+    p.flags.includes('regional-form') ? { ...p, dex: numbers.get(p.label) } : p,
+  );
+  const grid = [...pokemon, ...forms];
   return {
     ...data,
+    pokemon,
     byId: new Map(grid.map((p) => [p.id, p])),
     grid,
     megaForms: forms.filter((m) => m.flags.includes('mega-form')),
-    species: data.pokemon.filter((p) => !p.flags.includes('regional-form')),
+    species,
   };
 }
 

@@ -1,13 +1,13 @@
 import { localized } from '@/lib/language';
 import type { GameMon, GamesIndex, Region } from './data';
-import { REGIONS, REGION_LABELS } from './data';
+import { REGIONS, REGION_LABELS, dexNumber } from './data';
 import { seededRandom, shortDate } from './daily';
 
 /*
  * Two games share this logic: "Quem é esse Pokémon?" guesses a species from its silhouette
  * (zooming out at each miss) and Dailymon from clues (each guess is compared with the answer:
- * types, region, stage, how it evolved, category, height, weight). Dailymon keeps the "dados" mode name and the
- * "quem-e" seeds and saved keys it had when it was a mode of the first game.
+ * types, region, stage, how it evolved, color, height, weight, Pokédex number). Dailymon keeps the
+ * "dados" mode name and the "quem-e" seeds and saved keys it had when it was a mode of the first game.
  */
 
 export type WhoMode = 'silhueta' | 'dados';
@@ -78,25 +78,11 @@ export function edgePoint(alpha: ArrayLike<number>, size: number, random: () => 
 
 export type Verdict = 'match' | 'close' | 'miss' | 'higher' | 'lower';
 export interface Comparison {
-  key: 'type1' | 'type2' | 'region' | 'stage' | 'evolution' | 'category' | 'height' | 'weight';
+  key:
+    'type1' | 'type2' | 'region' | 'stage' | 'evolution' | 'color' | 'height' | 'weight' | 'number';
   value: string | number | string[] | null;
   verdict: Verdict;
 }
-
-/** The roles a grid can ask about, most telling first: a Pokémon shows the first it has. */
-export const CATEGORIES = [
-  'legendary',
-  'mythical',
-  'ultra-beast',
-  'paradox',
-  'pseudo',
-  'starter',
-  'fossil',
-  'baby',
-] as const;
-export type Category = (typeof CATEGORIES)[number] | 'common';
-export const categoryOf = (mon: GameMon): Category =>
-  CATEGORIES.find((c) => mon.flags.includes(c)) ?? 'common';
 
 const numeric = (guess: number, answer: number): Verdict =>
   guess === answer ? 'match' : answer > guess ? 'higher' : 'lower';
@@ -111,7 +97,6 @@ function sameMethods(guess: string[], answer: string[]): Verdict {
 export function compare(guess: GameMon, answer: GameMon): Comparison[] {
   const [g1, g2 = null] = guess.types;
   const [a1, a2 = null] = answer.types;
-  const category = categoryOf(guess);
   return [
     { key: 'type1', value: g1, verdict: g1 === a1 ? 'match' : g1 === a2 ? 'close' : 'miss' },
     {
@@ -135,13 +120,14 @@ export function compare(guess: GameMon, answer: GameMon): Comparison[] {
       value: guess.evolvedBy,
       verdict: sameMethods(guess.evolvedBy, answer.evolvedBy),
     },
-    {
-      key: 'category',
-      value: category,
-      verdict: category === categoryOf(answer) ? 'match' : 'miss',
-    },
+    { key: 'color', value: guess.color, verdict: guess.color === answer.color ? 'match' : 'miss' },
     { key: 'height', value: guess.height, verdict: numeric(guess.height, answer.height) },
     { key: 'weight', value: guess.weight, verdict: numeric(guess.weight, answer.weight) },
+    {
+      key: 'number',
+      value: dexNumber(guess),
+      verdict: numeric(dexNumber(guess), dexNumber(answer)),
+    },
   ];
 }
 
