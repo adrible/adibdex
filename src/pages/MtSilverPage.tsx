@@ -58,6 +58,7 @@ function framesOf(duels: Duel[], byId: Map<number, GameMon>, shinies: number[]) 
   let foeHp = 1;
   let lastFoe = -1;
   let lastMine = -1;
+  let transformed = false;
   duels.forEach((duel, i) => {
     const mineStart = hp.get(duel.mine) ?? 1;
     const foeStart = duel.theirs === lastFoe ? foeHp : 1;
@@ -67,6 +68,16 @@ function framesOf(duels: Duel[], byId: Map<number, GameMon>, shinies: number[]) 
     if (duel.theirs !== lastFoe)
       sends.push(localized(`Red enviou ${foeName}!`, `Red sent out ${foeName}!`));
     if (duel.mine !== lastMine) sends.push(localized(`Vai, ${mineName}!`, `Go, ${mineName}!`));
+    if (duel.form && !transformed) {
+      transformed = true;
+      const formName = name(duel.form, false);
+      sends.push(
+        localized(
+          `${mineName} se transformou em ${formName}!`,
+          `${mineName} transformed into ${formName}!`,
+        ),
+      );
+    }
     if (sends.length)
       frames.push({
         duel: i,
@@ -280,16 +291,16 @@ export default function MtSilverPage() {
             {frame && duel && mine && (
               <>
                 <img
-                  key={`mine-${duel.mine}`}
+                  key={`mine-${duel.mine}-${duel.form ?? ''}`}
                   className={`ms-mon ms-mon--back${
                     frame.phase === 'faint' && !duel.won ? ' is-fainted' : ''
                   }${frame.phase === 'clash' && duel.won ? ' is-hitting' : ''}`}
-                  src={backSpriteUrl(mine.id, shinies.includes(mine.id))}
+                  src={backSpriteUrl(duel.form ?? mine.id, shinies.includes(mine.id))}
                   onError={(e) => {
                     // Not every form has a back sprite: the front one will do.
                     const front = shinies.includes(mine.id)
-                      ? shinySpriteUrl(mine.id)
-                      : spriteUrl(mine.id);
+                      ? shinySpriteUrl(duel.form ?? mine.id)
+                      : spriteUrl(duel.form ?? mine.id);
                     if (e.currentTarget.src !== front) e.currentTarget.src = front;
                   }}
                   alt={shinyName(mine)}

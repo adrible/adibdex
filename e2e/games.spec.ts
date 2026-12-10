@@ -54,7 +54,7 @@ test('Dailymon: each guess becomes a row of clues', async ({ page }) => {
   await input.fill('pikachu');
   await input.press('Enter');
   await expect(page.locator('.gm-clue')).toHaveCount(1);
-  await expect(page.locator('.gm-clue-tile')).toHaveCount(8);
+  await expect(page.locator('.gm-clue-tile')).toHaveCount(9);
   await page.reload();
   await expect(page.locator('.gm-clue')).toHaveCount(1);
 });

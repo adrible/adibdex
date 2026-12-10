@@ -42,6 +42,7 @@ import {
   type Trainer,
 } from '@/features/games/career-data';
 import {
+  DITTO,
   REROLLS,
   SILVER_KEY,
   silverResultKey,
@@ -479,6 +480,7 @@ function BattleRow({
               const theirs = byId.get(duel.theirs);
               if (!mine || !theirs) return null;
               const [winner, loser] = duel.won ? [mine, theirs] : [theirs, mine];
+              const form = duel.form ? byId.get(duel.form) : undefined;
               const hit =
                 duel.hit >= 2
                   ? localized('super efetivo', 'super effective')
@@ -498,6 +500,16 @@ function BattleRow({
                           `${monName(winner)} derrotou seu ${teamName(loser)}`,
                           `${monName(winner)} defeated your ${teamName(loser)}`,
                         )}
+                    {form && (
+                      <small>
+                        {' '}
+                        ·{' '}
+                        {localized(
+                          `transformado em ${monName(form)}`,
+                          `transformed into ${monName(form)}`,
+                        )}
+                      </small>
+                    )}
                     {hit && <small> · {hit}</small>}
                   </span>
                 </li>
@@ -1395,6 +1407,14 @@ export default function CareerPage() {
                       <TypeBadge key={t} type={t} />
                     ))}
                   </span>
+                  {mon.id === DITTO && (
+                    <small className="gm-offer-note">
+                      {localized(
+                        'Vira o 1º Pokémon que enfrenta em cada batalha',
+                        'Becomes the first Pokémon it faces in each battle',
+                      )}
+                    </small>
+                  )}
                 </button>
               ))}
             </div>

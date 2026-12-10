@@ -11,13 +11,7 @@ import { TYPE_TRANSLATIONS } from '@/lib/pokemon/constants';
 import { REGION_LABELS, monName, spriteUrl, type EvolutionMethod } from '@/features/games/data';
 import { shortDate } from '@/features/games/daily';
 import { useWhoRound } from '@/features/games/useWhoRound';
-import {
-  compare,
-  shareText,
-  type Category,
-  type Comparison,
-  type Scope,
-} from '@/features/games/whos-that';
+import { compare, shareText, type Comparison, type Scope } from '@/features/games/whos-that';
 import './teambuilder.css';
 import './games.css';
 
@@ -34,9 +28,10 @@ const COLUMNS: Record<Comparison['key'], string> = {
   region: localized('Região', 'Region'),
   stage: localized('Estágio', 'Stage'),
   evolution: localized('Evoluiu por', 'Evolved by'),
-  category: localized('Categoria', 'Category'),
+  color: localized('Cor', 'Color'),
   height: localized('Altura', 'Height'),
   weight: localized('Peso', 'Weight'),
+  number: localized('Nº', 'No.'),
 };
 const METHOD_LABELS: Record<EvolutionMethod, string> = {
   level: localized('Nível', 'Level'),
@@ -46,17 +41,27 @@ const METHOD_LABELS: Record<EvolutionMethod, string> = {
   item: localized('Item', 'Item'),
   other: localized('Outro', 'Other'),
 };
-const CATEGORY_LABELS: Record<Category, string> = {
-  legendary: localized('Lendário', 'Legendary'),
-  mythical: localized('Mítico', 'Mythical'),
-  'ultra-beast': localized('Ultracriatura', 'Ultra Beast'),
-  paradox: localized('Paradoxo', 'Paradox'),
-  pseudo: localized('Pseudolendário', 'Pseudo legendary'),
-  starter: localized('Inicial', 'Starter'),
-  fossil: localized('Fóssil', 'Fossil'),
-  baby: localized('Bebê', 'Baby'),
-  common: localized('Comum', 'Common'),
+/** The Pokédex colors (PokeAPI), with a swatch so the clue reads at a glance. */
+const COLORS: Record<string, [string, string]> = {
+  black: [localized('Preto', 'Black'), '0 0% 15%'],
+  blue: [localized('Azul', 'Blue'), '215 75% 50%'],
+  brown: [localized('Marrom', 'Brown'), '28 50% 38%'],
+  gray: [localized('Cinza', 'Gray'), '0 0% 58%'],
+  green: [localized('Verde', 'Green'), '130 50% 40%'],
+  pink: [localized('Rosa', 'Pink'), '330 75% 72%'],
+  purple: [localized('Roxo', 'Purple'), '275 50% 50%'],
+  red: [localized('Vermelho', 'Red'), '0 75% 50%'],
+  white: [localized('Branco', 'White'), '0 0% 97%'],
+  yellow: [localized('Amarelo', 'Yellow'), '50 95% 55%'],
 };
+
+/** The swatch beside a type or color clue. */
+function clueDot(item: Comparison) {
+  if (!item.value) return null;
+  if (item.key === 'type1' || item.key === 'type2') return `var(--type-${item.value})`;
+  if (item.key === 'color') return COLORS[item.value as string]?.[1] ?? null;
+  return null;
+}
 
 function cellText(item: Comparison) {
   switch (item.key) {
@@ -77,8 +82,10 @@ function cellText(item: Comparison) {
         ? methods.map((m) => METHOD_LABELS[m]).join(' / ')
         : localized('Não evoluiu', 'Not evolved');
     }
-    case 'category':
-      return CATEGORY_LABELS[item.value as Category];
+    case 'color':
+      return item.value ? (COLORS[item.value as string]?.[0] ?? item.value) : '—';
+    case 'number':
+      return `#${String(item.value).padStart(4, '0')}`;
   }
 }
 
@@ -132,8 +139,8 @@ export default function DailymonPage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, categoria, altura e peso. Formas regionais também podem ser a resposta. São 8 tentativas.',
-            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, category, height and weight. Regional forms can be the answer too. 8 tries.',
+            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, cor, altura, peso e número na Pokédex. Formas regionais também podem ser a resposta. São 8 tentativas.',
+            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, color, height, weight and Pokédex number. Regional forms can be the answer too. 8 tries.',
           )}
         </p>
 
@@ -172,14 +179,14 @@ export default function DailymonPage() {
                     <span key={item.key} className={`gm-clue-tile is-${item.verdict}`}>
                       <small>{COLUMNS[item.key]}</small>
                       <strong>
-                        {(item.key === 'type1' || item.key === 'type2') && item.value && (
+                        {clueDot(item) && (
                           <span
                             className="gm-type-dot"
-                            style={{ '--dot': `var(--type-${item.value})` } as CSSProperties}
+                            style={{ '--dot': clueDot(item) } as CSSProperties}
                             aria-hidden="true"
                           />
                         )}
-                        {cellText(item)}
+                        <span className="gm-clue-text">{cellText(item)}</span>
                         {item.verdict === 'higher' && (
                           <ArrowUp aria-label={localized('o certo é maior', 'higher')} />
                         )}
