@@ -257,27 +257,19 @@ function BestTeamPanel({
   const same = best?.team.every((m, i) => m.id === team[i].id);
   const number = (value: number) => value.toLocaleString(localized('pt-BR', 'en'));
   const total = (members: GameMon[]) => members.reduce((sum, m) => sum + m.bst, 0);
-  const rows = (members: GameMon[]) => {
-    const rating = rateTeam(members);
-    return [
-      total(members),
-      Math.round(total(members) / members.length),
-      rating.total,
-      rating.power,
-      rating.coverage,
-      rating.defense,
-    ];
-  };
-  const labels = [
-    localized('Atributos base (soma)', 'Base stats (sum)'),
-    localized('Média por Pokémon', 'Average per Pokémon'),
-    localized('Nota do time', 'Team rating'),
-    localized('Força', 'Power'),
-    localized('Cobertura', 'Coverage'),
-    localized('Defesa', 'Defense'),
+  const signed = (gap: number) =>
+    gap > 0 ? `+${number(gap)}` : gap < 0 ? `−${number(-gap)}` : '=';
+  const gapClass = (gap: number) => (gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : undefined);
+  const mine = rateTeam(team);
+  const engine = best ? rateTeam(best.team) : mine;
+  /** The same bars as the team rating, one for each team. */
+  const stats: [string, number, number][] = [
+    [localized('Nota do time', 'Team rating'), mine.total, engine.total],
+    [localized('Força', 'Power'), mine.power, engine.power],
+    [localized('Cobertura', 'Coverage'), mine.coverage, engine.coverage],
+    [localized('Defesa', 'Defense'), mine.defense, engine.defense],
   ];
-  const mine = rows(team);
-  const engine = best ? rows(best.team) : mine;
+  const bst = best ? total(best.team) - total(team) : 0;
   return (
     <section className="tb-panel gm-best" aria-live="polite">
       <h3>{localized('E se o motor escolhesse?', 'What if the engine picked?')}</h3>
@@ -311,33 +303,24 @@ function BestTeamPanel({
               small
             />
           )}
-          {!same && (
-            <table className="gm-best-table">
-              <thead>
-                <tr>
-                  <th scope="col">{localized('Atributo', 'Attribute')}</th>
-                  <th scope="col">{localized('Seu time', 'Your team')}</th>
-                  <th scope="col">{localized('Motor', 'Engine')}</th>
-                  <th scope="col">{localized('Diferença', 'Gap')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {labels.map((label, i) => {
-                  const gap = engine[i] - mine[i];
-                  return (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      <td>{number(mine[i])}</td>
-                      <td>{number(engine[i])}</td>
-                      <td className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : undefined}>
-                        {gap > 0 ? '+' : gap < 0 ? '−' : ''}
-                        {number(Math.abs(gap))}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {!same && best && (
+            <div className="gm-best-stats">
+              <p className="gm-best-bst">
+                {localized('Atributos base (soma)', 'Base stats (sum)')}:{' '}
+                <b>{number(total(team))}</b> {localized('seu time', 'your team')} ·{' '}
+                <b>{number(total(best.team))}</b> {localized('motor', 'engine')}{' '}
+                <span className={gapClass(bst)}>({signed(bst)})</span>
+              </p>
+              {stats.map(([label, a, b]) => (
+                <div key={label} className="gm-best-stat">
+                  <h4>
+                    {label} <span className={gapClass(b - a)}>{signed(b - a)}</span>
+                  </h4>
+                  <Meter label={localized('Seu time', 'Your team')} value={a} />
+                  <Meter label={localized('Motor', 'Engine')} value={b} />
+                </div>
+              ))}
+            </div>
           )}
           <small className="gm-best-note">
             {localized(
