@@ -28,7 +28,7 @@ import {
   simulationRates,
 } from './career';
 import { HARD_TEAMS, hardTeam } from './career-hard';
-import { bestTeam, estimate } from './best-team';
+import { bestTeam } from './best-team';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
@@ -884,40 +884,30 @@ describe('Mestre Pokémon engine pick', () => {
     return { rounds, picks };
   };
 
-  it('builds its team from each round’s options and never does worse than the player', () => {
-    for (let i = 0; i < 3; i++) {
-      const journey = { region: 'kanto' as const, seed: `motor-${i}` };
-      const { rounds, picks } = draft(journey.seed, (r) => r + i);
-      const result = bestTeam(data, rounds, picks, journey, 40);
-      expect(result.team).toHaveLength(6);
-      result.team.forEach((m, r) => expect(rounds[r].map((o) => o.id)).toContain(m.id));
-      expect(new Set(result.team.map((m) => m.id)).size).toBe(6);
-      expect(result.best.chance).toBeGreaterThanOrEqual(result.mine.chance);
-      expect(result.mine).toEqual(estimate(data, picks, journey, 40));
+  it('builds the best-rated team from each round’s options, never below the player', () => {
+    for (let i = 0; i < 10; i++) {
+      const { rounds, picks } = draft(`motor-${i}`, (r) => r + i);
+      const { team } = bestTeam(rounds, picks);
+      expect(team).toHaveLength(6);
+      team.forEach((m, r) => expect(rounds[r].map((o) => o.id)).toContain(m.id));
+      expect(new Set(team.map((m) => m.id)).size).toBe(6);
+      expect(rateTeam(team).total).toBeGreaterThanOrEqual(rateTeam(picks).total);
+      // No other choice of the same options rates higher.
+      for (let r = 0; r < 6; r++)
+        for (const option of rounds[r]) {
+          if (team.some((m) => m.id === option.id)) continue;
+          const other = team.map((m, k) => (k === r ? option : m));
+          expect(rateTeam(other).total).toBeLessThanOrEqual(rateTeam(team).total);
+        }
     }
   });
 
-  it('keeps the player’s team when nothing better was offered', () => {
-    const journey = { region: 'kanto' as const, seed: 'motor-unico' };
-    const { picks } = draft(journey.seed, () => 0);
-    const result = bestTeam(
-      data,
+  it('keeps the player’s team when nothing else was offered', () => {
+    const { picks } = draft('motor-unico', () => 0);
+    const { team } = bestTeam(
       picks.map((m) => [m]),
       picks,
-      journey,
-      20,
     );
-    expect(result.team.map((m) => m.id)).toEqual(picks.map((m) => m.id));
-    expect(result.best).toEqual(result.mine);
-  });
-
-  it('estimates on the same league with the same luck, for Madness too', () => {
-    const team = madnessPool(data)
-      .filter((m) => m.flags.includes('legendary'))
-      .slice(0, 6);
-    const a = estimate(data, team, { region: 'nacional', seed: 'm', madness: true }, 30);
-    expect(a.battles).toBe(4);
-    expect(a).toEqual(estimate(data, team, { region: 'nacional', seed: 'm', madness: true }, 30));
-    expect(a.wins).toBeGreaterThan(0);
+    expect(team.map((m) => m.id)).toEqual(picks.map((m) => m.id));
   });
 });

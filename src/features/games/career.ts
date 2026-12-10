@@ -123,17 +123,8 @@ export function offers(
 export const DITTO = 132;
 
 /** Best multiplier among the attacker's own types (moves of its type), immunities as 0.25. */
-const attacks = new WeakMap<GameMon, Map<GameMon, number>>();
 function attack(attacker: GameMon, defender: GameMon) {
-  // Remembered: the best-team estimate replays thousands of battles.
-  let row = attacks.get(attacker);
-  if (!row) attacks.set(attacker, (row = new Map()));
-  let value = row.get(defender);
-  if (value === undefined) {
-    value = Math.max(...attacker.types.map((t) => typeMultiplier(t, defender.types)), 0.25);
-    row.set(defender, value);
-  }
-  return value;
+  return Math.max(...attacker.types.map((t) => typeMultiplier(t, defender.types)), 0.25);
 }
 
 export interface TeamRating {
@@ -345,14 +336,7 @@ export const REGION_TUNING: Partial<Record<CareerRegion, number>> = {
  * Regions whose Pokémon are stronger on average (Paldea and its Paradox Pokémon) get tougher
  * opponents, so every region is about as hard; the National "mega region" is harder.
  */
-const scales = new WeakMap<GamesIndex, Map<CareerRegion, number>>();
 function regionScale(data: GamesIndex, region: CareerRegion) {
-  let known = scales.get(data);
-  if (!known) scales.set(data, (known = new Map()));
-  if (!known.has(region)) known.set(region, computeScale(data, region));
-  return known.get(region)!;
-}
-function computeScale(data: GamesIndex, region: CareerRegion) {
   const finals = careerPool(data, region).filter(
     (m) =>
       m.final && !['legendary', 'mythical', 'mega-form'].some((flag) => m.flags.includes(flag)),
@@ -399,15 +383,9 @@ const hardScale = (region: CareerRegion, mode: Mode) =>
   mode === 'hard' ? (HARD_TUNING[region] ?? 1) : 1;
 
 /** The league a journey faces: in Hard, every trainer with 6 Pokémon. */
-let lastLeague: { key: string; data: GamesIndex; league: League } | null = null;
 export function journeyLeague(data: GamesIndex, region: CareerRegion, seed: string, mode: Mode) {
-  // The last one is remembered: the best-team estimate replays the same league many times.
-  const key = `${region}:${seed}:${mode}`;
-  if (lastLeague?.key === key && lastLeague.data === data) return lastLeague.league;
-  const base = leagueFor(region, seed);
-  const league = mode === 'hard' ? hardLeague(region, base, data) : base;
-  lastLeague = { key, data, league };
-  return league;
+  const league = leagueFor(region, seed);
+  return mode === 'hard' ? hardLeague(region, league, data) : league;
 }
 
 /** The whole journey, until the champion or the first lost battle. */
@@ -417,12 +395,10 @@ export function simulate(
   region: CareerRegion,
   seed: string,
   mode: Mode = 'normal',
-  /** Another source of luck, to replay the same league many times (the best-team estimate). */
-  luck?: string,
 ) {
   const league = journeyLeague(data, region, seed, mode);
   const scale = regionScale(data, region) * hardScale(region, mode);
-  const random = seededRandom(luck ?? `jornada:${seed}:${team.map((m) => m.id).join('-')}`);
+  const random = seededRandom(`jornada:${seed}:${team.map((m) => m.id).join('-')}`);
   const steps: [Trainer, Stage, number, number][] = [
     ...league.gyms.map(
       (t, i) =>
