@@ -17,29 +17,23 @@ export type Scope = 'nacional' | Region;
 export const SILHOUETTE_ZOOM = [3.2, 2.4, 1.8, 1.35, 1];
 export const MAX_TRIES: Record<WhoMode, number> = { silhueta: SILHOUETTE_ZOOM.length, dados: 8 };
 
-/** Silhouettes use species only; Dailymon also has regional forms (in their form's region). */
-export function poolFor(data: GamesIndex, scope: Scope, mode: WhoMode = 'silhueta') {
-  const list = mode === 'dados' ? data.pokemon : data.species;
-  return list.filter((m) => scope === 'nacional' || m.region === scope);
+/**
+ * Any Pokémon can be the answer, in both games: every species, regional forms (in their form's
+ * region), Megas, Primal forms and Gigantamax (in their base Pokémon's region).
+ */
+export function poolFor(data: GamesIndex, scope: Scope) {
+  return data.grid.filter((m) => scope === 'nacional' || m.region === scope);
 }
 
-/** Silhouettes only use the better known 60% of the Pokédex: a shape alone must be fair. */
-function candidates(data: GamesIndex, mode: WhoMode, scope: Scope) {
-  const pool = poolFor(data, scope, mode);
-  if (mode !== 'silhueta') return pool;
-  const sorted = [...pool].sort((a, b) => b.fame - a.fame || a.id - b.id);
-  return sorted.slice(0, Math.max(1, Math.ceil(sorted.length * 0.6)));
-}
-
-/** The daily answer: the same for everyone; the silhouette prefers Pokémon people know. */
+/** The daily answer: the same for everyone. */
 export function dailyTarget(data: GamesIndex, mode: WhoMode, scope: Scope, day: string) {
-  const list = candidates(data, mode, scope);
+  const list = poolFor(data, scope);
   const random = seededRandom(`quem-e:${day}:${mode}:${scope}`);
   return list[Math.floor(random() * list.length)];
 }
 
-export function randomTarget(data: GamesIndex, mode: WhoMode, scope: Scope) {
-  const list = candidates(data, mode, scope);
+export function randomTarget(data: GamesIndex, scope: Scope) {
+  const list = poolFor(data, scope);
   return list[Math.floor(Math.random() * list.length)];
 }
 

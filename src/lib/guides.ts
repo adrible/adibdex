@@ -210,7 +210,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Regras',
           paragraphs: [
-            'Todo dia há um Pokémon secreto, mostrado só como silhueta. No começo, a imagem está bem de perto e mostra apenas um pedaço do contorno. A cada palpite errado, ela se afasta um pouco e revela mais do formato.',
+            'Todo dia há um Pokémon secreto, mostrado só como silhueta. No começo, a imagem está bem de perto e mostra apenas um pedaço do contorno. A cada palpite errado, ela se afasta um pouco e revela mais do formato. Qualquer Pokémon pode ser a resposta, inclusive formas regionais, Megas e Gigantamax.',
             'São 5 tentativas. Quanto antes você acertar, melhor o resultado, que pode ser compartilhado sem revelar a resposta.',
           ],
         },
@@ -230,7 +230,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Rules',
           paragraphs: [
-            'Every day there is a secret Pokémon, shown only as a silhouette. At first the image is very close and shows just part of the outline. After each wrong guess it zooms out a bit and reveals more of the shape.',
+            'Every day there is a secret Pokémon, shown only as a silhouette. At first the image is very close and shows just part of the outline. After each wrong guess it zooms out a bit and reveals more of the shape. Any Pokémon can be the answer, including regional forms, Megas and Gigantamax.',
             'You have 5 tries. The sooner you get it right, the better the result, which you can share without giving away the answer.',
           ],
         },

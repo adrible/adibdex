@@ -120,8 +120,8 @@ export default function DailymonPage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, altura, peso e número na Pokédex. Formas regionais também podem ser a resposta. São 8 tentativas.',
-            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, height, weight and Pokédex number. Regional forms can be the answer too. 8 tries.',
+            'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, altura, peso e número na Pokédex. Qualquer Pokémon pode ser a resposta, inclusive formas regionais, Megas e Gigantamax. São 8 tentativas.',
+            'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, height, weight and Pokédex number. Any Pokémon can be the answer, including regional forms, Megas and Gigantamax. 8 tries.',
           )}
         </p>
 

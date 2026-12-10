@@ -56,7 +56,7 @@ export function useWhoRound(mode: WhoMode, scope: Scope) {
     if (round) saveState(key, round);
   }, [round, key]);
 
-  const pool = useMemo(() => (data ? poolFor(data, scope, mode) : []), [data, scope, mode]);
+  const pool = useMemo(() => (data ? poolFor(data, scope) : []), [data, scope]);
   const current = free ?? round;
   const target: GameMon | undefined = current ? data?.byId.get(current.target) : undefined;
   const guessed = (current?.guesses ?? [])
@@ -74,7 +74,7 @@ export function useWhoRound(mode: WhoMode, scope: Scope) {
   };
   const playFree = () => {
     if (data)
-      setFree({ target: randomTarget(data, mode, scope).id, guesses: [], done: false, won: false });
+      setFree({ target: randomTarget(data, scope).id, guesses: [], done: false, won: false });
     scrollToGameTop();
   };
   const backToDaily = () => {

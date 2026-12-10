@@ -35,11 +35,11 @@ export interface GameMon {
   color: string | null;
   /** 0 = least known, 100 = most known (percentile). */
   fame: number;
-  /** National Pokédex number of a regional form's species (set by indexGames). */
+  /** National Pokédex number of a form's species (set by indexGames). */
   dex?: number;
 }
 
-/** National Pokédex number: a regional form shares its species' number (Alolan Raichu: 26). */
+/** National Pokédex number: a form shares its species' number (Alolan Raichu: 26). */
 export const dexNumber = (mon: GameMon) => mon.dex ?? mon.id;
 
 export type EvolutionMethod = 'level' | 'stone' | 'trade' | 'friendship' | 'item' | 'other';
@@ -107,13 +107,24 @@ export function indexGames(data: GamesData): GamesIndex {
   const pokemon = data.pokemon.map((p) =>
     p.flags.includes('regional-form') ? { ...p, dex: numbers.get(p.label) } : p,
   );
-  const grid = [...pokemon, ...forms];
+  // Megas, Primal forms and Gigantamax share their species' number too ("charizard-mega-x").
+  const byLength = [...species].sort((a, b) => b.name.length - a.name.length);
+  const withDex = forms.map((f) => ({
+    ...f,
+    dex: (
+      byLength.find((s) => f.name.startsWith(`${s.name}-`)) ??
+      // "toxtricity-low-key-gmax" belongs to "toxtricity-amped", the species' default form.
+      species.find((s) => s.name.split('-')[0] === f.name.split('-')[0])
+    )?.id,
+  }));
+  const grid = [...pokemon, ...withDex];
   return {
     ...data,
     pokemon,
     byId: new Map(grid.map((p) => [p.id, p])),
     grid,
-    megaForms: forms.filter((m) => m.flags.includes('mega-form')),
+    forms: withDex,
+    megaForms: withDex.filter((m) => m.flags.includes('mega-form')),
     species,
   };
 }
