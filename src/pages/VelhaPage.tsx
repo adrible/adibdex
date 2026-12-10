@@ -10,6 +10,7 @@ import { monName, spriteUrl, useGamesData, type GameMon } from '@/features/games
 import { loadState, saveState } from '@/features/games/daily';
 import { buildPuzzle, rarity, type SudomonMode } from '@/features/games/sudomon';
 import { outcome, type Claim, type Player } from '@/features/games/velha';
+import { scrollToGameTop } from '@/features/games/scroll';
 import './teambuilder.css';
 import './games.css';
 
@@ -120,6 +121,7 @@ export default function VelhaPage() {
     setMatch(newMatch(mode, other(match.first)));
     setSelected(null);
     setMessage(null);
+    scrollToGameTop();
   };
 
   const { Mark } = PLAYERS[match.turn];
