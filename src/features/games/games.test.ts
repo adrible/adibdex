@@ -158,7 +158,6 @@ describe("Who's that Pokémon?", () => {
       height: 'higher',
       weight: 'higher',
       evolution: 'miss',
-      color: 'match',
       number: 'higher',
     });
     const swapped = Object.fromEntries(
@@ -518,14 +517,12 @@ describe('Dailymon clues', () => {
     );
   });
 
-  it('compares how they evolved, their color and their Pokédex number', () => {
+  it('compares how they evolved and their Pokédex number', () => {
     const clue = (guess: string, answer: string, key: string) =>
       compare(byForm(guess), byForm(answer)).find((c) => c.key === key)!.verdict;
     expect(clue('leafeon', 'glaceon', 'evolution')).toBe('match');
     expect(clue('leafeon', 'vaporeon', 'evolution')).toBe('close');
     expect(clue('alakazam', 'vaporeon', 'evolution')).toBe('miss');
-    expect(clue('pikachu', 'raichu', 'color')).toBe('match');
-    expect(clue('pikachu', 'mew', 'color')).toBe('miss');
     // A regional form has its species' number: Alolan Raichu is No. 26, like Raichu.
     expect(clue('raichu-alola', 'raichu', 'number')).toBe('match');
     expect(clue('raichu-alola', 'pikachu', 'number')).toBe('lower');
@@ -536,7 +533,6 @@ describe('Dailymon clues', () => {
       'region',
       'stage',
       'evolution',
-      'color',
       'height',
       'weight',
       'number',

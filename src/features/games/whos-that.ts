@@ -6,7 +6,7 @@ import { seededRandom, shortDate } from './daily';
 /*
  * Two games share this logic: "Quem é esse Pokémon?" guesses a species from its silhouette
  * (zooming out at each miss) and Dailymon from clues (each guess is compared with the answer:
- * types, region, stage, how it evolved, color, height, weight, Pokédex number). Dailymon keeps the
+ * types, region, stage, how it evolved, height, weight, Pokédex number). Dailymon keeps the
  * "dados" mode name and the "quem-e" seeds and saved keys it had when it was a mode of the first game.
  */
 
@@ -78,8 +78,7 @@ export function edgePoint(alpha: ArrayLike<number>, size: number, random: () => 
 
 export type Verdict = 'match' | 'close' | 'miss' | 'higher' | 'lower';
 export interface Comparison {
-  key:
-    'type1' | 'type2' | 'region' | 'stage' | 'evolution' | 'color' | 'height' | 'weight' | 'number';
+  key: 'type1' | 'type2' | 'region' | 'stage' | 'evolution' | 'height' | 'weight' | 'number';
   value: string | number | string[] | null;
   verdict: Verdict;
 }
@@ -120,7 +119,6 @@ export function compare(guess: GameMon, answer: GameMon): Comparison[] {
       value: guess.evolvedBy,
       verdict: sameMethods(guess.evolvedBy, answer.evolvedBy),
     },
-    { key: 'color', value: guess.color, verdict: guess.color === answer.color ? 'match' : 'miss' },
     { key: 'height', value: guess.height, verdict: numeric(guess.height, answer.height) },
     { key: 'weight', value: guess.weight, verdict: numeric(guess.weight, answer.weight) },
     {
