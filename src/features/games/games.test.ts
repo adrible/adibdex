@@ -16,6 +16,8 @@ import {
   leagueFor,
   offers,
   ARCEUS,
+  DITTO,
+  battle,
   journeyLeague,
   pickFoe,
   rateTeam,
@@ -653,6 +655,62 @@ describe('Mestre Pokémon special password', () => {
     );
     expect(arceusWins.length).toBeGreaterThanOrEqual(7);
     expect(normalizePassword(' a b ')).toBe('AB');
+  });
+});
+
+describe('Mestre Pokémon Ditto', () => {
+  it('turns into the first foe it faces in each battle and keeps that form', () => {
+    const ditto = data.byId.get(DITTO)!;
+    const league = journeyLeague(data, 'kanto', 'ditto', 'hard');
+    let fought = 0;
+    for (let i = 0; i < 40; i++) {
+      const team = [ditto, ...[3, 6, 9, 65, 68].map((id) => data.byId.get(id)!)];
+      const trainer = league.elite[i % league.elite.length];
+      const result = battle(team, trainer, 'elite', 0, 1, data.byId, seededRandom(`d-${i}`));
+      const mine = result.duels.filter((d) => d.mine === DITTO);
+      if (!mine.length) continue;
+      fought++;
+      expect(mine[0].form).toBe(mine[0].theirs);
+      expect(new Set(mine.map((d) => d.form)).size).toBe(1);
+      expect(result.duels.filter((d) => d.mine !== DITTO).every((d) => d.form === undefined)).toBe(
+        true,
+      );
+    }
+    expect(fought).toBeGreaterThan(10);
+  });
+
+  it('wins a fair share of its duels instead of almost none', () => {
+    const ditto = data.byId.get(DITTO)!;
+    let duels = 0;
+    let wins = 0;
+    for (let i = 0; i < 30; i++) {
+      const team = [ditto, ...[3, 6, 9, 65, 68].map((id) => data.byId.get(id)!)];
+      for (const b of simulate(data, team, 'kanto', `ditto-${i}`))
+        for (const d of b.duels)
+          if (d.mine === DITTO) {
+            duels++;
+            if (d.won) wins++;
+          }
+    }
+    expect(wins / duels).toBeGreaterThan(0.45);
+  });
+
+  it('fights Arceus as Arceus, with its bulk', () => {
+    const team = [DITTO, 350, 640, 466, 452, 866].map((id) => data.byId.get(id)!);
+    let checked = 0;
+    for (let i = 0; i < 10; i++) {
+      const turns = simulateArceus(data, team, `arc-ditto-${i}`).turns;
+      // With Arceus' base stats it comes in first and a neutral hit takes little from it
+      // (an untransformed Ditto would lose well over a third of its HP).
+      expect(turns[0].mine).toBe(DITTO);
+      turns.forEach((t, k) => {
+        if (t.mine !== DITTO || t.target !== 'mine' || t.hit !== 1) return;
+        const before = k > 0 && turns[k - 1].mine === DITTO ? turns[k - 1].mineHp : 1;
+        expect(before - t.mineHp).toBeLessThan(0.25);
+        checked++;
+      });
+    }
+    expect(checked).toBeGreaterThan(5);
   });
 });
 

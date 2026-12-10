@@ -1502,6 +1502,11 @@ a.gm-hub-card:hover {
   justify-content: center;
   gap: 3px;
 }
+.gm-offer-note {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: hsl(var(--muted-foreground));
+}
 .gm-draft > .tb-button {
   justify-self: start;
 }
