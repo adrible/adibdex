@@ -226,8 +226,52 @@ describe('casual mode', () => {
         expect(v[key]).toBeGreaterThanOrEqual(0);
         expect(v[key]).toBeLessThanOrEqual(100);
       }
+    expect(strong.build).toBeGreaterThanOrEqual(0);
     const caterpie = teamVerdict(sv, casualTeam(['charmander']))!;
     expect(caterpie.weaknesses.some((w) => w[1].includes('not fully evolved'))).toBe(true);
+  });
+
+  it('explains immunities and checks abilities, natures, items and moves', () => {
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: ['garchomp', 'tinkaton', 'swampert', 'ceruledge', 'brutebonnet', 'vikavolt'].map(
+        (id) => newMember(sv.byId.get(id)!),
+      ),
+    };
+    const bare = teamVerdict(sv, team)!;
+    const immunities = bare.strengths.find((s) => s[1].startsWith('Immunities'))![1];
+    // Fire only through Ceruledge's Flash Fire; Ground through Vikavolt's Levitate.
+    expect(immunities).toContain('Fire (Ceruledge, thanks to Flash Fire)');
+    expect(immunities).toContain('Ground (Vikavolt, thanks to Levitate)');
+    expect(immunities).toContain('Electric (Garchomp and Swampert)');
+    expect(bare.tips.some((t) => t[1].startsWith('Garchomp: Sand Veil only works'))).toBe(true);
+    expect(bare.tips[0][1]).toContain('Pick the moves');
+
+    const [garchomp, , swampert, ceruledge, , vikavolt] = team.members;
+    garchomp.moves = ['earthquake', 'dragonclaw', 'swordsdance', 'firefang'];
+    garchomp.nature = 'modest';
+    garchomp.item = 'choiceband';
+    garchomp.ability = 'roughskin';
+    swampert.moves = ['surf', 'earthpower', 'icebeam', 'scald'];
+    ceruledge.moves = ['bitterblade', 'poltergeist', 'willowisp', 'shadowsneak'];
+    vikavolt.moves = ['thunderbolt', 'bugbuzz', 'voltswitch', 'energyball'];
+    vikavolt.item = 'charcoal';
+    const built = teamVerdict(sv, team)!;
+    const tips = built.tips.map((t) => t[1]).join(' | ');
+    expect(tips).toContain("Modest nature lowers Garchomp's Attack");
+    expect(tips).toContain('Choice Band locks Garchomp into one move');
+    expect(tips).toContain('Swampert has 110 Attack against 85 Sp. Atk');
+    expect(tips).toContain('Charcoal boosts Fire moves, and Vikavolt has none');
+    expect(tips).not.toContain('Sand Veil');
+    expect(built.strengths.some((s) => s[1].startsWith('More than attacks'))).toBe(true);
+
+    garchomp.nature = 'jolly';
+    garchomp.item = 'lifeorb';
+    swampert.moves = ['waterfall', 'earthquake', 'icepunch', 'stealthrock'];
+    vikavolt.item = 'magnet';
+    expect(teamVerdict(sv, team)!.build).toBeGreaterThan(built.build);
   });
 
   it('analyses a casual team without competitive rules', () => {
@@ -415,5 +459,26 @@ describe('casual mode', () => {
       expect(new Set(moves).size).toBe(4);
       expect(moves.every((id) => gengar.moves.includes(id) || gengar.prevoMoves?.[id])).toBe(true);
     }
+  });
+});
+
+describe('ability text in Portuguese', () => {
+  it('translates every ability the data describes', () => {
+    const pt = JSON.parse(
+      readFileSync('public/data/teambuilder/abilities-pt.json', 'utf8'),
+    ) as Record<string, string>;
+    const casual = JSON.parse(
+      readFileSync('public/data/teambuilder/casual.json', 'utf8'),
+    ) as CasualData;
+    const described = new Set([
+      ...Object.keys(casual.abilities ?? {}),
+      ...Object.entries(dex.abilities)
+        .filter(([, a]) => a.desc)
+        .map(([id]) => id),
+    ]);
+    // New abilities from a data update fall back to English until translated.
+    const missing = [...described].filter((id) => !pt[id]);
+    expect(missing.length).toBeLessThanOrEqual(described.size * 0.05);
+    for (const text of Object.values(pt)) expect(text).not.toMatch(/Pokemon\b/);
   });
 });

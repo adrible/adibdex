@@ -181,6 +181,20 @@ export function useUsage(format: FormatId, enabled = true) {
   });
 }
 
+/**
+ * Portuguese text for the ability descriptions (hand translated from Showdown's short English
+ * text, which is all the data has). Abilities missing here keep the English text.
+ */
+export function useAbilityTextPt(enabled: boolean) {
+  return useQuery({
+    queryKey: ['teambuilder', 'abilities-pt'],
+    queryFn: () => getJson<Record<string, string>>('abilities-pt.json').catch(() => null),
+    staleTime: Infinity,
+    retry: false,
+    enabled,
+  }).data;
+}
+
 export const spriteFor = (dexId: number) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexId}.png`;
 

@@ -56,7 +56,7 @@ const AVOID = new Set([
   'struggle',
 ]);
 
-const TYPE_ITEMS: Record<string, string> = {
+export const TYPE_ITEMS: Record<string, string> = {
   Normal: 'silkscarf',
   Fire: 'charcoal',
   Water: 'mysticwater',
