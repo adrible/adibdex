@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Dices, Sparkles, Trash2 } from 'lucide-react';
+import { Dices, Lock, Sparkles, Trash2, TrendingUp } from 'lucide-react';
 import { getSiteLanguage, localized } from '@/lib/language';
 import {
   spriteFor,
@@ -15,6 +15,8 @@ import {
   STAT_KEYS,
   battleForm,
   calcStats,
+  isMegaStone,
+  megasOf,
   setSp,
   spTotal,
   type TeamMember,
@@ -116,18 +118,17 @@ export function MemberEditor({
   }, [dex, pokemon, usage]);
 
   const itemOptions = useMemo(() => {
-    const popular = (usage?.items ?? []).map(([id]) => id).filter((id) => dex.items[id]);
-    // Mega Stones only make sense on their own Pokémon.
+    // Mega Stones come from the form picker, which locks the item to the right stone.
+    const popular = (usage?.items ?? [])
+      .map(([id]) => id)
+      .filter((id) => dex.items[id] && !isMegaStone(dex, id));
     const rest = Object.entries(dex.items)
-      .filter(
-        ([id, item]) =>
-          !popular.includes(id) &&
-          (!item.mega || item.mega.some((m) => dex.byId.get(m)?.base === member.species)),
-      )
+      .filter(([id]) => !popular.includes(id) && !isMegaStone(dex, id))
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(([id]) => id);
     return { popular, rest };
-  }, [dex, usage, member.species]);
+  }, [dex, usage]);
+  const megas = useMemo(() => megasOf(dex, member.species), [dex, member.species]);
 
   const abilityPt = useAbilityTextPt(getSiteLanguage() === 'pt' && !dex.noAbilities);
 
@@ -138,6 +139,9 @@ export function MemberEditor({
   const stats = calcStats(form.stats, member.sp, member.nature);
   const left = dex.rules.statPoints - spTotal(member.sp);
   const update = (patch: Partial<TeamMember>) => onChange({ ...member, ...patch });
+  /** Battles as a Mega: the item is its Mega Stone and can't change while that form is on. */
+  const mega = form.mega ? form : undefined;
+  const sprite = spriteFor(form.dexId, member.shiny);
 
   const moveLabel = (id: string) => {
     const move = dex.moves[id];
@@ -151,9 +155,14 @@ export function MemberEditor({
   return (
     <section className="tb-panel tb-editor" aria-labelledby="tb-editor-title">
       <div className="tb-editor-head">
-        <img src={spriteFor(form.dexId)} alt="" />
+        <img src={sprite} alt="" />
         <div>
-          <h3 id="tb-editor-title">{form.name}</h3>
+          <h3 id="tb-editor-title">
+            {form.name}
+            {member.shiny && (
+              <Sparkles className="tb-shiny-mark" aria-label={localized('Shiny', 'Shiny')} />
+            )}
+          </h3>
           <div className="tb-types">
             {form.types.map((t) => (
               <TypeBadge key={t} type={t.toLowerCase()} />
@@ -182,10 +191,23 @@ export function MemberEditor({
         <div className="tb-editor-actions">
           {usage && (
             <button type="button" className="tb-button" onClick={onPopular}>
-              <Sparkles aria-hidden="true" />
+              <TrendingUp aria-hidden="true" />
               {localized('Set mais usado', 'Most used set')}
             </button>
           )}
+          <button
+            type="button"
+            className="tb-button"
+            aria-pressed={!!member.shiny}
+            onClick={() => update({ shiny: !member.shiny })}
+            title={localized(
+              'Mostra o sprite shiny (só muda a aparência)',
+              'Shows the shiny sprite (looks only)',
+            )}
+          >
+            <Sparkles aria-hidden="true" />
+            Shiny
+          </button>
           <button
             type="button"
             className="tb-button"
@@ -206,6 +228,36 @@ export function MemberEditor({
       </div>
 
       <div className="tb-fields">
+        {megas.length > 0 && (
+          <label>
+            <span>{localized('Forma', 'Form')}</span>
+            <select
+              value={mega?.id ?? ''}
+              onChange={(e) => {
+                const next = megas.find((m) => m.id === e.target.value);
+                update({ item: next?.stone ?? '' });
+              }}
+            >
+              <option value="">{pokemon.name}</option>
+              {megas.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+            <small className="tb-field-note">
+              {mega
+                ? localized(
+                    `Entra na batalha com ${dex.items[mega.stone!]?.name} e Mega Evolui.`,
+                    `Holds ${dex.items[mega.stone!]?.name} and Mega Evolves in battle.`,
+                  )
+                : localized(
+                    'Escolha a Mega para ela segurar a Mega Stone certa.',
+                    'Pick the Mega to have it hold the right Mega Stone.',
+                  )}
+            </small>
+          </label>
+        )}
         {!dex.noAbilities && (
           <label>
             <span>{localized('Habilidade', 'Ability')}</span>
@@ -230,8 +282,16 @@ export function MemberEditor({
         )}
         {!dex.noItems && (
           <label>
-            <span>{localized('Item', 'Item')}</span>
-            <select value={member.item} onChange={(e) => update({ item: e.target.value })}>
+            <span>
+              {localized('Item', 'Item')}
+              {mega && <Lock className="tb-lock" aria-hidden="true" />}
+            </span>
+            <select
+              value={member.item}
+              disabled={!!mega}
+              onChange={(e) => update({ item: e.target.value })}
+            >
+              {mega && <option value={member.item}>{dex.items[member.item]?.name}</option>}
               <option value="">{localized('Nenhum', 'None')}</option>
               {[
                 [localized('Mais usados', 'Most used'), itemOptions.popular],
@@ -250,6 +310,14 @@ export function MemberEditor({
                 ) : null,
               )}
             </select>
+            {mega && (
+              <small className="tb-field-note">
+                {localized(
+                  'Travado na Mega Stone. Para trocar, volte para a forma normal.',
+                  'Locked to the Mega Stone. To change it, go back to the regular form.',
+                )}
+              </small>
+            )}
           </label>
         )}
         {!dex.noNatures && (
@@ -342,7 +410,7 @@ export function MemberEditor({
           </div>
         ))}
       </fieldset>
-      {(moveTips.length > 0 && member.moves.length < 4) || itemTips.length > 0 ? (
+      {(moveTips.length > 0 && member.moves.length < 4) || (!mega && itemTips.length > 0) ? (
         <div className="tb-tips">
           <h4>{localized('Sugestões', 'Suggestions')}</h4>
           {member.moves.length < 4 && moveTips.length > 0 && (
@@ -364,7 +432,7 @@ export function MemberEditor({
               ))}
             </ul>
           )}
-          {itemTips.length > 0 && (
+          {!mega && itemTips.length > 0 && (
             <ul aria-label={localized('Itens sugeridos', 'Suggested items')}>
               {itemTips.map((tip) => (
                 <li key={tip.id}>

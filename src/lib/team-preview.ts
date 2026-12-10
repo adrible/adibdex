@@ -11,6 +11,8 @@ import { pokemonName } from './pokemon-name';
 export interface PreviewMember {
   name: string;
   dexId: number;
+  /** Drawn with the shiny sprite. */
+  shiny?: boolean;
 }
 type Team = NonNullable<ReturnType<typeof readTeamText>>;
 type GetJson = (path: string) => Promise<unknown>;
@@ -45,7 +47,7 @@ export async function teamMembers(team: Team, getJson: GetJson): Promise<Preview
     const { byId, byStone } = await champions;
     return team.members.flatMap((m) => {
       const found = byStone.get(`${m.species}|${m.item}`) ?? byId.get(m.species);
-      return found ? [found] : [];
+      return found ? [{ ...found, ...(m.shiny ? { shiny: true } : {}) }] : [];
     });
   }
   casual ??= (getJson('/data/catalog.json') as Promise<CatalogData>).then(
@@ -59,7 +61,7 @@ export async function teamMembers(team: Team, getJson: GetJson): Promise<Preview
   const byId = await casual;
   return team.members.flatMap((m) => {
     const found = byId.get(m.species);
-    return found ? [found] : [];
+    return found ? [{ ...found, ...(m.shiny ? { shiny: true } : {}) }] : [];
   });
 }
 

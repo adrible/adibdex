@@ -49,8 +49,8 @@ export function readTeamText(text: string) {
     format: version === '1' ? second : '',
     game: version === 'c' ? second : 'champions',
     members: parts.slice(0, 6).map((part) => {
-      const [species = '', item = ''] = part.split(',');
-      return { species, item };
+      const fields = part.split(',');
+      return { species: fields[0] ?? '', item: fields[1] ?? '', shiny: fields[6] === 's' };
     }),
   };
 }

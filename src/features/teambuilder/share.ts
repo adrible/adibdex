@@ -6,6 +6,7 @@ import { NATURES, TEAM_SIZE, newMember, setSp, type Team, type TeamMember } from
  * The whole team travels in the link, so nothing is stored on a server.
  * Competitive: "1~vgc~species,item,ability,nature,move.move.move.move,sp.sp.sp.sp.sp.sp~..."
  * Casual:      "c~scarlet-violet~species,item,ability,nature,move.move.move.move,~..."
+ * A shiny member adds ",s" at the end; older links without it read as not shiny.
  * IDs only use [a-z0-9] (games also "-"), so the separators never collide. The text is
  * compressed with deflate-raw when the browser supports it ("z" prefix) and kept as is
  * otherwise ("t").
@@ -16,9 +17,15 @@ const CASUAL = 'c';
 export function teamToText(team: Team): string {
   const casual = team.mode === 'casual';
   const members = team.members.map((m) =>
-    [m.species, m.item, m.ability, m.nature, m.moves.join('.'), casual ? '' : m.sp.join('.')].join(
-      ',',
-    ),
+    [
+      m.species,
+      m.item,
+      m.ability,
+      m.nature,
+      m.moves.join('.'),
+      casual ? '' : m.sp.join('.'),
+      ...(m.shiny ? ['s'] : []),
+    ].join(','),
   );
   return casual
     ? [CASUAL, team.game, ...members].join('~')
@@ -45,11 +52,12 @@ export function textToTeam(text: string, dex: TbDex): Team | null {
     competitive && dex.formats.some((f) => f.id === header.format) ? header.format : 'vgc';
   const members: TeamMember[] = [];
   for (const part of text.split('~').slice(2, 2 + TEAM_SIZE)) {
-    const [species, item, ability, nature, moves = '', sp = ''] = part.split(',');
+    const [species, item, ability, nature, moves = '', sp = '', shiny = ''] = part.split(',');
     const pokemon = dex.byId.get(species);
     if (!pokemon || pokemon.mega) continue;
     const member = newMember(pokemon);
     if (item && dex.items[item]) member.item = item;
+    if (shiny === 's') member.shiny = true;
     if (pokemon.abilities.includes(ability)) member.ability = ability;
     if (NATURES[nature]) member.nature = nature;
     member.moves = [...new Set(moves.split('.'))].filter((id) => canLearn(pokemon, id)).slice(0, 4);

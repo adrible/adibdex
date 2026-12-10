@@ -503,6 +503,12 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
         },
         {
+          heading: 'Megas e shiny',
+          paragraphs: [
+            'Quem tem Mega Evolução ganha o campo Forma: escolha a Mega e o Pokémon passa a segurar a Mega Stone certa, com o item travado (para trocar o item, volte para a forma normal). Os tipos, atributos e a análise passam a ser os da Mega. O botão Shiny troca o sprite pelo shiny; é só a aparência, e fica salvo no link.',
+          ],
+        },
+        {
           heading: 'Sugestões e estatísticas de uso',
           paragraphs: [
             'O Team Builder sugere parceiros que cobrem as fraquezas do time e, no competitivo, golpes, itens, naturezas e distribuições de Stat Points mais usados, a partir de estatísticas agregadas de uso de partidas ranqueadas. As regras e a legalidade de cada Pokémon seguem o Pokémon Showdown.',
@@ -512,6 +518,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Salvar e compartilhar',
           paragraphs: [
             'Não precisa de conta: o time fica salvo no próprio link. Copie o link para guardar o time ou mandar para um amigo; ao abrir, o time aparece completo, com prévia nos aplicativos de mensagem.',
+            'Para jogar no Pokémon Showdown, use "Exportar para o Showdown": o time aparece no texto de importação do Showdown, pronto para copiar e colar em "Import from text" no Teambuilder de lá.',
           ],
         },
       ],
@@ -540,6 +547,12 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
         },
         {
+          heading: 'Megas and shiny',
+          paragraphs: [
+            'Pokémon with a Mega Evolution get a Form field: pick the Mega and it holds the right Mega Stone, with the item locked (to change the item, go back to the regular form). Types, stats and the analysis follow the Mega. The Shiny button swaps the sprite for the shiny one; it is looks only, and it is saved in the link.',
+          ],
+        },
+        {
           heading: 'Suggestions and usage stats',
           paragraphs: [
             'The Team Builder suggests partners that cover the team’s weaknesses and, in competitive mode, the most used moves, items, natures and Stat Point spreads, from aggregated usage statistics of ranked battles. Rules and legality of each Pokémon follow Pokémon Showdown.',
@@ -549,6 +562,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Save and share',
           paragraphs: [
             'No account needed: the team is saved in the link itself. Copy the link to keep the team or send it to a friend; when opened, the whole team shows up, with a preview in messaging apps.',
+            'To play on Pokémon Showdown, use "Export to Showdown": the team shows up in Showdown’s import text, ready to copy and paste into "Import from text" in its Teambuilder.',
           ],
         },
       ],

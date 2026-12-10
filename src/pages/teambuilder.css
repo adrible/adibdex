@@ -1070,3 +1070,69 @@
 .tb-guide li + li {
   margin-top: 3px;
 }
+
+/* Shiny: the sprite turns shiny and a small sparkle marks it, as in the Games. */
+.tb-slot {
+  position: relative;
+}
+.tb-shiny-mark {
+  width: 16px;
+  height: 16px;
+  color: hsl(45 95% 45%);
+  filter: drop-shadow(0 1px 0 #fff);
+}
+.tb-slot .tb-shiny-mark {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.tb-editor-head h3 .tb-shiny-mark {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+.tb-button[aria-pressed='true'] {
+  border-color: hsl(var(--home-line));
+  background: var(--tb-fill-strong);
+}
+.tb-button[aria-pressed='true'] svg {
+  color: hsl(45 95% 45%);
+}
+
+/* Mega: the item is locked to the Mega Stone. */
+.tb-fields label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tb-page .tb-fields select:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: transparent;
+  color: inherit;
+}
+
+/* Export to Pokémon Showdown */
+.tb-export {
+  margin-bottom: 16px;
+}
+.tb-export-text {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--tb-line);
+  border-radius: 3px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+.tb-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -9,7 +9,7 @@ test('team builder picks a Pokémon, fills the ladder set and keeps the team in 
   await page.goto('/');
   await page.locator('a.home-tool-strip[href="/teambuilder/"]').click();
   await expect(page).toHaveURL(/\/teambuilder\/$/);
-  await expect(page.getByRole('heading', { name: 'Team Builder' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team Builder', exact: true })).toBeVisible();
 
   await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('incin');
   await page.locator('.tb-picker-grid button', { hasText: 'Incineroar' }).click();
@@ -108,4 +108,58 @@ test('team builder remembers the last team on this device', async ({ page }) => 
   await page.getByRole('link', { name: 'Início' }).click();
   await page.locator('a.home-tool-strip[href="/teambuilder/"]').click();
   await expect(page.locator('.tb-slot:not(.tb-slot--empty)')).toHaveCount(0);
+});
+
+test('picks a Mega with its stone locked, a shiny sprite and exports to Showdown', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/teambuilder');
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('charizard');
+  await page
+    .locator('.tb-picker-grid button', { hasText: /^Charizard/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Charizard', level: 3 })).toBeVisible();
+  const field = (name: string) =>
+    page
+      .locator('.tb-fields label')
+      .filter({ has: page.locator('> span', { hasText: new RegExp(`^${name}$`) }) })
+      .locator('select');
+  const form = field('Forma');
+  const item = field('Item');
+
+  // The Mega form sets its stone and locks the item.
+  await form.selectOption('charizardmegay');
+  await expect(page.getByRole('heading', { name: 'Mega Charizard Y', level: 3 })).toBeVisible();
+  await expect(item).toBeDisabled();
+  await expect(item).toHaveValue('charizarditey');
+
+  await page.getByRole('button', { name: 'Shiny', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.tb-slot img').first()).toHaveAttribute('src', /\/shiny\/10035\.png$/);
+
+  await page.getByRole('button', { name: 'Exportar para o Showdown' }).click();
+  const text = page.getByLabel('Time no formato do Showdown');
+  await expect(text).toHaveValue(/^Charizard @ Charizardite Y\n/);
+  await expect(text).toHaveValue(/\nShiny: Yes\n/);
+  await page.screenshot({
+    path: info.outputPath('teambuilder-mega-shiny-export.jpg'),
+    fullPage: true,
+    type: 'jpeg',
+    quality: 55,
+  });
+
+  // Back to the regular form frees the item; the shiny stays in the link.
+  await form.selectOption('');
+  await expect(item).toBeEnabled();
+  await expect(item).toHaveValue('');
+  await page.goto(page.url());
+  await expect(page.getByRole('button', { name: 'Shiny', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
