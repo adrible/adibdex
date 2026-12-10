@@ -29,13 +29,16 @@ export interface Estimate {
   battles: number;
 }
 
-/** How a team does over `runs` replays of the journey's league, always with the same luck. */
-export function estimate(
+/**
+ * How a team does over `runs` replays of the journey's league, always with the same luck. A
+ * generator that pauses every few replays, so the page never waits long for it.
+ */
+function* estimateSteps(
   data: GamesIndex,
   team: GameMon[],
   journey: Journey,
-  runs = BEST_RUNS,
-): Estimate {
+  runs: number,
+): Generator<void, Estimate> {
   let finished = 0;
   let wins = 0;
   let battles = ROUNDS;
@@ -51,8 +54,26 @@ export function estimate(
     const won = played.filter((b) => b.won).length;
     wins += won;
     if (won === battles) finished++;
+    if (i % 8 === 7) yield;
   }
   return { chance: finished / runs, wins: wins / runs, battles };
+}
+
+/** The same, all at once. */
+export function estimate(
+  data: GamesIndex,
+  team: GameMon[],
+  journey: Journey,
+  runs = BEST_RUNS,
+): Estimate {
+  return run(estimateSteps(data, team, journey, runs));
+}
+
+function run<T>(steps: Generator<void, T>): T {
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
 }
 
 /** Finishing first; how far it goes decides between teams that (almost) never finish. */
@@ -83,10 +104,8 @@ export function* bestTeamSteps(
   const cache = new Map<string, Estimate>();
   const key = (team: GameMon[]) => team.map((m) => m.id).join('-');
   function* chance(team: GameMon[]): Generator<void, Estimate> {
-    if (!cache.has(key(team))) {
-      cache.set(key(team), estimate(data, team, journey, runs));
-      yield;
-    }
+    if (!cache.has(key(team)))
+      cache.set(key(team), yield* estimateSteps(data, team, journey, runs));
     return cache.get(key(team))!;
   }
   const mine = yield* chance(picks);
@@ -122,9 +141,5 @@ export function* bestTeamSteps(
 
 /** All at once (tests and tuning). */
 export function bestTeam(...args: Parameters<typeof bestTeamSteps>): BestTeam {
-  const steps = bestTeamSteps(...args);
-  for (;;) {
-    const step = steps.next();
-    if (step.done) return step.value;
-  }
+  return run(bestTeamSteps(...args));
 }

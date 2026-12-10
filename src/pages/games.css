@@ -1788,17 +1788,41 @@ a.gm-hub-card:hover {
 .gm-best .tb-note {
   margin: 0 0 4px;
 }
-.gm-best .gm-rating-row {
-  grid-template-columns: 90px minmax(0, 1fr) 44px;
-}
-.gm-best-goal {
-  margin: 4px 0 0;
+.gm-best-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.gm-best-table th,
+.gm-best-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--tb-line);
+  text-align: right;
+}
+.gm-best-table td {
+  white-space: nowrap;
+}
+.gm-best-table th:first-child {
+  text-align: left;
+}
+.gm-best-table thead th {
+  font-size: 0.78rem;
   font-weight: 700;
 }
-.gm-best-gap {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
+.gm-best-table tbody th {
+  font-weight: 400;
+}
+.gm-best-table td.is-up {
+  color: hsl(142 60% 30%);
+  font-weight: 700;
+}
+.dark .gm-best-table td.is-up {
+  color: hsl(142 55% 65%);
+}
+.gm-best-table td.is-down {
+  color: hsl(var(--tb-bad));
+  font-weight: 700;
 }
 .gm-best-note {
   opacity: 0.75;

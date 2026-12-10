@@ -186,7 +186,7 @@ function useBestTeam(
     });
     let timer = 0;
     const work = () => {
-      const until = performance.now() + 30;
+      const until = performance.now() + 12;
       for (;;) {
         const step = steps.next();
         if (step.done) return setResult({ key, best: step.value });
@@ -201,8 +201,6 @@ function useBestTeam(
   }, [ready, key, data]);
   return ready && result?.key === key ? result.best : null;
 }
-
-const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 /** Today's challenge, one per region and mode (the normal key is the one from before Hard). */
 const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal', madness = false) =>
@@ -245,23 +243,41 @@ const SPEED_LABELS: [Speed, string][] = [
 
 /**
  * "E se o motor escolhesse?": the team the simulation would have built from the same options,
- * the rounds where it chose differently, and the gap in the chance of finishing the journey.
+ * the rounds where it chose differently, and how the two teams compare in attributes.
  */
 function BestTeamPanel({
   best,
   team,
   shinies,
-  goal,
 }: {
   best: BestTeam | null;
   team: GameMon[];
   shinies?: number[];
-  goal: string;
 }) {
   const same = best?.team.every((m, i) => m.id === team[i].id);
-  const gap = best ? Math.round(best.best.chance * 100) - Math.round(best.mine.chance * 100) : 0;
-  const wins = (value: number) =>
-    value.toLocaleString(localized('pt-BR', 'en'), { maximumFractionDigits: 1 });
+  const number = (value: number) => value.toLocaleString(localized('pt-BR', 'en'));
+  const total = (members: GameMon[]) => members.reduce((sum, m) => sum + m.bst, 0);
+  const rows = (members: GameMon[]) => {
+    const rating = rateTeam(members);
+    return [
+      total(members),
+      Math.round(total(members) / members.length),
+      rating.total,
+      rating.power,
+      rating.coverage,
+      rating.defense,
+    ];
+  };
+  const labels = [
+    localized('Atributos base (soma)', 'Base stats (sum)'),
+    localized('Média por Pokémon', 'Average per Pokémon'),
+    localized('Nota do time', 'Team rating'),
+    localized('Força', 'Power'),
+    localized('Cobertura', 'Coverage'),
+    localized('Defesa', 'Defense'),
+  ];
+  const mine = rows(team);
+  const engine = best ? rows(best.team) : mine;
   return (
     <section className="tb-panel gm-best" aria-live="polite">
       <h3>{localized('E se o motor escolhesse?', 'What if the engine picked?')}</h3>
@@ -295,47 +311,43 @@ function BestTeamPanel({
               small
             />
           )}
-          <p className="gm-best-goal">{localized(`Chance de ${goal}`, `Chance to ${goal}`)}</p>
-          <ChanceMeter label={localized('Seu time', 'Your team')} value={best.mine.chance} />
-          {!same && <ChanceMeter label={localized('Motor', 'Engine')} value={best.best.chance} />}
           {!same && (
-            <p className="gm-best-gap">
-              {gap > 0
-                ? localized(
-                    `Diferença de poder: +${gap} pontos para o motor.`,
-                    `Power gap: +${gap} points for the engine.`,
-                  )
-                : localized(
-                    'Na chance, empate; o time do motor vai mais longe na jornada.',
-                    'Even on the chance; the engine’s team goes further in the journey.',
-                  )}{' '}
-              {localized(
-                `Em média, seu time vence ${wins(best.mine.wins)} de ${best.mine.battles} batalhas; o do motor, ${wins(best.best.wins)}.`,
-                `On average, your team wins ${wins(best.mine.wins)} of ${best.mine.battles} battles; the engine’s, ${wins(best.best.wins)}.`,
-              )}
-            </p>
+            <table className="gm-best-table">
+              <thead>
+                <tr>
+                  <th scope="col">{localized('Atributo', 'Attribute')}</th>
+                  <th scope="col">{localized('Seu time', 'Your team')}</th>
+                  <th scope="col">{localized('Motor', 'Engine')}</th>
+                  <th scope="col">{localized('Diferença', 'Gap')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {labels.map((label, i) => {
+                  const gap = engine[i] - mine[i];
+                  return (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      <td>{number(mine[i])}</td>
+                      <td>{number(engine[i])}</td>
+                      <td className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : undefined}>
+                        {gap > 0 ? '+' : gap < 0 ? '−' : ''}
+                        {number(Math.abs(gap))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
           <small className="gm-best-note">
             {localized(
-              'Estimativa: a mesma liga simulada muitas vezes, com a mesma sorte para os dois times.',
-              'An estimate: the same league simulated many times, with the same luck for both teams.',
+              'O motor escolhe o time que vai mais longe na simulação da mesma liga, não só o de atributos mais altos.',
+              'The engine picks the team that goes furthest when the same league is simulated, not just the one with the highest stats.',
             )}
           </small>
         </>
       )}
     </section>
-  );
-}
-
-function ChanceMeter({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="gm-rating-row">
-      <span>{label}</span>
-      <div className="gm-meter" aria-hidden="true">
-        <span style={{ width: `${Math.round(value * 100)}%` }} />
-      </div>
-      <strong>{percent(value)}</strong>
-    </div>
   );
 }
 
@@ -1459,18 +1471,7 @@ export default function CareerPage() {
         )}
 
         {run && team.length === TEAM_SIZE && (
-          <BestTeamPanel
-            best={best}
-            team={team}
-            shinies={run.shinies}
-            goal={
-              run.madness
-                ? localized('vencer o Madness', 'win Madness')
-                : league.master
-                  ? localized('virar Campeão', 'become Champion')
-                  : localized('virar Mestre Pokémon', 'become a Pokémon Master')
-            }
-          />
+          <BestTeamPanel best={best} team={team} shinies={run.shinies} />
         )}
 
         {run?.started && (

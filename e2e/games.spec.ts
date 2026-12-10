@@ -94,7 +94,7 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
   await expect(page.locator('.gm-rating')).toContainText('Nota do time');
   // What the engine would have picked from the same options, and each team's chance.
   await expect(page.locator('.gm-best')).toContainText('E se o motor escolhesse?');
-  await expect(page.locator('.gm-best')).toContainText('Chance de virar Mestre Pokémon');
+  await expect(page.locator('.gm-best')).toContainText('O motor escolhe');
   // One battle per tap, chosen before starting.
   await page.getByRole('radio', { name: 'Uma por vez' }).click();
   await page.getByRole('button', { name: 'Partir para a jornada' }).click();

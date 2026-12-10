@@ -315,7 +315,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           paragraphs: [
             'Com o time pronto, ele enfrenta os ginásios, a Elite Four e o campeão da região, em batalhas simuladas a partir dos tipos e dos atributos base de cada Pokémon. No fim, o time recebe uma nota de 0 a 100 e um destaque (MVP), o Pokémon que mais nocauteou.',
             'Os treinadores pensam nos tipos: cada um manda o Pokémon que o seu time enfrenta pior, e o seu time responde com o melhor confronto, guardando quem é a única resposta a uma ameaça que ainda vem.',
-            'Com os 6 escolhidos, o jogo mostra "E se o motor escolhesse?": o time que a própria simulação montaria com as mesmas opções de cada rodada (as escolhas diferentes das suas ficam marcadas) e a chance de cada time virar Mestre, estimada simulando a mesma liga muitas vezes.',
+            'Com os 6 escolhidos, o jogo mostra "E se o motor escolhesse?": o time que a própria simulação montaria com as mesmas opções de cada rodada (as escolhas diferentes das suas ficam marcadas) e a comparação dos atributos dos dois times (soma dos atributos base, nota, força, cobertura e defesa).',
             'Na mega região (Nacional), Magnara, só aparecem Pokémon totalmente evoluídos, não há novos sorteios e o caminho tem 18 ginásios e uma liga de campeões históricos. Em algumas regiões, quem vira campeão é chamado para um desafio secreto no Monte Prateado.',
           ],
         },
@@ -350,7 +350,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           paragraphs: [
             "Once the team is ready, it faces the region's gyms, Elite Four and champion, in battles simulated from each Pokémon's types and base stats. At the end, the team gets a score from 0 to 100 and an MVP, the Pokémon with the most knockouts.",
             'Trainers think about types: each one sends the Pokémon your team handles worst, and your team answers with the best matchup, keeping back the only answer to a threat still to come.',
-            'With your 6 picked, the game shows "What if the engine picked?": the team the simulation itself would build from the same options in each round (picks different from yours are marked) and each team’s chance to become Master, estimated by simulating the same league many times.',
+            'With your 6 picked, the game shows "What if the engine picked?": the team the simulation itself would build from the same options in each round (picks different from yours are marked) and how the two teams compare in stats (base stat sum, rating, power, coverage and defense).',
             'In the mega region (National), Magnara, only fully evolved Pokémon show up, there are no rerolls and the path has 18 gyms and a league of historic champions. In some regions, whoever becomes champion is called to a secret challenge on Mt. Silver.',
           ],
         },
