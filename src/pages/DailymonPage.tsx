@@ -62,9 +62,8 @@ function cellText(item: Comparison) {
       return `${((item.value as number) / 10).toLocaleString()} kg`;
     case 'evolution': {
       const methods = item.value as EvolutionMethod[];
-      return methods.length
-        ? methods.map((m) => METHOD_LABELS[m]).join(' / ')
-        : localized('Não evoluiu', 'Not evolved');
+      // A basic Pokémon did not evolve from anything: a dash, like an empty second type.
+      return methods.length ? methods.map((m) => METHOD_LABELS[m]).join(' / ') : '—';
     }
     case 'number':
       return `#${String(item.value).padStart(4, '0')}`;

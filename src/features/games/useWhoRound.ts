@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useGamesData, type GameMon } from './data';
 import { loadState, saveState, todayKey } from './daily';
+import { scrollToGameTop } from './scroll';
 import {
   MAX_TRIES,
   dailyTarget,
@@ -74,8 +75,12 @@ export function useWhoRound(mode: WhoMode, scope: Scope) {
   const playFree = () => {
     if (data)
       setFree({ target: randomTarget(data, mode, scope).id, guesses: [], done: false, won: false });
+    scrollToGameTop();
   };
-  const backToDaily = () => setFree(null);
+  const backToDaily = () => {
+    setFree(null);
+    scrollToGameTop();
+  };
 
   return {
     data,

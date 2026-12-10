@@ -84,6 +84,7 @@ import {
   redeemPassword,
   unlockAfter,
 } from '@/features/games/hard-progress';
+import { scrollToGameTop } from '@/features/games/scroll';
 import './teambuilder.css';
 import './games.css';
 
@@ -157,8 +158,6 @@ const MADNESS_SPRITES = [890, 10043, 10079];
  * page and coming back picks it up where it was, instead of starting over.
  */
 const CURRENT_KEY = 'mestre:atual';
-/** Where the page was scrolled when the journey started: a new journey goes back there. */
-const START_SCROLL_KEY = 'mestre:posicao';
 interface Current {
   run: Run;
   shown: number;
@@ -729,7 +728,7 @@ export default function CareerPage() {
     [data, run, team, tournament],
   );
 
-  // A new journey (or a change of region) brings the screen back to where it started.
+  // A new journey (or a change of region) brings the game's top back to the top of the screen.
   const [returning, setReturning] = useState(false);
   /**
    * Starting a journey, or coming back to the page in the middle of one, brings the game's title
@@ -750,7 +749,7 @@ export default function CareerPage() {
   useLayoutEffect(() => {
     if (!returning || run || !data) return;
     setReturning(false);
-    window.scrollTo({ top: loadState<number>(START_SCROLL_KEY) ?? 0, behavior: 'instant' });
+    scrollToGameTop();
   }, [returning, run, data]);
 
   // Becoming Master in Hard opens the next region.
@@ -833,7 +832,6 @@ export default function CareerPage() {
   const start = (daily: boolean) => {
     const madness = madnessPicked;
     if (madness ? !madnessOpen : mode === 'hard' && !isHardOpen(region)) return;
-    saveState(START_SCROLL_KEY, window.scrollY);
     setEntering(true);
     following.current = true;
     const saved = daily ? loadState<Run>(runKey(day, region, mode, madness)) : null;

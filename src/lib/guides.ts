@@ -257,7 +257,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Tipos: verde se o tipo está certo, amarelo se o tipo existe mas na outra posição.',
             'Região: se errou, uma seta diz se a região do secreto é mais nova ou mais antiga. Formas regionais contam na região da forma (Raichu de Alola é de Alola).',
-            'Evoluiu por: como o Pokémon chegou a esse estágio (nível, pedra, troca, amizade, item ou outro). Amarelo se uma das formas coincide.',
+            'Evoluiu por: como o Pokémon chegou a esse estágio (nível, pedra, troca, amizade, item ou outro); “—” quando é básico. Amarelo se uma das formas coincide.',
             'Estágio de evolução, altura, peso e número na Pokédex Nacional: uma seta indica se o secreto é maior ou menor. Formas regionais têm o número da espécie (Raichu de Alola é o nº 26).',
           ],
         },
@@ -282,7 +282,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           list: [
             'Types: green if the type is right, yellow if it exists but in the other slot.',
             "Region: if wrong, an arrow tells whether the secret one's region is newer or older. Regional forms count in their form's region (Alolan Raichu is from Alola).",
-            'Evolved by: how the Pokémon reached its stage (level, stone, trade, friendship, item or other). Yellow if one of the ways matches.',
+            'Evolved by: how the Pokémon reached its stage (level, stone, trade, friendship, item or other); “—” for a basic Pokémon. Yellow if one of the ways matches.',
             'Evolution stage, height, weight and National Pokédex number: an arrow tells whether the secret one is higher or lower. Regional forms have their species’ number (Alolan Raichu is No. 26).',
           ],
         },
