@@ -15,6 +15,7 @@ import { loadState, saveState } from '@/features/games/daily';
 import { LEAGUES, playerSpriteUrl, trainerSpriteUrl } from '@/features/games/career-data';
 import {
   ARCEUS,
+  DITTO,
   SILVER_KEY,
   arceusResultKey,
   silverResultKey,
@@ -33,6 +34,8 @@ import './games.css';
  */
 
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+/** Your Ditto fights as Arceus, so it shows Arceus' sprite. */
+const look = (id: number) => (id === DITTO ? ARCEUS : id);
 const backSpriteUrl = (id: number, shiny: boolean) =>
   `${SPRITES}/back/${shiny ? 'shiny/' : ''}${id}.png`;
 /** Arceus takes the look of its plate's type. */
@@ -111,6 +114,13 @@ function framesOf(
     const sends: string[] = [];
     if (turn.mine !== mine) {
       sends.push(localized(`Vai, ${name(turn.mine, true)}!`, `Go, ${name(turn.mine, true)}!`));
+      if (turn.mine === DITTO)
+        sends.push(
+          localized(
+            `${name(turn.mine, true)} se transformou em Arceus!`,
+            `${name(turn.mine, true)} transformed into Arceus!`,
+          ),
+        );
       hp = { ...hp, mineHp: 1 };
     }
     if (turn.red !== red && turn.red !== null) {
@@ -413,11 +423,11 @@ export default function ArceusPage() {
                   className={`ms-mon ms-mon--back${
                     frame?.phase === 'strike' ? ' is-hitting' : ''
                   }${frame?.phase === 'faint' && frame.actor === 'mine' ? ' is-fainted' : ''}`}
-                  src={backSpriteUrl(mine.id, shinies.includes(mine.id))}
+                  src={backSpriteUrl(look(mine.id), shinies.includes(mine.id))}
                   onError={(e) => {
                     const front = shinies.includes(mine.id)
-                      ? shinySpriteUrl(mine.id)
-                      : spriteUrl(mine.id);
+                      ? shinySpriteUrl(look(mine.id))
+                      : spriteUrl(look(mine.id));
                     if (e.currentTarget.src !== front) e.currentTarget.src = front;
                   }}
                   alt={shinyName(mine)}

@@ -116,6 +116,12 @@ export function offers(
   return picked;
 }
 
+/**
+ * Ditto: on the player's team it transforms into the first opposing Pokémon it faces in each
+ * battle (types and base stats) and keeps that form until the battle ends.
+ */
+export const DITTO = 132;
+
 /** Best multiplier among the attacker's own types (moves of its type), immunities as 0.25. */
 function attack(attacker: GameMon, defender: GameMon) {
   return Math.max(...attacker.types.map((t) => typeMultiplier(t, defender.types)), 0.25);
@@ -179,6 +185,8 @@ export interface Duel {
   /** HP left after the duel (0 to 1), for the live battle. */
   mineHp: number;
   theirsHp: number;
+  /** The Pokémon the player's Ditto has turned into for this battle. */
+  form?: number;
 }
 
 /** `madness`: a round of the Madness tournament (index 0 to 3, the last one the final). */
@@ -234,15 +242,24 @@ export function battle(
   const knockouts = new Map<number, number>();
   const duels: Duel[] = [];
   const foes = trainer.team.map((id) => byId.get(id)).filter(Boolean) as GameMon[];
-  const ratio = (mine: GameMon, foe: GameMon, foeHp: number) =>
-    ((mine.bst * (0.35 + 0.65 * hp.get(mine.id)!)) / (foe.bst * factor * (0.35 + 0.65 * foeHp))) *
-    Math.sqrt(attack(mine, foe) / attack(foe, mine));
+  /** Ditto's form in this battle; before it transforms, it would copy the foe it meets. */
+  let ditto: GameMon | undefined;
+  const as = (mine: GameMon, foe: GameMon) => (mine.id === DITTO ? (ditto ?? foe) : mine);
+  const ratio = (mine: GameMon, foe: GameMon, foeHp: number) => {
+    const self = as(mine, foe);
+    return (
+      ((self.bst * (0.35 + 0.65 * hp.get(mine.id)!)) / (foe.bst * factor * (0.35 + 0.65 * foeHp))) *
+      Math.sqrt(attack(self, foe) / attack(foe, self))
+    );
+  };
   const alive = () => team.filter((m) => hp.get(m.id)! > 0);
   /** The player's pick against a foe: best matchup, but keeping the only answer to a threat. */
   const score = (mine: GameMon, foe: GameMon, foeHp: number, waiting: GameMon[]) => {
     const standing = alive();
     const onlyAnswer = waiting.some(
-      (w) => attack(mine, w) >= 2 && standing.filter((m) => attack(m, w) >= 2).length === 1,
+      (w) =>
+        attack(as(mine, foe), w) >= 2 &&
+        standing.filter((m) => attack(as(m, foe), w) >= 2).length === 1,
     );
     return ratio(mine, foe, foeHp) * (onlyAnswer ? 0.85 : 1);
   };
@@ -269,6 +286,8 @@ export function battle(
     const mine = standing.reduce((best, m) =>
       score(m, foe, foeHp, waiting) > score(best, foe, foeHp, waiting) ? m : best,
     );
+    if (mine.id === DITTO && !ditto) ditto = foe;
+    const self = as(mine, foe);
     const r = ratio(mine, foe, foeHp);
     const chance = r ** 3 / (1 + r ** 3);
     const won = random() < chance;
@@ -285,9 +304,10 @@ export function battle(
       mine: mine.id,
       theirs: foe.id,
       won,
-      hit: won ? attack(mine, foe) : attack(foe, mine),
+      hit: won ? attack(self, foe) : attack(foe, self),
       mineHp: hp.get(mine.id)!,
       theirsHp: won ? 0 : foeHp,
+      ...(mine.id === DITTO && ditto ? { form: ditto.id } : {}),
     });
   }
   const mvp = [...knockouts].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -558,7 +578,11 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
     .map((id) => data.byId.get(id))
     .filter(Boolean) as GameMon[];
   const arceus = data.byId.get(ARCEUS)!;
-  const hp = new Map<GameMon, number>([...team, ...reds].map((m) => [m, 1]));
+  // Your Ditto comes in already transformed into Arceus, the first (and only) foe.
+  const side = team.map((m) =>
+    m.id === DITTO ? { ...m, types: arceus.types, bst: arceus.bst } : m,
+  );
+  const hp = new Map<GameMon, number>([...side, ...reds].map((m) => [m, 1]));
   const hitOn = (type: string, mon: GameMon) => typeMultiplier(type, mon.types);
   const attackOn = (mon: GameMon, type: string) =>
     Math.max(...mon.types.map((t) => typeMultiplier(t, [type])), 0.25);
@@ -578,7 +602,7 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
   const nextRed = () => pick(reds, plate);
   let plate: string | null = null;
 
-  let mine = next(team);
+  let mine = next(side);
   let red = nextRed();
   let arceusHp = 1;
   const turns: ArceusTurn[] = [];
@@ -637,7 +661,7 @@ export function simulateArceus(data: GamesIndex, team: GameMon[], seed: string) 
       fainted,
       judging,
     });
-    if (fainted === 'mine') mine = next(team);
+    if (fainted === 'mine') mine = next(side);
     if (fainted === 'red') red = nextRed();
   }
   return { won: arceusHp <= 0, turns };
