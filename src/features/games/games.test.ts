@@ -3,7 +3,7 @@ import { indexGames, monName, searchMons, type GameMon, type GamesData } from '.
 import { seededRandom, todayKey } from './daily';
 import { MAX_GUESSES, answers, buildConditions, buildPuzzle, rarity } from './sudomon';
 import { QUESTIONS, buildQuestions, meets, questionAnswers, questionRarity } from './pokrillion';
-import { categoryOf, compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
+import { compare, dailyTarget, poolFor, edgePoint, shareText } from './whos-that';
 import { restoreRound } from './useWhoRound';
 import { isBlocked, outcome, winningLine, type Claim } from './velha';
 import { LEAGUES, type CareerRegion, type League } from './career-data';
@@ -156,7 +156,8 @@ describe("Who's that Pokémon?", () => {
       height: 'higher',
       weight: 'higher',
       evolution: 'miss',
-      category: 'match',
+      color: 'match',
+      number: 'higher',
     });
     const swapped = Object.fromEntries(
       compare(byName('pidgey'), byName('charizard')).map((c) => [c.key, c.verdict]),
@@ -515,24 +516,28 @@ describe('Dailymon clues', () => {
     );
   });
 
-  it('compares how they evolved and their category', () => {
+  it('compares how they evolved, their color and their Pokédex number', () => {
     const clue = (guess: string, answer: string, key: string) =>
       compare(byForm(guess), byForm(answer)).find((c) => c.key === key)!.verdict;
     expect(clue('leafeon', 'glaceon', 'evolution')).toBe('match');
     expect(clue('leafeon', 'vaporeon', 'evolution')).toBe('close');
     expect(clue('alakazam', 'vaporeon', 'evolution')).toBe('miss');
-    expect(clue('mewtwo', 'lugia', 'category')).toBe('match');
-    expect(clue('mewtwo', 'mew', 'category')).toBe('miss');
-    expect(categoryOf(byForm('pikachu'))).toBe('common');
+    expect(clue('pikachu', 'raichu', 'color')).toBe('match');
+    expect(clue('pikachu', 'mew', 'color')).toBe('miss');
+    // A regional form has its species' number: Alolan Raichu is No. 26, like Raichu.
+    expect(clue('raichu-alola', 'raichu', 'number')).toBe('match');
+    expect(clue('raichu-alola', 'pikachu', 'number')).toBe('lower');
+    expect(compare(byForm('raichu-alola'), byForm('raichu')).at(-1)!.value).toBe(26);
     expect(compare(byForm('pikachu'), byForm('mew')).map((c) => c.key)).toEqual([
       'type1',
       'type2',
       'region',
       'stage',
       'evolution',
-      'category',
+      'color',
       'height',
       'weight',
+      'number',
     ]);
   });
 });
