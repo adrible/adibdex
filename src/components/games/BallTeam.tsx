@@ -31,20 +31,33 @@ export function BallTeam({
   size = 6,
   label,
   shiny,
+  marked,
+  small,
 }: {
   team: GameMon[];
   size?: number;
   label: string;
   /** Members that came shiny. */
   shiny?: number[];
+  /** Members to point out (the engine's picks that differ from the player's). */
+  marked?: number[];
+  /** Smaller balls, six in a row (the engine's team). */
+  small?: boolean;
 }) {
   return (
-    <ol className="gm-ball-team" aria-label={label}>
+    <ol className={`gm-ball-team${small ? ' gm-ball-team--small' : ''}`} aria-label={label}>
       {Array.from({ length: size }, (_, i) => {
         const mon = team[i];
         const isShiny = !!mon && !!shiny?.includes(mon.id);
         return (
-          <li key={mon ? mon.id : `empty-${i}`} className={mon ? 'is-filled' : undefined}>
+          <li
+            key={mon ? mon.id : `empty-${i}`}
+            className={
+              [mon && 'is-filled', mon && marked?.includes(mon.id) && 'is-marked']
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
+          >
             <span className="gm-ball-slot">
               <Ball faded={!mon} />
               {mon ? (

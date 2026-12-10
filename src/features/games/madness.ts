@@ -97,8 +97,14 @@ const monsOf = (trainer: Trainer, byId: Map<number, GameMon>) =>
  * trainer against trainer at equal strength. After the player's loss the tournament still goes
  * on to the end, so the bracket shows its champion.
  */
-export function simulateMadness(data: GamesIndex, team: GameMon[], seed: string): MadnessResult {
-  const random = seededRandom(`madness:${seed}:${team.map((m) => m.id).join('-')}`);
+export function simulateMadness(
+  data: GamesIndex,
+  team: GameMon[],
+  seed: string,
+  /** Another source of luck, to replay the same bracket many times (the best-team estimate). */
+  luck?: string,
+): MadnessResult {
+  const random = seededRandom(luck ?? `madness:${seed}:${team.map((m) => m.id).join('-')}`);
   let field = madnessBracket(seed);
   const rounds: MadnessMatch[][] = [];
   const battles: Battle[] = [];

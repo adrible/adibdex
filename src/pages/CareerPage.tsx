@@ -61,6 +61,7 @@ import {
   type SilverTrip,
 } from '@/features/games/career';
 import { hardLeague } from '@/features/games/career-hard';
+import { bestTeamSteps, type BestTeam } from '@/features/games/best-team';
 import {
   ROUNDS,
   isMadnessOpen,
@@ -131,7 +132,76 @@ interface Run {
   mode?: Mode;
   /** The secret Madness tournament (region: the mega region's draft). */
   madness?: boolean;
+  /** Every option shown in each round (new options too), for the engine's team. */
+  seen?: (number[] | null)[];
 }
+
+/** The run with this round's options noted as seen. */
+function withSeen(run: Run, options: GameMon[]): Run {
+  const seen = [...(run.seen ?? [])];
+  const round = run.picks.length;
+  seen[round] = [...new Set([...(seen[round] ?? []), ...options.map((m) => m.id)])];
+  return { ...run, seen };
+}
+
+/**
+ * The options of each round of a finished draft, from what was seen; journeys saved before
+ * this was noted get the round's first options, plus the player's pick.
+ */
+function draftRounds(run: Run, pool: GameMon[], byId: Map<number, GameMon>) {
+  return run.picks.map((pick, round) => {
+    const ids =
+      run.seen?.[round] ??
+      (run.madness
+        ? madnessOffers(pool, run.seed, round, run.picks.slice(0, round))
+        : offers(pool, run.seed, round, 0, run.picks.slice(0, round))
+      ).map((m) => m.id);
+    return [...new Set([...ids, pick])].map((id) => byId.get(id)).filter(Boolean) as GameMon[];
+  });
+}
+
+/** The engine's team, worked out a slice at a time so the page stays responsive. */
+function useBestTeam(
+  data: ReturnType<typeof useGamesData>['data'],
+  run: Run | null,
+  team: GameMon[],
+) {
+  const [result, setResult] = useState<{ key: string; best: BestTeam } | null>(null);
+  const ready =
+    !!data &&
+    !!run &&
+    team.length === TEAM_SIZE &&
+    // The special password's perfect team was not drafted.
+    !(run.seen === undefined && run.picks.join() === PERFECT_TEAM.join());
+  const key = ready ? `${run!.seed}:${run!.picks.join('-')}` : '';
+  useEffect(() => {
+    if (!ready || !data || !run || result?.key === key) return;
+    const pool = run.madness ? madnessPool(data) : careerPool(data, run.region);
+    const steps = bestTeamSteps(data, draftRounds(run, pool, data.byId), team, {
+      region: run.region,
+      seed: run.seed,
+      mode: run.mode,
+      madness: run.madness,
+    });
+    let timer = 0;
+    const work = () => {
+      const until = performance.now() + 30;
+      for (;;) {
+        const step = steps.next();
+        if (step.done) return setResult({ key, best: step.value });
+        if (performance.now() > until) break;
+      }
+      timer = window.setTimeout(work, 0);
+    };
+    timer = window.setTimeout(work, 0);
+    return () => window.clearTimeout(timer);
+    // `run` and `team` are summed up by `key`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, key, data]);
+  return ready && result?.key === key ? result.best : null;
+}
+
+const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 /** Today's challenge, one per region and mode (the normal key is the one from before Hard). */
 const runKey = (day: string, region: CareerRegion, mode: Mode = 'normal', madness = false) =>
@@ -171,6 +241,102 @@ const SPEED_LABELS: [Speed, string][] = [
   ['normal', 'Normal'],
   ['fast', localized('Rápida', 'Fast')],
 ];
+
+/**
+ * "E se o motor escolhesse?": the team the simulation would have built from the same options,
+ * the rounds where it chose differently, and the gap in the chance of finishing the journey.
+ */
+function BestTeamPanel({
+  best,
+  team,
+  shinies,
+  goal,
+}: {
+  best: BestTeam | null;
+  team: GameMon[];
+  shinies?: number[];
+  goal: string;
+}) {
+  const same = best?.team.every((m, i) => m.id === team[i].id);
+  const gap = best ? Math.round(best.best.chance * 100) - Math.round(best.mine.chance * 100) : 0;
+  const wins = (value: number) =>
+    value.toLocaleString(localized('pt-BR', 'en'), { maximumFractionDigits: 1 });
+  return (
+    <section className="tb-panel gm-best" aria-live="polite">
+      <h3>{localized('E se o motor escolhesse?', 'What if the engine picked?')}</h3>
+      {!best ? (
+        <p className="tb-note">
+          {localized(
+            'O motor está montando o time dele com as mesmas opções que você viu…',
+            'The engine is building its team from the same options you saw…',
+          )}
+        </p>
+      ) : (
+        <>
+          <p className="tb-note">
+            {same
+              ? localized(
+                  'Você escolheu igual ao motor: com essas opções, não dava para montar um time melhor.',
+                  'You picked just like the engine: with these options, there was no better team.',
+                )
+              : localized(
+                  'Com as mesmas opções de cada rodada, este seria o time do motor. As escolhas diferentes das suas estão marcadas.',
+                  'With the same options in each round, this would be the engine’s team. Picks different from yours are marked.',
+                )}
+          </p>
+          {!same && (
+            <BallTeam
+              team={best.team}
+              size={TEAM_SIZE}
+              label={localized('Time do motor', 'Engine’s team')}
+              shiny={shinies}
+              marked={best.team.filter((m, i) => m.id !== team[i].id).map((m) => m.id)}
+              small
+            />
+          )}
+          <p className="gm-best-goal">{localized(`Chance de ${goal}`, `Chance to ${goal}`)}</p>
+          <ChanceMeter label={localized('Seu time', 'Your team')} value={best.mine.chance} />
+          {!same && <ChanceMeter label={localized('Motor', 'Engine')} value={best.best.chance} />}
+          {!same && (
+            <p className="gm-best-gap">
+              {gap > 0
+                ? localized(
+                    `Diferença de poder: +${gap} pontos para o motor.`,
+                    `Power gap: +${gap} points for the engine.`,
+                  )
+                : localized(
+                    'Na chance, empate; o time do motor vai mais longe na jornada.',
+                    'Even on the chance; the engine’s team goes further in the journey.',
+                  )}{' '}
+              {localized(
+                `Em média, seu time vence ${wins(best.mine.wins)} de ${best.mine.battles} batalhas; o do motor, ${wins(best.best.wins)}.`,
+                `On average, your team wins ${wins(best.mine.wins)} of ${best.mine.battles} battles; the engine’s, ${wins(best.best.wins)}.`,
+              )}
+            </p>
+          )}
+          <small className="gm-best-note">
+            {localized(
+              'Estimativa: a mesma liga simulada muitas vezes, com a mesma sorte para os dois times.',
+              'An estimate: the same league simulated many times, with the same luck for both teams.',
+            )}
+          </small>
+        </>
+      )}
+    </section>
+  );
+}
+
+function ChanceMeter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="gm-rating-row">
+      <span>{label}</span>
+      <div className="gm-meter" aria-hidden="true">
+        <span style={{ width: `${Math.round(value * 100)}%` }} />
+      </div>
+      <strong>{percent(value)}</strong>
+    </div>
+  );
+}
 
 function Meter({ label, value }: { label: string; value: number }) {
   return (
@@ -717,6 +883,8 @@ export default function CareerPage() {
     [data, run, team, tournament],
   );
 
+  const best = useBestTeam(data, run, team);
+
   // A new journey (or a change of region) brings the screen back to where it started.
   const [returning, setReturning] = useState(false);
   /**
@@ -1214,7 +1382,7 @@ export default function CareerPage() {
                     const shiny = rollShiny();
                     if (shiny) setShinyFound(mon.id);
                     setRun({
-                      ...run,
+                      ...withSeen(run, options),
                       picks: [...run.picks, mon.id],
                       shinies: shiny ? [...(run.shinies ?? []), mon.id] : run.shinies,
                     });
@@ -1235,7 +1403,7 @@ export default function CareerPage() {
                 type="button"
                 className="tb-button tb-button--quiet"
                 disabled={run.rerolls === 0}
-                onClick={() => setRun({ ...run, rerolls: run.rerolls - 1 })}
+                onClick={() => setRun({ ...withSeen(run, options), rerolls: run.rerolls - 1 })}
               >
                 <Shuffle aria-hidden="true" />
                 {localized(`Trocar opções (${run.rerolls})`, `New options (${run.rerolls})`)}
@@ -1268,6 +1436,21 @@ export default function CareerPage() {
               </button>
             )}
           </section>
+        )}
+
+        {run && team.length === TEAM_SIZE && (
+          <BestTeamPanel
+            best={best}
+            team={team}
+            shinies={run.shinies}
+            goal={
+              run.madness
+                ? localized('vencer o Madness', 'win Madness')
+                : league.master
+                  ? localized('virar Campeão', 'become Champion')
+                  : localized('virar Mestre Pokémon', 'become a Pokémon Master')
+            }
+          />
         )}
 
         {run?.started && (

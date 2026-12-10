@@ -26,6 +26,7 @@ import {
   simulationRates,
 } from './career';
 import { HARD_TEAMS, hardTeam } from './career-hard';
+import { bestTeam, estimate } from './best-team';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
@@ -798,5 +799,62 @@ describe('Mestre Pokémon Madness', () => {
   it('opens with its password', () => {
     expect(isMadnessPassword(' Arceus ')).toBe(true);
     expect(isMadnessPassword('arceu')).toBe(false);
+  });
+});
+
+describe('Mestre Pokémon engine pick', () => {
+  const draft = (seed: string, choose: (round: number) => number) => {
+    const pool = careerPool(data, 'kanto');
+    const rounds: GameMon[][] = [];
+    const picks: GameMon[] = [];
+    for (let round = 0; round < 6; round++) {
+      const options = offers(
+        pool,
+        seed,
+        round,
+        0,
+        picks.map((m) => m.id),
+      );
+      rounds.push(options);
+      picks.push(options[choose(round) % options.length]);
+    }
+    return { rounds, picks };
+  };
+
+  it('builds its team from each round’s options and never does worse than the player', () => {
+    for (let i = 0; i < 3; i++) {
+      const journey = { region: 'kanto' as const, seed: `motor-${i}` };
+      const { rounds, picks } = draft(journey.seed, (r) => r + i);
+      const result = bestTeam(data, rounds, picks, journey, 40);
+      expect(result.team).toHaveLength(6);
+      result.team.forEach((m, r) => expect(rounds[r].map((o) => o.id)).toContain(m.id));
+      expect(new Set(result.team.map((m) => m.id)).size).toBe(6);
+      expect(result.best.chance).toBeGreaterThanOrEqual(result.mine.chance);
+      expect(result.mine).toEqual(estimate(data, picks, journey, 40));
+    }
+  });
+
+  it('keeps the player’s team when nothing better was offered', () => {
+    const journey = { region: 'kanto' as const, seed: 'motor-unico' };
+    const { picks } = draft(journey.seed, () => 0);
+    const result = bestTeam(
+      data,
+      picks.map((m) => [m]),
+      picks,
+      journey,
+      20,
+    );
+    expect(result.team.map((m) => m.id)).toEqual(picks.map((m) => m.id));
+    expect(result.best).toEqual(result.mine);
+  });
+
+  it('estimates on the same league with the same luck, for Madness too', () => {
+    const team = madnessPool(data)
+      .filter((m) => m.flags.includes('legendary'))
+      .slice(0, 6);
+    const a = estimate(data, team, { region: 'nacional', seed: 'm', madness: true }, 30);
+    expect(a.battles).toBe(4);
+    expect(a).toEqual(estimate(data, team, { region: 'nacional', seed: 'm', madness: true }, 30));
+    expect(a.wins).toBeGreaterThan(0);
   });
 });

@@ -1120,6 +1120,7 @@ a.gm-hub-card:hover {
 .gm-career-start,
 .gm-draft,
 .gm-rating,
+.gm-best,
 .gm-journey,
 .gm-ball-team,
 .gm-run-head {
@@ -1754,6 +1755,67 @@ a.gm-hub-card:hover {
   .gm-ball-types > span {
     padding: 1px 2px;
     font-size: 0.54rem;
+  }
+}
+/* "E se o motor escolhesse?": the engine's team, smaller, its different picks marked */
+.gm-best {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.gm-best h3 {
+  margin: 0;
+}
+.gm-best .tb-note {
+  margin: 0 0 4px;
+}
+.gm-best .gm-rating-row {
+  grid-template-columns: 90px minmax(0, 1fr) 44px;
+}
+.gm-best-goal {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.gm-best-gap {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+.gm-best-note {
+  opacity: 0.75;
+}
+.gm-ball-team--small {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 6px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.gm-ball-team--small li {
+  align-content: start;
+}
+.gm-ball-team--small .gm-ball-slot {
+  max-width: 84px;
+  border-radius: 50%;
+}
+.gm-ball-team--small .gm-ball-name {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gm-ball-team--small .gm-ball-types {
+  flex-wrap: wrap;
+}
+.gm-ball-team--small .gm-ball-types > span {
+  overflow: visible;
+}
+.gm-ball-team li.is-marked .gm-ball-slot {
+  box-shadow: 0 0 0 3px hsl(var(--tb-bad));
+}
+@media (max-width: 560px) {
+  .gm-ball-team--small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .gm-trainer {
