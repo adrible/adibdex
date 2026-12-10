@@ -12,6 +12,8 @@ export interface TeamMember {
   moves: string[];
   /** Stat Points per stat (Champions: 66 total, 32 max each). */
   sp: StatTuple;
+  /** Shown with its shiny sprite (looks only: it changes nothing in battle). */
+  shiny?: boolean;
 }
 
 export type TeamMode = 'competitive' | 'casual';
@@ -81,6 +83,14 @@ export function setSp(sp: StatTuple, index: number, value: number, total = 66, m
 export function battleForm(dex: TbDex, member: TeamMember): TbPokemon | undefined {
   return dex.megaFor(member.species, member.item) ?? dex.byId.get(member.species);
 }
+
+/** The Mega Evolutions a species can pick, each locked to its own Mega Stone. */
+export function megasOf(dex: TbDex, species: string): TbPokemon[] {
+  return dex.pokemon.filter((p) => p.mega && p.stone && p.base === species && dex.items[p.stone]);
+}
+
+/** Mega Stones never go in the item list: picking a Mega form is what sets one. */
+export const isMegaStone = (dex: TbDex, item: string) => !!dex.items[item]?.mega?.length;
 
 export function newMember(pokemon: TbPokemon): TeamMember {
   return {

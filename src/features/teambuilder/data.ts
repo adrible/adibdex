@@ -195,8 +195,8 @@ export function useAbilityTextPt(enabled: boolean) {
   }).data;
 }
 
-export const spriteFor = (dexId: number) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexId}.png`;
+export const spriteFor = (dexId: number, shiny = false) =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${dexId}.png`;
 
 // ---------- Casual mode: any game, built from the Pokédex catalog ----------
 
@@ -272,6 +272,31 @@ const capitalWords = (text: string) =>
     .split('-')
     .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : word))
     .join(' ');
+
+/** "charizard-mega-x", "meowstic-male-mega": Mega Evolutions (Primal forms use orbs). */
+const MEGA_NAME = /-mega(-[xy])?$/;
+/** "charizard-mega-x" → "charizard", "meowstic-male-mega" → "meowstic-male". */
+const megaBaseName = (name: string) => name.replace(MEGA_NAME, '');
+
+/**
+ * The Mega Stone of a Mega, from the names alone (PokeAPI does not link them): the stone that
+ * shares the longest start with the Pokémon's name ("latiasite" is Latias', not Latios'), and
+ * the X/Y letter when it has one ("charizarditex"). Stones for other Pokémon share at most a
+ * few letters, so at least 4 are needed.
+ */
+export function stoneFor(megaName: string, stones: string[]): string | undefined {
+  const letter = /-mega-([xy])$/.exec(megaName)?.[1];
+  const species = toID(megaBaseName(megaName).replace(/-(male|female)$/, ''));
+  let best: string | undefined;
+  let bestLength = 3;
+  for (const stone of stones) {
+    if (letter ? !stone.endsWith(letter) : /ite[xy]$/.test(stone)) continue;
+    let length = 0;
+    while (length < species.length && species[length] === stone[length]) length++;
+    if (length > bestLength) [best, bestLength] = [stone, length];
+  }
+  return best;
+}
 
 /** Builds the same indexed shape as Champions, limited to what exists in one game. */
 export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: string): TbDex {
@@ -355,11 +380,48 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       p.finalHere = next.map((id) => pokemonName(defaultOf.get(id)?.name ?? String(id)));
     });
   }
-  const items = Object.fromEntries(
+  const items: TbData['items'] = Object.fromEntries(
     Object.entries(casual.items)
       .filter(([, item]) => !noItems && (anyGame || item.gens.includes(generation)))
       .map(([id, item]) => [id, { name: item.name }]),
   );
+  // Mega Evolutions where the game has them (X/Y to Ultra Sun/Moon, Legends: Z-A), each tied
+  // to the Mega Stone it needs. They battle with the moves of the Pokémon holding the stone.
+  if (!noItems) {
+    const byId = new Map(pokemon.map((p) => [p.id, p]));
+    const stones = Object.keys(items).filter((id) => casual.items[id]?.mega);
+    for (const entry of catalog) {
+      if (entry.category !== 'mega' || !MEGA_NAME.test(entry.name)) continue;
+      if (!anyGame && !Object.values(entry.moveGames).some((games) => games.includes(game)))
+        continue;
+      const base = byId.get(toID(megaBaseName(entry.name)));
+      const stone = base && stoneFor(entry.name, stones);
+      if (!base || !stone) continue;
+      const ids = entry.abilities.map(({ name }) => {
+        const id = toID(name);
+        abilities[id] = { name: capitalWords(name), desc: casual.abilities?.[id] };
+        return id;
+      });
+      const s = entry.stats;
+      pokemon.push({
+        id: toID(entry.name),
+        name: pokemonName(entry.name),
+        dexId: entry.id,
+        base: base.id,
+        mega: true,
+        stone,
+        types: entry.types.map((t) => t[0].toUpperCase() + t.slice(1)),
+        stats: [s.hp, s.attack, s.defense, s.spAtk, s.spDef, s.speed],
+        abilities: ids,
+        moves: base.moves,
+        ...(base.prevoMoves ? { prevoMoves: base.prevoMoves } : {}),
+        tier: {},
+        ...(base.legendary ? { legendary: true } : {}),
+        weight: entry.weight,
+      });
+      items[stone] = { ...items[stone], mega: [...(items[stone].mega ?? []), toID(entry.name)] };
+    }
+  }
   return indexData({
     version: 1,
     source: casual.source,

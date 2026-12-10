@@ -18,9 +18,9 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   const members = await teamMembers(team, getJson);
   const sprites = (
     await Promise.all(
-      members.map(async ({ dexId }) => {
+      members.map(async ({ dexId, shiny }) => {
         try {
-          const response = await fetch(`${SPRITES}${dexId}.png`, {
+          const response = await fetch(`${SPRITES}${shiny ? 'shiny/' : ''}${dexId}.png`, {
             cf: { cacheTtl: 86400, cacheEverything: true },
           });
           return response.ok ? await decodePng(new Uint8Array(await response.arrayBuffer())) : null;

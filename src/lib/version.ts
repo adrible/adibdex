@@ -39,6 +39,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Formas alternativas, como Rotom Calor, Giratina Origem e Urshifu Golpe Fluido, ganharam ficha própria, que também abre direto pelo link e aparece na busca da tela inicial.',
       'A região "Desconhecida" saiu: Meltan e Melmetal agora aparecem em Alola, a geração deles. No lugar, a Geração 10 (Pokémon Winds e Pokémon Waves, previstos para 2027) aparece apagada na tela inicial, como "???", à espera dos novos Pokémon, e a página dela mostra os iniciais Browt, Pombon e Gecqua com sprites feitos pela AdibDex.',
       'Megas e formas Primais com o nome sempre na mesma ordem em todo o site (Pokédex, Team Builder, Jogos e Randomizer): Mega Charizard X, Mega Lucario, Primal Groudon. A busca acha pelos dois jeitos.',
+      'Team Builder: botão Shiny em cada Pokémon, que troca o sprite (também no link e na prévia do link compartilhado); escolha da forma Mega, que coloca a Mega Stone certa e trava o item (no Competitivo e nos jogos com Megas do modo Casual); e botão "Exportar para o Showdown", que mostra o time no texto de importação do Pokémon Showdown, pronto para copiar.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -66,6 +67,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Alternate forms, such as Heat Rotom, Origin Forme Giratina and Rapid Strike Urshifu, now have their own page, which also opens straight from a link and shows up in the home search.',
       'The "Unknown" region is gone: Meltan and Melmetal now show up in Alola, their generation. In its place, Generation 10 (Pokémon Winds and Pokémon Waves, planned for 2027) shows up greyed out on the home screen as "???", waiting for the new Pokémon, and its page shows the starters Browt, Pombon and Gecqua with sprites made by AdibDex.',
       'Megas and Primal forms are named in the same order across the whole site (Pokédex, Team Builder, Games and Randomizer): Mega Charizard X, Mega Lucario, Primal Groudon. Search finds them either way.',
+      'Team Builder: Shiny button on each Pokémon, which swaps the sprite (also in the link and in the shared link preview); Mega form picker, which gives it the right Mega Stone and locks the item (in Competitive and in Casual games with Megas); and an "Export to Showdown" button that shows the team in Pokémon Showdown\'s import text, ready to copy.',
     ],
   },
   {
