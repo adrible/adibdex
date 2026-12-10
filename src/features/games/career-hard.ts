@@ -1,6 +1,6 @@
 import type { GameMon, GamesIndex } from './data';
 import { seededRandom } from './daily';
-import type { CareerRegion, League, Trainer } from './career-data';
+import { LEAGUES, type CareerRegion, type League, type Trainer } from './career-data';
 
 /*
  * Mestre Pokémon HARD: every trainer has 6 Pokémon. Teams come from the rematches of the games:
@@ -8,6 +8,10 @@ import type { CareerRegion, League, Trainer } from './career-data';
  * leaders from Kanto to Unova bring 6 (Hoenn's Wallace: his PWT Champions team). Trainers with
  * no team of 6 in the games keep their largest one, completed with fully evolved Pokémon of
  * their type from the same region, always the same ones for that trainer.
+ *
+ * Rule (Gabriel): a team of 6 already in Normal is kept as it is in Hard, and a trainer who has
+ * a team of 6 in another Normal league (Lance, Elite Four in Kanto and champion in Johto) brings
+ * that one instead of being completed.
  */
 
 /** Teams of 6 from the games, by `name:type` (one team per person and specialty). */
@@ -56,6 +60,23 @@ export const HARD_TEAMS: Record<string, number[]> = {
 
 const keyOf = (trainer: Trainer) => `${trainer.name}:${trainer.type ?? 'champion'}`;
 
+/** Every trainer's teams of 6 in the Normal leagues, by `name:type`, then by name. */
+const NORMAL_SIXES = (() => {
+  const sixes = new Map<string, number[]>();
+  for (const league of Object.values(LEAGUES))
+    for (const t of [
+      ...league.gyms,
+      ...league.elite,
+      league.champion,
+      ...(league.master ? [league.master] : []),
+    ])
+      if (t.team.length >= 6) {
+        if (!sixes.has(keyOf(t))) sixes.set(keyOf(t), t.team);
+        if (!sixes.has(t.name)) sixes.set(t.name, t.team);
+      }
+  return sixes;
+})();
+
 /** Fully evolved, everyday Pokémon (no legendaries, Megas, Paradox or Ultra Beasts). */
 const everyday = (m: GameMon) =>
   m.final &&
@@ -64,11 +85,15 @@ const everyday = (m: GameMon) =>
   );
 
 /**
- * The trainer's team of 6 in Hard: their team from the games, or the largest one completed
+ * The trainer's team of 6 in Hard: their team of 6 from Normal, untouched; else their team from
+ * the games, or the largest one completed
  * with Pokémon of their type (a champion's: the types of their own team). Their ace, last in
  * the normal team, stays last.
  */
 export function hardTeam(region: CareerRegion, trainer: Trainer, data: GamesIndex): number[] {
+  if (trainer.team.length >= 6) return [...trainer.team];
+  const normal = NORMAL_SIXES.get(keyOf(trainer)) ?? NORMAL_SIXES.get(trainer.name);
+  if (normal) return [...normal];
   const ace = trainer.team[trainer.team.length - 1];
   const team = [...(HARD_TEAMS[keyOf(trainer)] ?? trainer.team)];
   if (team.length < 6) {
