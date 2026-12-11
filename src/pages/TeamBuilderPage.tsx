@@ -19,10 +19,14 @@ import {
   ALL_GAMES,
   casualDex,
   casualGames,
+  isModGame,
+  MOD_GAMES,
+  MOD_NAMES,
   spriteFor,
   useCasualSources,
   useTeamBuilderData,
   useUsage,
+  type ModsData,
   type TbDex,
   type TbPokemon,
 } from '@/features/teambuilder/data';
@@ -37,6 +41,7 @@ import {
 } from '@/features/teambuilder/team';
 import { suggestPartners } from '@/features/teambuilder/analysis';
 import { teamToShowdown } from '@/features/teambuilder/showdown';
+import { teamToCobblemon } from '@/features/teambuilder/minecraft';
 import {
   fillTeam,
   suggestItems,
@@ -252,6 +257,15 @@ export default function TeamBuilderPage() {
                     {VERSION_GROUP_NAMES[game]}
                   </option>
                 ))}
+                {sources.casual?.mods && (
+                  <optgroup label={localized('Mods do Minecraft', 'Minecraft mods')}>
+                    {MOD_GAMES.map((game) => (
+                      <option key={game} value={game}>
+                        {MOD_NAMES[game]}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             )}
           </label>
@@ -290,7 +304,7 @@ export default function TeamBuilderPage() {
             disabled={!team.members.length}
           >
             <FileText aria-hidden="true" />
-            {localized('Exportar para o Showdown', 'Export to Showdown')}
+            {exportTitle(team.game)}
           </button>
           <button
             type="button"
@@ -380,12 +394,17 @@ export default function TeamBuilderPage() {
         {team.game !== ALL_GAMES && (
           <GameFeatures
             dex={dex}
-            title={competitive ? 'Pokémon Champions' : VERSION_GROUP_NAMES[team.game]}
+            title={competitive ? 'Pokémon Champions' : gameTitle(team.game)}
           />
         )}
 
         {exporting && team.members.length > 0 && (
-          <ShowdownExport dex={dex} team={team} onClose={() => setExporting(false)} />
+          <ShowdownExport
+            dex={dex}
+            team={team}
+            cobblemon={sources.casual?.mods?.cobblemon}
+            onClose={() => setExporting(false)}
+          />
         )}
 
         <ol className="tb-slots" aria-label={localized('Time', 'Team')}>
@@ -503,7 +522,15 @@ export default function TeamBuilderPage() {
               (usage
                 ? ` (${monthLabel(usage.month)}, ${usage.battles?.toLocaleString(siteLocale())} ${localized('batalhas', 'battles')}).`
                 : '.')
-            : localized('Pokémon, golpes e itens: PokeAPI.', 'Pokémon, moves and items: PokeAPI.')}
+            : team.game === 'cobblemon'
+              ? localized(
+                  'Pokémon, golpes e itens: PokeAPI, cruzada com os dados abertos do Cobblemon.',
+                  'Pokémon, moves and items: PokeAPI, crossed with Cobblemon’s open data.',
+                )
+              : localized(
+                  'Pokémon, golpes e itens: PokeAPI.',
+                  'Pokémon, moves and items: PokeAPI.',
+                )}
         </p>
         <GameGuide id="teambuilder" />
       </div>
@@ -538,9 +565,29 @@ function CopyLink({
   );
 }
 
-/** The team in Pokémon Showdown's text, ready to paste in its Teambuilder. */
-function ShowdownExport({ dex, team, onClose }: { dex: TbDex; team: Team; onClose: () => void }) {
-  const text = teamToShowdown(dex, team);
+const gameTitle = (game: string) => (isModGame(game) ? MOD_NAMES[game] : VERSION_GROUP_NAMES[game]);
+const exportTitle = (game: string) =>
+  isModGame(game)
+    ? localized(`Exportar para o ${MOD_NAMES[game]}`, `Export to ${MOD_NAMES[game]}`)
+    : localized('Exportar para o Showdown', 'Export to Showdown');
+
+/**
+ * The team in Pokémon Showdown's text, ready to paste in its Teambuilder (Pixelmon's Pokémon
+ * Editor reads it too), or as Cobblemon commands.
+ */
+function ShowdownExport({
+  dex,
+  team,
+  cobblemon,
+  onClose,
+}: {
+  dex: TbDex;
+  team: Team;
+  cobblemon?: ModsData['cobblemon'];
+  onClose: () => void;
+}) {
+  const commands = team.game === 'cobblemon' && cobblemon;
+  const text = commands ? teamToCobblemon(dex, team, cobblemon) : teamToShowdown(dex, team);
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const copy = async () => {
@@ -556,13 +603,23 @@ function ShowdownExport({ dex, team, onClose }: { dex: TbDex; team: Team; onClos
   return (
     <section id="tb-export" className="tb-panel tb-export" aria-labelledby="tb-export-title">
       <div className="tb-panel-head">
-        <h3 id="tb-export-title">{localized('Exportar para o Showdown', 'Export to Showdown')}</h3>
+        <h3 id="tb-export-title">{exportTitle(team.game)}</h3>
       </div>
       <p className="tb-note">
-        {localized(
-          'No Pokémon Showdown, abra o Teambuilder, crie um time e use "Import from text". Cole este texto e salve.',
-          'In Pokémon Showdown, open the Teambuilder, make a new team and use "Import from text". Paste this text and save.',
-        )}
+        {commands
+          ? localized(
+              'Num mundo com cheats ativados (ou como operador do servidor), cole cada linha no chat do Minecraft. O comando /pokegive dá o Pokémon a quem digitou. Itens que o Cobblemon não tem ficam de fora.',
+              'In a world with cheats on (or as a server operator), paste each line in Minecraft’s chat. The /pokegive command gives the Pokémon to whoever typed it. Items Cobblemon lacks are left out.',
+            )
+          : team.game === 'pixelmon'
+            ? localized(
+                'No Pixelmon, o Editor de Pokémon (para operadores) importa este texto do Showdown. Ele também serve no Pokémon Showdown, em "Import from text".',
+                'In Pixelmon, the Pokémon Editor (for operators) imports this Showdown text. It also works in Pokémon Showdown, in "Import from text".',
+              )
+            : localized(
+                'No Pokémon Showdown, abra o Teambuilder, crie um time e use "Import from text". Cole este texto e salve.',
+                'In Pokémon Showdown, open the Teambuilder, make a new team and use "Import from text". Paste this text and save.',
+              )}
       </p>
       <textarea
         ref={area}
@@ -570,7 +627,11 @@ function ShowdownExport({ dex, team, onClose }: { dex: TbDex; team: Team; onClos
         readOnly
         value={text}
         rows={Math.min(18, text.split('\n').length)}
-        aria-label={localized('Time no formato do Showdown', 'Team in Showdown format')}
+        aria-label={
+          commands
+            ? localized('Comandos do Cobblemon', 'Cobblemon commands')
+            : localized('Time no formato do Showdown', 'Team in Showdown format')
+        }
         onFocus={(e) => e.currentTarget.select()}
       />
       <div className="tb-export-actions">

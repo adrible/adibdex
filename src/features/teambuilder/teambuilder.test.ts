@@ -5,11 +5,13 @@ import {
   indexData,
   type CasualData,
   type CatalogPokemon,
+  type ModsData,
   type TbData,
   type TbUsage,
   stoneFor,
 } from './data';
 import { teamToShowdown } from './showdown';
+import { teamToCobblemon } from './minecraft';
 import {
   commonThreats,
   effectiveness,
@@ -622,6 +624,93 @@ describe('casual mode', () => {
       expect(new Set(moves).size).toBe(4);
       expect(moves.every((id) => gengar.moves.includes(id) || gengar.prevoMoves?.[id])).toBe(true);
     }
+  });
+});
+
+describe('Minecraft mods', () => {
+  const raw = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
+  const catalog: CatalogPokemon[] = raw.entries.map(
+    (e: CatalogPokemon & { moveGames: number[] }) => ({
+      ...e,
+      moveGames: Object.fromEntries(e.moves.map((m, i) => [m, raw.gameSets[e.moveGames[i]]])),
+    }),
+  );
+  const mods = JSON.parse(readFileSync('public/data/teambuilder/mods.json', 'utf8')) as ModsData;
+  const casual = {
+    ...(JSON.parse(readFileSync('public/data/teambuilder/casual.json', 'utf8')) as CasualData),
+    mods,
+  };
+  const cobblemon = casualDex(catalog, casual, 'cobblemon');
+  const pixelmon = casualDex(catalog, casual, 'pixelmon');
+
+  it('offers only the Pokémon and items Cobblemon has, without Megas or Tera', () => {
+    expect(cobblemon.mechanics?.mod).toMatchObject({
+      id: 'cobblemon',
+      species: mods.cobblemon.species,
+    });
+    expect(cobblemon.pokemon.every((p) => mods.cobblemon.pokemon[p.id])).toBe(true);
+    expect(cobblemon.byId.get('vulpixalola')).toBeDefined();
+    expect(cobblemon.pokemon.some((p) => p.mega)).toBe(false);
+    expect(cobblemon.mechanics?.tera).toBeUndefined();
+    expect(Object.keys(cobblemon.items).every((id) => mods.cobblemon.items[id])).toBe(true);
+    expect(cobblemon.items.leftovers).toBeDefined();
+  });
+
+  it('uses the moves each Pokémon learns in Cobblemon', () => {
+    for (const [id, { add = [], drop = [] }] of Object.entries(mods.cobblemon.moves).slice(0, 50)) {
+      const pokemon = cobblemon.byId.get(id);
+      if (!pokemon) continue;
+      for (const move of add) if (casual.moves[move]) expect(pokemon.moves).toContain(move);
+      for (const move of drop) expect(pokemon.moves).not.toContain(move);
+    }
+  });
+
+  it('gives Pixelmon every Pokémon and battle mechanic', () => {
+    expect(pixelmon.mechanics?.mod?.species).toBe(1025);
+    expect(pixelmon.mechanics).toMatchObject({ mega: true, tera: true });
+    expect(pixelmon.mechanics?.zMoves).toBeDefined();
+    expect(pixelmon.mechanics?.gmax?.charizard).toBeDefined();
+    expect(pixelmon.mechanics?.region).toBeUndefined();
+  });
+
+  it('writes the team as Cobblemon /pokegive commands', () => {
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'cobblemon',
+      members: [
+        {
+          ...newMember(cobblemon.byId.get('ninetalesalola')!),
+          ability: 'snowcloak',
+          nature: 'timid',
+          item: 'lifeorb',
+          moves: ['moonblast', 'freezedry'],
+          shiny: true,
+        },
+        { ...newMember(cobblemon.byId.get('pikachu')!), item: 'notanitem' },
+      ],
+    };
+    const [first, second] = teamToCobblemon(cobblemon, team, mods.cobblemon).trim().split('\n');
+    expect(first).toBe(
+      '/pokegive ninetales alolan level=50 shiny=yes ability=snowcloak nature=timid held_item=cobblemon:life_orb moves=moonblast,freezedry',
+    );
+    expect(second).toMatch(/^\/pokegive pikachu level=50/);
+    expect(second).not.toContain('held_item');
+  });
+
+  it('names regional forms as Showdown does, for Pixelmon’s editor', () => {
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'pixelmon',
+      members: ['vulpixalola', 'taurospaldeacombatbreed', 'darmanitangalarstandard'].map((id) =>
+        newMember(pixelmon.byId.get(id)!),
+      ),
+    };
+    const names = teamToShowdown(pixelmon, team)
+      .split('\n\n')
+      .map((block) => block.split('\n')[0]);
+    expect(names).toEqual(['Vulpix-Alola', 'Tauros-Paldea-Combat', 'Darmanitan-Galar']);
   });
 });
 

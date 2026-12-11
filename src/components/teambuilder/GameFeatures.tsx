@@ -1,5 +1,5 @@
 import { localized } from '@/lib/language';
-import type { TbDex } from '@/features/teambuilder/data';
+import { MOD_NAMES, type TbDex } from '@/features/teambuilder/data';
 import { list } from '@/features/teambuilder/verdict';
 import { regionLabel, regionalFormLabel } from './labels';
 
@@ -15,6 +15,47 @@ function gameFeatures(dex: TbDex): Feature[] {
   if (!mechanics) return [];
   const features: Feature[] = [];
   const pickable = dex.pickable;
+  const mod = mechanics.mod;
+  if (mod) {
+    const name = MOD_NAMES[mod.id];
+    features.push({
+      id: 'mod',
+      title: localized(`Pokémon no ${name}`, `Pokémon in ${name}`),
+      text:
+        mod.id === 'cobblemon'
+          ? localized(
+              `${mod.species} de ${mod.total} Pokémon estão na versão ${mod.version} do mod. A escolha mostra só eles, com os golpes que aprendem lá.`,
+              `${mod.species} of ${mod.total} Pokémon are in version ${mod.version} of the mod. The picker shows only them, with the moves they learn there.`,
+            )
+          : localized(
+              `Todos os ${mod.species} Pokémon estão no mod (versão ${mod.version}), com Megas, Movimentos Z, Dynamax e Tera.`,
+              `All ${mod.species} Pokémon are in the mod (version ${mod.version}), with Megas, Z-Moves, Dynamax and Tera.`,
+            ),
+    });
+    if (mod.id === 'cobblemon')
+      features.push({
+        id: 'battles',
+        title: localized('Batalhas', 'Battles'),
+        text: localized(
+          'Regras da 9ª geração, sem Mega Evolução, Movimentos Z, Dynamax nem Terastalização. Addons de fãs, como o Mega Showdown, acrescentam essas mecânicas.',
+          'Generation 9 rules, without Mega Evolution, Z-Moves, Dynamax or Terastallization. Fan addons such as Mega Showdown add those mechanics.',
+        ),
+      });
+    features.push({
+      id: 'minecraft',
+      title: localized('Levar ao Minecraft', 'Take it to Minecraft'),
+      text:
+        mod.id === 'cobblemon'
+          ? localized(
+              'Em Exportar, cada membro vira um comando /pokegive para colar no chat de um mundo com cheats.',
+              'In Export, each member becomes a /pokegive command to paste in the chat of a world with cheats.',
+            )
+          : localized(
+              'Em Exportar, copie o texto do Showdown: o Editor de Pokémon do Pixelmon, usado por operadores, importa esse texto.',
+              'In Export, copy the Showdown text: Pixelmon’s Pokémon Editor, used by operators, imports it.',
+            ),
+    });
+  }
   if (mechanics.mega) {
     const count = dex.pokemon.filter((p) => p.mega).length;
     features.push({
