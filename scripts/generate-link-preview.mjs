@@ -16,11 +16,49 @@ const escape = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function linkPreviewHtml({ card } = LINK_PREVIEW) {
-  const ball = (content, open) => `<div class="slot ${open ? 'open' : 'closed'}">${content}</div>`;
+  const ball = (content, open, extra = '') =>
+    `<div class="slot ${open ? 'open' : 'closed'} ${extra}">${content}</div>`;
   const team = card.team
     .map((id) => ball(`<img src="${SPRITES}${id}.png" alt="" />`, true))
     .join('');
   const rivals = card.team.map(() => ball('<span class="mark">?</span>', false)).join('');
+  const survivors = card.team
+    .map((id, i) =>
+      ball(
+        `<img src="${SPRITES}${id}.png" alt="" />`,
+        true,
+        card.fainted?.includes(i) ? 'fainted' : '',
+      ),
+    )
+    .join('');
+  const ITEMS = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+  const BALL_NAMES = {
+    quick: 'Quick Ball',
+    dusk: 'Dusk Ball',
+    ultra: 'Ultra Ball',
+    poke: 'Poké Ball',
+  };
+  const balls = (card.balls ?? [])
+    .map(
+      ([id, chance]) =>
+        `<div class="ball-row"><img src="${ITEMS}${id}-ball.png" alt="" /><span>${escape(BALL_NAMES[id] ?? id)}</span><b>${escape(chance)}</b><i style="--w:${parseFloat(chance.replace(',', '.'))}%"></i></div>`,
+    )
+    .join('');
+  const side =
+    card.panel === 'extras'
+      ? `<div class="battle">
+      <div class="label">SEU NUZLOCKE</div>
+      <div class="row">${survivors}</div>
+      <div class="label second">CHANCE DE CAPTURA</div>
+      <div class="balls">${balls}</div>
+    </div>`
+      : `<div class="battle">
+      <div class="label">SEU TIME</div>
+      <div class="row">${team}</div>
+      <div class="vs"><i></i><span>6×6</span><i></i></div>
+      <div class="row">${rivals}</div>
+      <div class="label">CADA TREINADOR</div>
+    </div>`;
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8" />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@500;600;700&display=block" rel="stylesheet" />
@@ -67,6 +105,14 @@ function linkPreviewHtml({ card } = LINK_PREVIEW) {
   .vs { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
   .vs span { font-family: 'Press Start 2P'; font-size: 40px; color: #b3122a; text-shadow: 3px 3px 0 #1b1b22; }
   .vs i { width: 120px; height: 4px; background: #1b1b22; border-radius: 2px; opacity: .6; }
+  .slot.fainted img { filter: grayscale(1); opacity: .55; }
+  .slot.fainted::after { content: '✕'; position: absolute; font-size: 44px; font-weight: 700; color: #b3122a; }
+  .label.second { margin-top: 18px; }
+  .balls { width: 100%; display: grid; gap: 10px; }
+  .ball-row { position: relative; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 8px 16px 14px; background: rgba(255,255,255,.55); border: 4px solid #1b1b22; border-radius: 12px; font-size: 24px; font-weight: 700; color: #0f1b2d; overflow: hidden; }
+  .ball-row img { width: 44px; height: 44px; image-rendering: pixelated; }
+  .ball-row b { font-size: 28px; }
+  .ball-row i { position: absolute; left: 0; bottom: 0; height: 6px; width: var(--w); background: #b3122a; }
 </style></head>
 <body><div class="case">
   <div class="top"><div class="logo"><div class="pb"></div>ADIBDEX</div><div class="new">★ NOVIDADE</div></div>
@@ -78,13 +124,7 @@ function linkPreviewHtml({ card } = LINK_PREVIEW) {
       <p class="text">${escape(card.text)}</p>
       <div class="cta">${escape(card.cta)}</div>
     </div>
-    <div class="battle">
-      <div class="label">SEU TIME</div>
-      <div class="row">${team}</div>
-      <div class="vs"><i></i><span>6×6</span><i></i></div>
-      <div class="row">${rivals}</div>
-      <div class="label">CADA TREINADOR</div>
-    </div>
+    ${side}
   </div>
 </div></body></html>`;
 }

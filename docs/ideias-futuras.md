@@ -28,3 +28,11 @@ Desafio diário sorteado pela data (meia-noite de Brasília), igual para todo mu
 ## Tela inicial
 
 - Busca no topo, faixas do Team Builder e dos Jogos diários e logo abaixo "Navegue pela Pokédex" com as regiões.
+
+## Extras (página /extras)
+
+Ferramentas para quem está jogando os jogos principais, com faixa própria na tela inicial abaixo do Randomizer.
+
+- [x] **Nuzlocke Tracker** (`/extras/nuzlocke`): jogo de Red/Blue a Scarlet/Violet, um encontro por lugar (lugares e Pokémon de cada um vindos dos encontros da PokeAPI; Brilliant Diamond/Shining Pearl usam o mapa de Diamond/Pearl e Scarlet/Violet uma lista própria, sem Pokémon por lugar), status Vivo, Na Box, Derrotado e Escapou, apelidos e até 6 sobreviventes abertos no Team Builder no mesmo jogo. Salvo no link (`n1~jogo~lugar,id,status,apelido~…`) e no aparelho.
+  - [ ] Geração 10 quando os jogos saírem; Kitakami e as DLCs de Sword/Shield.
+- [x] **Calculadora de Captura** (`/extras/captura`): fórmula de cada geração (1, 2, 3–4, 5, 6–9, com captura crítica, bônus de nível baixo e penalidade de insígnias), cada Poké Ball do jogo numa linha, inclusive os bugs das bolas de Apricorn em Gold/Silver/Crystal. Let's Go e os Legends ficam de fora (captura diferente).

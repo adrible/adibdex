@@ -24,26 +24,39 @@ export interface LinkPreview {
     /** Pokémon numbers of the team in the picture (pixel sprites). */
     team: number[];
     cta: string;
+    /** Right side of the picture: a 6×6 battle (default) or the Extras tools. */
+    panel?: 'battle' | 'extras';
+    /** Extras panel: team members that fainted, and catch chances to show (ball, chance). */
+    fainted?: number[];
+    balls?: [string, string][];
   };
 }
 
 export const LINK_PREVIEW: LinkPreview = {
-  page: '/jogos/mestre-pokemon',
-  image: 'mestre-pokemon-hard.png',
-  title: 'Novo na AdibDex: Mestre Pokémon Hard',
-  titleEn: 'New on AdibDex: Pokémon Master Hard',
+  page: '/extras',
+  image: 'extras-nuzlocke-captura.png',
+  title: 'Novo na AdibDex: Nuzlocke Tracker e Calculadora de Captura',
+  titleEn: 'New on AdibDex: Nuzlocke Tracker and Catch Rate Calculator',
   description:
-    'Todo treinador com 6 Pokémon, sem trocar as opções do sorteio, e as regiões abrindo uma de cada vez. Será que o seu time chega a Mestre? Jogue grátis, sem cadastro.',
+    'Acompanhe seu Nuzlocke rota por rota e mande os sobreviventes para o Team Builder. E veja a chance exata de cada Poké Ball em qualquer jogo. Grátis, sem cadastro.',
   descriptionEn:
-    'Every trainer with 6 Pokémon, no rerolls, and regions opening one at a time. Can your team become Master? Play for free, no sign-up.',
-  imageAlt: 'Mestre Pokémon Hard: o seu time de 6 contra treinadores com 6 Pokémon — AdibDex',
+    'Track your Nuzlocke route by route and send the survivors to the Team Builder. And see the exact chance of every Poké Ball in any game. Free, no sign-up.',
+  imageAlt:
+    'Extras da AdibDex: Nuzlocke Tracker com os sobreviventes do time e Calculadora de Captura com a chance de cada Poké Ball',
   card: {
-    kicker: 'Novo modo nos Jogos',
-    name: 'Mestre Pokémon',
-    badge: 'Hard',
-    text: 'Todo treinador com 6 Pokémon. Sem trocar as opções. Zere uma região para abrir a próxima.',
-    team: [6, 25, 94, 131, 143, 149],
-    cta: 'adibdex.com/jogos',
+    kicker: 'Novo na tela inicial',
+    name: 'Extras',
+    badge: 'Nuzlocke',
+    text: 'Nuzlocke Tracker com um encontro por rota e os sobreviventes direto no Team Builder. E a chance exata de cada Poké Ball.',
+    team: [6, 25, 130, 65, 143, 18],
+    cta: 'adibdex.com/extras',
+    panel: 'extras',
+    fainted: [5],
+    balls: [
+      ['quick', '76,0%'],
+      ['dusk', '61,4%'],
+      ['ultra', '43,8%'],
+    ],
   },
 };
 

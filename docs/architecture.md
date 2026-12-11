@@ -63,6 +63,12 @@ As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32
 - O último time também fica no `localStorage` do aparelho (`adibdex-teambuilder-last-v1`). Abrir `/teambuilder` sem código restaura esse time; "Recomeçar" apaga.
 - Prévia para apps de conversa (Cloudflare Pages Functions, em `functions/`): `teambuilder/[code].js` troca título, descrição e imagem do HTML ("Veja meu time no AdibDex" + nomes); `teambuilder-card/[code].js` desenha um PNG 1200×630 com os seis espaços do time como Poké Balls inclinadas (3 × 2) (`src/lib/png.ts`, sem dependências) e guarda em cache para sempre, já que o código é o próprio time. `teambuilder/index.js` dá a `/teambuilder` título e descrição próprios.
 
+## Extras: Nuzlocke Tracker e Calculadora de Captura
+
+- `npm run data:extras` (`scripts/generate-extras-data.mjs`) gera `public/data/extras/nuzlocke.json` (lugares de cada jogo com os Pokémon encontrados lá, dos encontros da PokeAPI) e `catch.json` (taxa de captura, gênero, HP e Velocidade base, peso e tipos de cada espécie; quem evolui com Moon Stone). Usa a mesma revisão da PokeAPI do `catalog.json` e os IDs de `public/data/games/pokemon.json`, então rode depois de `data:teambuilder` quando o catálogo mudar.
+- A run do Nuzlocke fica no endereço (`/extras/nuzlocke/<código>`), com o mesmo esquema de compressão dos times (`src/lib/team-code.ts`), e no `localStorage` (`adibdex-nuzlocke-last-v1`). Os sobreviventes viram um link do Team Builder só com espécies (o mesmo do Randomizer), que preenche natureza e golpes ao abrir.
+- As fórmulas de captura ficam em `src/features/extras/catch.ts`, com testes em `extras.test.ts`. `functions/extras/[[path]].js` dá título, descrição e o guia de cada página antes do JavaScript.
+
 ## Formulário de feedback
 
 - O botão "Enviar feedback" (rodapé e página Sobre) continua sendo um link `mailto:`, mas com JavaScript abre o formulário (`src/components/FeedbackDialog.tsx`): mensagem, e-mail opcional para resposta e até 3 prints (PNG, JPG, WebP ou GIF, até 5 MB cada). As regras ficam em `src/lib/feedback.ts`, usadas pelo formulário e pelo servidor.
