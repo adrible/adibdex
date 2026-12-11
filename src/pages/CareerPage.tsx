@@ -62,6 +62,7 @@ import {
   type SilverTrip,
 } from '@/features/games/career';
 import { hardLeague } from '@/features/games/career-hard';
+import { bestTeam, type BestTeam } from '@/features/games/best-team';
 import {
   ROUNDS,
   isMadnessOpen,
@@ -133,6 +134,47 @@ interface Run {
   mode?: Mode;
   /** The secret Madness tournament (region: the mega region's draft). */
   madness?: boolean;
+  /** Every option shown in each round (new options too), for the engine's team. */
+  seen?: (number[] | null)[];
+}
+
+/** The run with this round's options noted as seen. */
+function withSeen(run: Run, options: GameMon[]): Run {
+  const seen = [...(run.seen ?? [])];
+  const round = run.picks.length;
+  seen[round] = [...new Set([...(seen[round] ?? []), ...options.map((m) => m.id)])];
+  return { ...run, seen };
+}
+
+/**
+ * The options of each round of a finished draft, from what was seen; journeys saved before
+ * this was noted get the round's first options, plus the player's pick.
+ */
+function draftRounds(run: Run, pool: GameMon[], byId: Map<number, GameMon>) {
+  return run.picks.map((pick, round) => {
+    const ids =
+      run.seen?.[round] ??
+      (run.madness
+        ? madnessOffers(pool, run.seed, round, run.picks.slice(0, round))
+        : offers(pool, run.seed, round, 0, run.picks.slice(0, round))
+      ).map((m) => m.id);
+    return [...new Set([...ids, pick])].map((id) => byId.get(id)).filter(Boolean) as GameMon[];
+  });
+}
+
+/** The engine's team: the best rating from the options the player saw. */
+function useBestTeam(
+  data: ReturnType<typeof useGamesData>['data'],
+  run: Run | null,
+  team: GameMon[],
+): BestTeam | null {
+  return useMemo(() => {
+    if (!data || !run || team.length !== TEAM_SIZE) return null;
+    // The special password's perfect team was not drafted.
+    if (run.seen === undefined && run.picks.join() === PERFECT_TEAM.join()) return null;
+    const pool = run.madness ? madnessPool(data) : careerPool(data, run.region);
+    return bestTeam(draftRounds(run, pool, data.byId), team);
+  }, [data, run, team]);
 }
 
 /** Today's challenge, one per region and mode (the normal key is the one from before Hard). */
@@ -171,6 +213,89 @@ const SPEED_LABELS: [Speed, string][] = [
   ['normal', 'Normal'],
   ['fast', localized('Rápida', 'Fast')],
 ];
+
+/**
+ * "E se o motor escolhesse?": the team the simulation would have built from the same options,
+ * the rounds where it chose differently, and how the two teams compare in attributes.
+ */
+function BestTeamPanel({
+  best,
+  team,
+  shinies,
+}: {
+  best: BestTeam;
+  team: GameMon[];
+  shinies?: number[];
+}) {
+  const same = best.team.every((m, i) => m.id === team[i].id);
+  const number = (value: number) => value.toLocaleString(localized('pt-BR', 'en'));
+  const total = (members: GameMon[]) => members.reduce((sum, m) => sum + m.bst, 0);
+  const signed = (gap: number) =>
+    gap > 0 ? `+${number(gap)}` : gap < 0 ? `−${number(-gap)}` : '=';
+  const gapClass = (gap: number) => (gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : undefined);
+  const mine = rateTeam(team);
+  const engine = rateTeam(best.team);
+  /** The same bars as the team rating, one for each team. */
+  const stats: [string, number, number][] = [
+    [localized('Nota do time', 'Team rating'), mine.total, engine.total],
+    [localized('Força', 'Power'), mine.power, engine.power],
+    [localized('Cobertura', 'Coverage'), mine.coverage, engine.coverage],
+    [localized('Defesa', 'Defense'), mine.defense, engine.defense],
+  ];
+  const bst = total(best.team) - total(team);
+  return (
+    <section className="tb-panel gm-best" aria-live="polite">
+      <h3>{localized('E se o motor escolhesse?', 'What if the engine picked?')}</h3>
+      <>
+        <p className="tb-note">
+          {same
+            ? localized(
+                'Você escolheu igual ao motor: com essas opções, não dava para montar um time melhor.',
+                'You picked just like the engine: with these options, there was no better team.',
+              )
+            : localized(
+                'Com as mesmas opções de cada rodada, este seria o time do motor. As escolhas diferentes das suas estão marcadas.',
+                'With the same options in each round, this would be the engine’s team. Picks different from yours are marked.',
+              )}
+        </p>
+        {!same && (
+          <BallTeam
+            team={best.team}
+            size={TEAM_SIZE}
+            label={localized('Time do motor', 'Engine’s team')}
+            shiny={shinies}
+            marked={best.team.filter((m, i) => m.id !== team[i].id).map((m) => m.id)}
+            small
+          />
+        )}
+        {!same && (
+          <div className="gm-best-stats">
+            <p className="gm-best-bst">
+              {localized('Atributos base (soma)', 'Base stats (sum)')}: <b>{number(total(team))}</b>{' '}
+              {localized('seu time', 'your team')} · <b>{number(total(best.team))}</b>{' '}
+              {localized('motor', 'engine')} <span className={gapClass(bst)}>({signed(bst)})</span>
+            </p>
+            {stats.map(([label, a, b]) => (
+              <div key={label} className="gm-best-stat">
+                <h4>
+                  {label} <span className={gapClass(b - a)}>{signed(b - a)}</span>
+                </h4>
+                <Meter label={localized('Seu time', 'Your team')} value={a} />
+                <Meter label={localized('Motor', 'Engine')} value={b} />
+              </div>
+            ))}
+          </div>
+        )}
+        <small className="gm-best-note">
+          {localized(
+            'O motor escolhe a maior nota do time possível com as opções que você viu; no empate, a maior soma de atributos base.',
+            'The engine picks the highest team rating possible with the options you saw; on a tie, the highest base stat sum.',
+          )}
+        </small>
+      </>
+    </section>
+  );
+}
 
 function Meter({ label, value }: { label: string; value: number }) {
   return (
@@ -728,6 +853,8 @@ export default function CareerPage() {
     [data, run, team, tournament],
   );
 
+  const best = useBestTeam(data, run, team);
+
   // A new journey (or a change of region) brings the game's top back to the top of the screen.
   const [returning, setReturning] = useState(false);
   /**
@@ -1224,7 +1351,7 @@ export default function CareerPage() {
                     const shiny = rollShiny();
                     if (shiny) setShinyFound(mon.id);
                     setRun({
-                      ...run,
+                      ...withSeen(run, options),
                       picks: [...run.picks, mon.id],
                       shinies: shiny ? [...(run.shinies ?? []), mon.id] : run.shinies,
                     });
@@ -1253,7 +1380,7 @@ export default function CareerPage() {
                 type="button"
                 className="tb-button tb-button--quiet"
                 disabled={run.rerolls === 0}
-                onClick={() => setRun({ ...run, rerolls: run.rerolls - 1 })}
+                onClick={() => setRun({ ...withSeen(run, options), rerolls: run.rerolls - 1 })}
               >
                 <Shuffle aria-hidden="true" />
                 {localized(`Trocar opções (${run.rerolls})`, `New options (${run.rerolls})`)}
@@ -1287,6 +1414,8 @@ export default function CareerPage() {
             )}
           </section>
         )}
+
+        {run && best && <BestTeamPanel best={best} team={team} shinies={run.shinies} />}
 
         {run?.started && (
           <>

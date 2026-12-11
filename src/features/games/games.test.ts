@@ -28,6 +28,7 @@ import {
   simulationRates,
 } from './career';
 import { HARD_TEAMS, hardTeam } from './career-hard';
+import { bestTeam } from './best-team';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
@@ -861,5 +862,52 @@ describe('Mestre Pokémon Madness', () => {
   it('opens with its password', () => {
     expect(isMadnessPassword(' Arceus ')).toBe(true);
     expect(isMadnessPassword('arceu')).toBe(false);
+  });
+});
+
+describe('Mestre Pokémon engine pick', () => {
+  const draft = (seed: string, choose: (round: number) => number) => {
+    const pool = careerPool(data, 'kanto');
+    const rounds: GameMon[][] = [];
+    const picks: GameMon[] = [];
+    for (let round = 0; round < 6; round++) {
+      const options = offers(
+        pool,
+        seed,
+        round,
+        0,
+        picks.map((m) => m.id),
+      );
+      rounds.push(options);
+      picks.push(options[choose(round) % options.length]);
+    }
+    return { rounds, picks };
+  };
+
+  it('builds the best-rated team from each round’s options, never below the player', () => {
+    for (let i = 0; i < 10; i++) {
+      const { rounds, picks } = draft(`motor-${i}`, (r) => r + i);
+      const { team } = bestTeam(rounds, picks);
+      expect(team).toHaveLength(6);
+      team.forEach((m, r) => expect(rounds[r].map((o) => o.id)).toContain(m.id));
+      expect(new Set(team.map((m) => m.id)).size).toBe(6);
+      expect(rateTeam(team).total).toBeGreaterThanOrEqual(rateTeam(picks).total);
+      // No other choice of the same options rates higher.
+      for (let r = 0; r < 6; r++)
+        for (const option of rounds[r]) {
+          if (team.some((m) => m.id === option.id)) continue;
+          const other = team.map((m, k) => (k === r ? option : m));
+          expect(rateTeam(other).total).toBeLessThanOrEqual(rateTeam(team).total);
+        }
+    }
+  });
+
+  it('keeps the player’s team when nothing else was offered', () => {
+    const { picks } = draft('motor-unico', () => 0);
+    const { team } = bestTeam(
+      picks.map((m) => [m]),
+      picks,
+    );
+    expect(team.map((m) => m.id)).toEqual(picks.map((m) => m.id));
   });
 });
