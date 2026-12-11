@@ -197,3 +197,28 @@ export function ConditionBadge({ condition }: { condition: Condition }) {
     </span>
   );
 }
+
+/**
+ * "O que cada condição pede": every row and column of the grid with its whole rule, always in
+ * view, since hovering a block does not work on phones.
+ */
+export function ConditionLegend({ conditions }: { conditions: Condition[] }) {
+  return (
+    <section className="gm-cond-legend" aria-labelledby="gm-cond-legend">
+      <h3 id="gm-cond-legend">
+        {localized('O que cada condição pede', 'What each condition asks')}
+      </h3>
+      <dl>
+        {conditions.map((c) => (
+          <div key={c.id}>
+            <dt>
+              {KIND_CAPTIONS[c.kind] && <small>{KIND_CAPTIONS[c.kind]}</small>}
+              {c.label}
+            </dt>
+            <dd>{c.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

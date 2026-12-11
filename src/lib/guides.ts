@@ -53,6 +53,46 @@ const DAILY_PT =
 const DAILY_EN =
   'The challenge changes every day at midnight (Brasília time) and is the same for everyone. Progress is saved on this device, with no account or login.';
 
+/** What each Sudomon / Tic Poke Toe condition means, block by block. */
+const CONDITIONS_PT: GuideSection = {
+  heading: 'O que cada condição quer dizer',
+  paragraphs: [
+    'Cada bloco da grade mostra em cima o grupo da condição e embaixo o que ela pede. Abaixo da grade, a AdibDex lista as seis condições do dia com a regra completa.',
+  ],
+  list: [
+    'Tipo: o Pokémon tem esse tipo, como primeiro ou segundo tipo.',
+    'Região: a região de onde o Pokémon vem. Formas regionais contam na região da forma (Vulpix de Alola é de Alola).',
+    'Estágio: o lugar na família. Não evolui (nem vem de outro Pokémon, como Tauros), Básico que evolui (Charmander), Estágio do meio (Charmeleon), Evolução final (Charizard) e Ainda evolui (qualquer um que não seja o último).',
+    'Evolução: como o Pokémon chegou àquele estágio. Por pedra (Raichu), por troca (Alakazam), por amizade (Crobat), com item que não é pedra (Gliscor) ou ramificada, quando a família se divide em mais de um caminho (Eevee, Oddish).',
+    'Categoria: grupos especiais. Lendário, Mítico e Inicial (o inicial de uma região ou as suas evoluções) no normal; no difícil também Pseudolendário (família não lendária com atributos 600, como Dragonite), Fóssil, Ultracriatura, Paradoxo e Bebê (como Pichu).',
+    'Forma: Regional (Alola, Galar, Hisui ou Paldea), Mega Evolução (formas Primais não contam) e Gigantamax.',
+    'Tipos: Tipo único (só um tipo) ou Dois tipos.',
+    'Atributos: a soma dos atributos base, 600 ou mais, ou até 300.',
+    'Peso e Altura: os números da Pokédex, como 100 kg ou mais, até 1 kg, 2 m ou mais e até 30 cm.',
+    'Cor: a cor oficial da Pokédex, que nem sempre é a que salta aos olhos (Alakazam é marrom, Gliscor é roxo).',
+    'Habilidade: o Pokémon pode ter essa habilidade; a habilidade oculta também vale.',
+  ],
+};
+const CONDITIONS_EN: GuideSection = {
+  heading: 'What each condition means',
+  paragraphs: [
+    'Each grid block shows the condition’s group on top and what it asks for below. Under the grid, AdibDex lists the day’s six conditions with the full rule.',
+  ],
+  list: [
+    'Type: the Pokémon has that type, as its first or second type.',
+    'Region: where the Pokémon comes from. Regional forms count in their form’s region (Alolan Vulpix is from Alola).',
+    'Stage: its place in the family. Does not evolve (and does not come from another Pokémon, like Tauros), Basic that evolves (Charmander), Middle stage (Charmeleon), Final evolution (Charizard) and Not fully evolved (anything but the last stage).',
+    'Evolution: how the Pokémon reached that stage. By stone (Raichu), by trade (Alakazam), by friendship (Crobat), by an item other than a stone (Gliscor) or branched, when the family splits into more than one path (Eevee, Oddish).',
+    'Category: special groups. Legendary, Mythical and Starter (a region’s starter or its evolutions) in normal mode; hard mode adds Pseudo legendary (a non-legendary family with 600 stats, like Dragonite), Fossil, Ultra Beast, Paradox and Baby (like Pichu).',
+    'Form: Regional (Alola, Galar, Hisui or Paldea), Mega Evolution (Primal forms do not count) and Gigantamax.',
+    'Types: Single type or Two types.',
+    'Base stats: the base stat total, 600 or more, or up to 300.',
+    'Weight and Height: the Pokédex numbers, such as 100 kg or more, up to 1 kg, 2 m or more and up to 30 cm.',
+    'Color: the official Pokédex color, which is not always the one that stands out (Alakazam is brown, Gliscor is purple).',
+    'Ability: the Pokémon can have that ability; the hidden ability counts too.',
+  ],
+};
+
 export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
   jogos: {
     pt: {
@@ -123,6 +163,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
             'Cada bloco de condição diz o que pede (tipo, região, evolução, categoria…) e, ao passar o mouse ou escolher o quadrado, mostra a regra completa. As condições de evolução valem para como o Pokémon chegou àquele estágio: Raichu “evoluiu por pedra”, Alakazam “por troca”. A condição Mega Evolução não aceita formas Primais.',
           ],
         },
+        CONDITIONS_PT,
         {
           heading: 'Modos normal e difícil',
           paragraphs: [
@@ -150,6 +191,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
             'Each condition block says what it asks for (type, region, evolution, category…) and shows the full rule when you hover it or pick the square. Evolution conditions are about how the Pokémon reached that stage: Raichu “evolved by stone”, Alakazam “by trade”. The Mega Evolution condition does not accept Primal forms.',
           ],
         },
+        CONDITIONS_EN,
         {
           heading: 'Normal and hard modes',
           paragraphs: [
@@ -386,6 +428,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
             'Na sua vez, escolha um quadrado livre e diga um Pokémon que cumpra a linha e a coluna. Acertou, o quadrado é seu; errou, perde a vez. Cada Pokémon só vale uma vez na partida.',
           ],
         },
+        CONDITIONS_PT,
         {
           heading: 'Quem vence',
           paragraphs: [
@@ -406,6 +449,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
             'On your turn, pick a free square and name a Pokémon that meets its row and column. Get it right and the square is yours; get it wrong and you lose your turn. Each Pokémon counts only once per match.',
           ],
         },
+        CONDITIONS_EN,
         {
           heading: 'Who wins',
           paragraphs: [
@@ -530,7 +574,8 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Salvar e compartilhar',
           paragraphs: [
-            'Não precisa de conta: o time fica salvo no próprio link. Copie o link para guardar o time ou mandar para um amigo; ao abrir, o time aparece completo, com prévia nos aplicativos de mensagem.',
+            'Não precisa de conta: o time fica salvo sozinho neste aparelho e no endereço da página. Para abrir em outro aparelho ou mandar para um amigo, toque em Copiar link; ao abrir, o time aparece completo, com prévia nos aplicativos de mensagem.',
+            'O link copiado guarda o time do jeito que ele estava na hora em que você copiou. Se depois trocar um Pokémon, um golpe ou um item, o link antigo continua mostrando o time antigo: copie o link de novo para levar as mudanças.',
             'Para jogar no Pokémon Showdown, use "Exportar para o Showdown": o time aparece no texto de importação do Showdown, pronto para copiar e colar em "Import from text" no Teambuilder de lá.',
           ],
         },
@@ -581,7 +626,8 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Save and share',
           paragraphs: [
-            'No account needed: the team is saved in the link itself. Copy the link to keep the team or send it to a friend; when opened, the whole team shows up, with a preview in messaging apps.',
+            'No account needed: the team saves itself on this device and in the page address. To open it on another device or send it to a friend, tap Copy link; when opened, the whole team shows up, with a preview in messaging apps.',
+            'A copied link keeps the team as it was when you copied it. If you later change a Pokémon, a move or an item, the old link still shows the old team: copy the link again to take the changes along.',
             'To play on Pokémon Showdown, use "Export to Showdown": the team shows up in Showdown’s import text, ready to copy and paste into "Import from text" in its Teambuilder.',
           ],
         },
@@ -644,7 +690,8 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Salvo no link e direto para a Liga',
           paragraphs: [
-            'A run inteira fica guardada no endereço da página e neste aparelho, como os times do Team Builder: copie o link para continuar no celular ou mostrar para os amigos. Nada vai para um servidor.',
+            'A run inteira fica guardada sozinha neste aparelho e no endereço da página, como os times do Team Builder. Para continuar em outro aparelho ou mostrar para os amigos, toque em Copiar link. Nada vai para um servidor.',
+            'O link copiado guarda a run do jeito que ela estava na hora em que você copiou. Registrou um encontro novo ou mudou um status? Copie o link de novo, senão o link antigo abre a run antiga.',
             'Os sobreviventes (Vivo e Na Box) aparecem em Poké Balls no topo. Escolha até 6 e toque em Montar time no Team Builder: o time abre no mesmo jogo, com natureza e golpes sugeridos, e lá dá para ver fraquezas, cobertura e a nota do time antes da Liga.',
           ],
         },
@@ -677,7 +724,8 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Saved in the link, straight to the League',
           paragraphs: [
-            'The whole run is kept in the page address and on this device, like Team Builder teams: copy the link to continue on your phone or show your friends. Nothing goes to a server.',
+            'The whole run saves itself on this device and in the page address, like Team Builder teams. To continue on another device or show your friends, tap Copy link. Nothing goes to a server.',
+            'A copied link keeps the run as it was when you copied it. Logged a new encounter or changed a status? Copy the link again, or the old link opens the old run.',
             'Survivors (Alive and In Box) show up in Poké Balls at the top. Pick up to 6 and tap Build the team in the Team Builder: the team opens in the same game with suggested natures and moves, where you can check weaknesses, coverage and the team score before the League.',
           ],
         },

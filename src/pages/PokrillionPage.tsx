@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Share2, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { AnswerList } from '@/components/games/AnswerList';
 import { ConditionBadge } from '@/components/games/ConditionBadge';
@@ -250,7 +250,8 @@ export default function PokrillionPage() {
           {localized(
             `${QUESTIONS} perguntas com muitas respostas certas e uma chance cada. Quanto menos lembrada a resposta, mais pontos; se não cumprir, vale zero.`,
             `${QUESTIONS} questions with many right answers and one shot each. The less remembered the answer, the more points; a wrong one scores zero.`,
-          )}
+          )}{' '}
+          <GuideLink id="pokrillion" play />
         </p>
 
         <div className="gm-progress">

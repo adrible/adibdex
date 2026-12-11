@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink, SaveHint } from '@/components/GameGuide';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { GuessInput } from '@/components/games/GuessInput';
 import { Ball } from '@/components/games/BallTeam';
@@ -174,9 +174,10 @@ export default function NuzlockePage() {
         </div>
         <p className="tb-note">
           {localized(
-            'Escolha o jogo, registre o primeiro Pokémon de cada rota e marque quem está vivo, na Box ou foi derrotado. Tudo fica no link e neste aparelho, sem login: guarde o link para continuar de outro lugar. Na hora da Liga, mande os sobreviventes direto para o Team Builder.',
-            'Pick the game, log the first Pokémon of each route and mark who is alive, in the Box or fainted. Everything stays in the link and on this device, with no login: keep the link to continue elsewhere. When the League comes, send the survivors straight to the Team Builder.',
-          )}
+            'Escolha o jogo, registre o primeiro Pokémon de cada rota e marque quem está vivo, na Box ou foi derrotado. Na hora da Liga, mande os sobreviventes direto para o Team Builder.',
+            'Pick the game, log the first Pokémon of each route and mark who is alive, in the Box or fainted. When the League comes, send the survivors straight to the Team Builder.',
+          )}{' '}
+          <GuideLink id="nuzlocke" />
         </p>
 
         {isError ? (
@@ -217,6 +218,7 @@ export default function NuzlockePage() {
                 }}
               />
             </div>
+            <SaveHint what="run" />
 
             <ul className="nz-tally" aria-label={localized('Resumo', 'Summary')}>
               {STATUSES.map(({ id, label }) => (

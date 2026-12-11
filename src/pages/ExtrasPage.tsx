@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Calculator, Skull } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { localized } from '@/lib/language';
 import { spriteUrl } from '@/features/games/data';
 import './teambuilder.css';
@@ -53,7 +53,8 @@ export default function ExtrasPage() {
           {localized(
             'Ferramentas para quem está jogando os jogos principais: acompanhe um desafio Nuzlocke e descubra qual Poké Ball usar.',
             'Tools for playing the main games: track a Nuzlocke challenge and find out which Poké Ball to throw.',
-          )}
+          )}{' '}
+          <GuideLink id="extras" />
         </p>
         <ul className="gm-hub">
           {TOOLS.map(({ to, icon: Icon, accent, sprites, title, text }) => (

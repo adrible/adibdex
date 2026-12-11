@@ -1071,6 +1071,43 @@
   margin-top: 3px;
 }
 
+.tb-guide h3:focus {
+  outline: none;
+}
+/* "Como funciona": jumps from the intro to the guide at the bottom. */
+.tb-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.tb-guide-link svg {
+  width: 1em;
+  height: 1em;
+}
+/* Where the team or run is saved, next to Copy link. */
+.tb-save-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border: 2px dashed var(--tb-line);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tb-save-hint svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 1px;
+}
+
 /* Shiny: the sprite turns shiny and a small sparkle marks it, as in the Games. */
 .tb-slot {
   position: relative;

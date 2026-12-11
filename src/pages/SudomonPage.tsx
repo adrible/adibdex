@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Flag, Share2 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { AnswerList } from '@/components/games/AnswerList';
-import { ConditionBadge, ConditionRules } from '@/components/games/ConditionBadge';
+import { ConditionBadge, ConditionLegend, ConditionRules } from '@/components/games/ConditionBadge';
 import { GuessInput } from '@/components/games/GuessInput';
 import { localized } from '@/lib/language';
 import { monName, spriteUrl, useGamesData, type GameMon } from '@/features/games/data';
@@ -196,7 +196,8 @@ export default function SudomonPage() {
             : localized(
                 'Escolha um quadrado e diga um Pokémon que cumpra a linha e a coluna. Cada Pokémon vale uma vez; formas regionais, Megas e Gigantamax contam como Pokémon próprios.',
                 'Pick a square and name a Pokémon that meets its row and column. Each Pokémon counts once; regional forms, Megas and Gigantamax count as their own.',
-              )}
+              )}{' '}
+          <GuideLink id="sudomon" play />
         </p>
 
         <div className="gm-grid" role="grid" aria-label="Sudomon">
@@ -322,6 +323,7 @@ export default function SudomonPage() {
           </section>
         )}
 
+        <ConditionLegend conditions={[...puzzle.rows, ...puzzle.cols]} />
         <details className="gm-rules">
           <summary>{localized('Como a raridade é calculada', 'How rarity works')}</summary>
           <p>

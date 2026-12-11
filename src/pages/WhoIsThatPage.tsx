@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { GuessInput } from '@/components/games/GuessInput';
 import { ScopeSelect } from '@/components/games/ScopeSelect';
@@ -105,7 +105,8 @@ export default function WhoIsThatPage() {
           {localized(
             'A silhueta começa bem de perto e se afasta a cada erro. São 5 tentativas.',
             'The silhouette starts very close and zooms out at each miss. 5 tries.',
-          )}
+          )}{' '}
+          <GuideLink id="quem-e-esse-pokemon" play />
         </p>
 
         <Silhouette

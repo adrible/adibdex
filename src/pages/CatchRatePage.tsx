@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { GuessInput } from '@/components/games/GuessInput';
 import { TypeBadge } from '@/components/TypeBadge';
@@ -613,7 +613,8 @@ function Shell({ children }: { children: React.ReactNode }) {
           {localized(
             'Escolha o jogo, o Pokémon, o nível, o HP que sobrou e o status: cada Poké Ball que existe nesse jogo aparece numa linha com a chance exata de captura por arremesso, pela fórmula daquela geração.',
             'Pick the game, the Pokémon, its level, remaining HP and status: every Poké Ball in that game gets a row with the exact capture chance per throw, using that generation’s formula.',
-          )}
+          )}{' '}
+          <GuideLink id="captura" />
         </p>
         {children}
         <GameGuide id="captura" />

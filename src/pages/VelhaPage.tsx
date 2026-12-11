@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Circle, Flag, RotateCcw, SkipForward, X } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
-import { ConditionBadge, ConditionRules } from '@/components/games/ConditionBadge';
+import { ConditionBadge, ConditionLegend, ConditionRules } from '@/components/games/ConditionBadge';
 import { GuessInput } from '@/components/games/GuessInput';
 import { localized } from '@/lib/language';
 import { monName, spriteUrl, useGamesData, type GameMon } from '@/features/games/data';
@@ -174,7 +174,8 @@ export default function VelhaPage() {
           {localized(
             'Dois jogadores no mesmo aparelho, um de cada vez: escolha um quadrado e diga um Pokémon que cumpra a linha e a coluna. Errou, passa a vez. Três em linha vence; se der velha, ganha quem tiver as respostas mais raras.',
             'Two players on the same device, one at a time: pick a square and name a Pokémon that meets its row and column. A wrong answer passes the turn. Three in a row wins; in a tie, the rarer answers win.',
-          )}
+          )}{' '}
+          <GuideLink id="tic-poke-toe" play />
         </p>
 
         {!result && (
@@ -309,6 +310,7 @@ export default function VelhaPage() {
           </div>
         )}
 
+        <ConditionLegend conditions={[...puzzle.rows, ...puzzle.cols]} />
         <p className="tb-note gm-online-note">
           {localized(
             'Partida online, cada um no seu aparelho: em breve.',

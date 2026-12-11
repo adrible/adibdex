@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink, SaveHint } from '@/components/GameGuide';
 import { localized, siteLocale } from '@/lib/language';
 import { VERSION_GROUP_NAMES } from '@/lib/pokemon/constants';
 import {
@@ -315,8 +315,10 @@ export default function TeamBuilderPage() {
           : localized(
               'Pokémon que dá para obter no jogo escolhido (sem trocar com outros jogos), com seus golpes e itens, análise de tipos e cobertura.',
               'Pokémon you can get in the chosen game (without trading from other games), with its moves and items, type and coverage analysis.',
-            )}
+            )}{' '}
+        <GuideLink id="teambuilder" />
       </p>
+      <SaveHint what="team" />
     </>
   );
 

@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { localized } from '@/lib/language';
 import { loadState, todayKey } from '@/features/games/daily';
 import { spriteUrl } from '@/features/games/data';
@@ -152,7 +152,8 @@ export default function GamesPage() {
           {localized(
             'Desafios novos todo dia à meia-noite (horário de Brasília), iguais para todo mundo. O progresso fica salvo neste aparelho.',
             'New challenges every day at midnight (Brasília time), the same for everyone. Progress is saved on this device.',
-          )}
+          )}{' '}
+          <GuideLink id="jogos" />
         </p>
         <ul className="gm-hub">
           {games.map(({ to, icon: Icon, title, text, dailyKeys, accent, sprites, game }) => {
