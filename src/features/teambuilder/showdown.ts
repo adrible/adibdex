@@ -1,5 +1,5 @@
 import type { TbDex } from './data';
-import { STAT_KEYS, type Team, type TeamMember } from './team';
+import { STAT_KEYS, teraType, type Team, type TeamMember } from './team';
 
 /*
  * The team as Pokémon Showdown's import/export text (Teambuilder → Import from text), the
@@ -9,6 +9,7 @@ import { STAT_KEYS, type Team, type TeamMember } from './team';
  *   Ability: Blaze
  *   Level: 50
  *   Shiny: Yes
+ *   Tera Type: Fire        (Scarlet/Violet; "Gigantamax: Yes" in Sword/Shield)
  *   EVs: 2 HP / 32 SpA / 32 Spe
  *   Timid Nature
  *   - Heat Wave
@@ -37,6 +38,8 @@ export function memberToShowdown(dex: TbDex, team: Team, member: TeamMember): st
   if (ability) lines.push(`Ability: ${ability}`);
   if (competitive) lines.push(`Level: ${dex.rules.level}`);
   if (member.shiny) lines.push('Shiny: Yes');
+  if (member.gmax && dex.mechanics?.gmax?.[member.species]) lines.push('Gigantamax: Yes');
+  if (dex.mechanics?.tera) lines.push(`Tera Type: ${teraType(dex, member)}`);
   if (competitive) {
     const sp = STAT_KEYS.flatMap((_, i) =>
       member.sp[i] ? [`${member.sp[i]} ${SHOWDOWN_STATS[i]}`] : [],

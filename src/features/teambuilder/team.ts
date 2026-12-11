@@ -14,6 +14,10 @@ export interface TeamMember {
   sp: StatTuple;
   /** Shown with its shiny sprite (looks only: it changes nothing in battle). */
   shiny?: boolean;
+  /** Scarlet/Violet: the Tera Type ("Fire", "Stellar"); none means its first type. */
+  tera?: string;
+  /** Sword/Shield: Dynamaxes into its Gigantamax form. */
+  gmax?: boolean;
 }
 
 export type TeamMode = 'competitive' | 'casual';
@@ -87,6 +91,53 @@ export function battleForm(dex: TbDex, member: TeamMember): TbPokemon | undefine
 /** The Mega Evolutions a species can pick, each locked to its own Mega Stone. */
 export function megasOf(dex: TbDex, species: string): TbPokemon[] {
   return dex.pokemon.filter((p) => p.mega && p.stone && p.base === species && dex.items[p.stone]);
+}
+
+/** Every type a Pokémon can Terastallize into: the 18 types and Stellar. */
+export const teraTypes = (dex: TbDex) => [...dex.types, 'Stellar'];
+
+/** The Tera Type it battles with: the chosen one, or its first type. */
+export const teraType = (dex: TbDex, member: TeamMember) =>
+  member.tera ?? battleForm(dex, member)?.types[0] ?? '';
+
+/** Z-Crystals only go in the Z-Crystal list: a Pokémon sees the ones that work for it. */
+export const isZCrystal = (dex: TbDex, item: string) => !!dex.mechanics?.zMoves?.[item];
+
+/** The Z-Crystals a Pokémon can use: every type crystal, plus its own one. */
+export function zCrystalsFor(dex: TbDex, species: string): string[] {
+  return Object.entries(dex.mechanics?.zMoves ?? {})
+    .filter(([id, z]) => dex.items[id] && (!z.users || z.users.includes(species)))
+    .map(([id]) => id);
+}
+
+/** Each of its moves that the held Z-Crystal turns into a Z-Move: [move, Z-Move]. */
+export function zMovesOf(dex: TbDex, member: TeamMember): [string, string][] {
+  const crystal = dex.mechanics?.zMoves?.[member.item];
+  if (!crystal) return [];
+  return member.moves.flatMap((id): [string, string][] => {
+    const move = dex.moves[id];
+    if (!move) return [];
+    if (crystal.from)
+      return id === crystal.from && crystal.users?.includes(member.species)
+        ? [[id, crystal.move]]
+        : [];
+    if (move.type !== crystal.type) return [];
+    // Status moves stay themselves with an extra effect ("Z-Swords Dance").
+    return [[id, move.category === 'Status' ? `Z-${move.name}` : crystal.move]];
+  });
+}
+
+/** The Pokémon that can Gigantamax here, and its G-Max Move. */
+export const gmaxOf = (dex: TbDex, species: string) => dex.mechanics?.gmax?.[species];
+
+/** What a move becomes while Dynamaxed: its Max Move, or the G-Max Move of its type. */
+export function maxMoveOf(dex: TbDex, member: TeamMember, id: string): string | undefined {
+  const move = dex.moves[id];
+  const table = dex.mechanics?.maxMoves;
+  if (!move || !table) return undefined;
+  if (move.category === 'Status') return table.Status;
+  const gmax = member.gmax ? gmaxOf(dex, member.species) : undefined;
+  return gmax && gmax.type === move.type ? gmax.move : table[move.type];
 }
 
 /** Mega Stones never go in the item list: picking a Mega form is what sets one. */

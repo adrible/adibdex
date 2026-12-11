@@ -60,9 +60,9 @@ test('casual mode works for any game and keeps the team when switching modes', a
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/teambuilder');
-  await expect(page.getByLabel('Jogo')).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: 'Jogo' })).toBeDisabled();
   await page.getByRole('radio', { name: 'Casual' }).click();
-  await page.getByLabel('Jogo').selectOption('scarlet-violet');
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('scarlet-violet');
   await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('garchomp');
   await page.locator('.tb-picker-grid button', { hasText: 'Garchomp' }).click();
   await expect(page.getByLabel('Natureza (Stat Alignment)')).toHaveCount(0);
@@ -162,4 +162,64 @@ test('picks a Mega with its stone locked, a shiny sprite and exports to Showdown
     'aria-pressed',
     'true',
   );
+});
+
+test('shows the game’s mechanics and exclusives: Z-Moves, Dynamax, Tera', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/teambuilder');
+  await page.getByRole('radio', { name: 'Casual' }).click();
+  const field = (name: string) =>
+    page
+      .locator('.tb-fields label')
+      .filter({ has: page.locator('> span', { hasText: new RegExp(`^${name}$`) }) })
+      .locator('select');
+
+  // Sun/Moon: Z-Crystals and the Sun exclusives.
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('sun-moon');
+  const panel = page.getByRole('region', { name: /Neste jogo: Sun \/ Moon/ });
+  await expect(panel).toContainText('Movimentos Z');
+  await expect(panel).toContainText('Exclusivos de versão');
+  await page.getByRole('radio', { name: 'Só em Sun' }).click();
+  const tile = page.locator('.tb-picker-grid button', { hasText: 'Alolan Vulpix' });
+  await expect(
+    tile.or(page.locator('.tb-picker-grid button', { hasText: 'Vulpix' })).first(),
+  ).toContainText('Só em Sun');
+  await page.getByRole('radio', { name: 'Todos' }).click();
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('decidueye');
+  await page.locator('.tb-picker-grid button', { hasText: 'Decidueye' }).first().click();
+  await page.getByLabel('Golpe 1').selectOption('spiritshackle');
+  await field('Item').selectOption('decidiumz');
+  await expect(page.locator('.tb-fields')).toContainText('Spirit Shackle vira Sinister Arrow Raid');
+
+  // Sword/Shield: Gigantamax and Max Moves.
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('sword-shield');
+  await expect(page.getByRole('region', { name: /Neste jogo: Sword \/ Shield/ })).toContainText(
+    'Dynamax e Gigantamax',
+  );
+  // Decidueye is not in Sword/Shield, so the team starts empty there.
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('charizard');
+  await page
+    .locator('.tb-picker-grid button', { hasText: /^Charizard/ })
+    .first()
+    .click();
+  await page.getByLabel('Golpe 1').selectOption('flamethrower');
+  await expect(page.locator('.tb-moves')).toContainText('Dynamax: Max Flare');
+  await page.getByRole('button', { name: 'Gigantamax' }).click();
+  await expect(page.locator('.tb-moves')).toContainText('Dynamax: G-Max Wildfire');
+
+  // Scarlet/Violet: Tera Type, kept in the Showdown text.
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('scarlet-violet');
+  await page.locator('.tb-slot').first().click();
+  await field('Tipo Tera').selectOption('Dragon');
+  await expect(page.locator('.tb-slot').first()).toContainText('Tera Dragão');
+  await page.getByRole('button', { name: 'Exportar para o Showdown' }).click();
+  await expect(page.getByLabel('Time no formato do Showdown')).toHaveValue(/\nTera Type: Dragon\n/);
+  await page.screenshot({
+    path: info.outputPath('teambuilder-mechanics.jpg'),
+    fullPage: true,
+    type: 'jpeg',
+    quality: 55,
+  });
 });

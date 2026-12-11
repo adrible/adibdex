@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Dices, Lock, Sparkles, Trash2, TrendingUp } from 'lucide-react';
+import { Dices, Lock, Maximize2, Sparkles, Trash2, TrendingUp } from 'lucide-react';
 import { getSiteLanguage, localized } from '@/lib/language';
 import {
   spriteFor,
@@ -15,10 +15,17 @@ import {
   STAT_KEYS,
   battleForm,
   calcStats,
+  gmaxOf,
   isMegaStone,
+  isZCrystal,
+  maxMoveOf,
   megasOf,
   setSp,
   spTotal,
+  teraType,
+  teraTypes,
+  zCrystalsFor,
+  zMovesOf,
   type TeamMember,
   type TeamMode,
 } from '@/features/teambuilder/team';
@@ -32,7 +39,16 @@ import {
   type ItemTip,
   type MoveTip,
 } from '@/features/teambuilder/recommend';
-import { NATURE_OPTIONS, STAT_LABELS, natureLabel, percent, pick, typeLabel } from './labels';
+import {
+  NATURE_OPTIONS,
+  STAT_LABELS,
+  natureLabel,
+  onlyInLabel,
+  percent,
+  pick,
+  regionalFormLabel,
+  typeLabel,
+} from './labels';
 
 /** Where the effort points go, from the same profile as the nature. */
 function trainingLabel(pokemon: TbPokemon) {
@@ -121,14 +137,22 @@ export function MemberEditor({
     // Mega Stones come from the form picker, which locks the item to the right stone.
     const popular = (usage?.items ?? [])
       .map(([id]) => id)
-      .filter((id) => dex.items[id] && !isMegaStone(dex, id));
+      .filter((id) => dex.items[id] && !isMegaStone(dex, id) && !isZCrystal(dex, id));
     const rest = Object.entries(dex.items)
-      .filter(([id]) => !popular.includes(id) && !isMegaStone(dex, id))
+      .filter(([id]) => !popular.includes(id) && !isMegaStone(dex, id) && !isZCrystal(dex, id))
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(([id]) => id);
     return { popular, rest };
   }, [dex, usage]);
   const megas = useMemo(() => megasOf(dex, member.species), [dex, member.species]);
+  /** Sun/Moon: the type crystals and its own one, in a group of their own. */
+  const crystals = useMemo(
+    () =>
+      zCrystalsFor(dex, member.species).sort((a, b) =>
+        dex.items[a].name.localeCompare(dex.items[b].name),
+      ),
+    [dex, member.species],
+  );
 
   const abilityPt = useAbilityTextPt(getSiteLanguage() === 'pt' && !dex.noAbilities);
 
@@ -142,6 +166,10 @@ export function MemberEditor({
   /** Battles as a Mega: the item is its Mega Stone and can't change while that form is on. */
   const mega = form.mega ? form : undefined;
   const sprite = spriteFor(form.dexId, member.shiny);
+  const zMoves = zMovesOf(dex, member);
+  const crystal = dex.mechanics?.zMoves?.[member.item];
+  const gmax = gmaxOf(dex, member.species);
+  const tera = dex.mechanics?.tera ? teraType(dex, member) : undefined;
 
   const moveLabel = (id: string) => {
     const move = dex.moves[id];
@@ -179,6 +207,19 @@ export function MemberEditor({
               {localized('ver na Pokédex', 'see in the Pokédex')}
             </Link>
           </p>
+          {(pokemon.only || pokemon.regional) && (
+            <p className="tb-field-note tb-tags">
+              {pokemon.regional && (
+                <span className="tb-tag">{regionalFormLabel(pokemon.regional)}</span>
+              )}
+              {pokemon.only && <span className="tb-tag">{onlyInLabel(pokemon.only)}</span>}
+              {pokemon.only &&
+                localized(
+                  'Na outra versão, só vem por troca.',
+                  'In the other version, it only comes by trading.',
+                )}
+            </p>
+          )}
           {pokemon.finalHere && (
             <p className="tb-field-note">
               {localized(
@@ -208,6 +249,21 @@ export function MemberEditor({
             <Sparkles aria-hidden="true" />
             Shiny
           </button>
+          {gmax && (
+            <button
+              type="button"
+              className="tb-button"
+              aria-pressed={!!member.gmax}
+              onClick={() => update({ gmax: !member.gmax || undefined })}
+              title={localized(
+                `Ao usar Dynamax, vira a forma Gigantamax e ganha ${gmax.move}`,
+                `When it Dynamaxes, it takes its Gigantamax form and gets ${gmax.move}`,
+              )}
+            >
+              <Maximize2 aria-hidden="true" />
+              Gigantamax
+            </button>
+          )}
           <button
             type="button"
             className="tb-button"
@@ -295,6 +351,7 @@ export function MemberEditor({
               <option value="">{localized('Nenhum', 'None')}</option>
               {[
                 [localized('Mais usados', 'Most used'), itemOptions.popular],
+                [localized('Cristais Z', 'Z-Crystals'), crystals],
                 [localized('Todos', 'All'), itemOptions.rest],
               ].map(([label, ids]) =>
                 (ids as string[]).length ? (
@@ -318,6 +375,64 @@ export function MemberEditor({
                 )}
               </small>
             )}
+            {crystal && (
+              <small className={`tb-field-note${zMoves.length ? '' : ' tb-bad'}`}>
+                {zMoves.length
+                  ? localized(
+                      `Movimento Z: ${list(
+                        zMoves.map(([id, z]) => `${dex.moves[id].name} vira ${z}`),
+                        'e',
+                      )}, uma vez por batalha.`,
+                      `Z-Move: ${list(
+                        zMoves.map(([id, z]) => `${dex.moves[id].name} becomes ${z}`),
+                        'and',
+                      )}, once per battle.`,
+                    )
+                  : crystal.from
+                    ? localized(
+                        `Precisa do golpe ${dex.moves[crystal.from]?.name ?? crystal.from} para virar ${crystal.move}.`,
+                        `Needs the move ${dex.moves[crystal.from]?.name ?? crystal.from} to become ${crystal.move}.`,
+                      )
+                    : localized(
+                        `Nenhum golpe do tipo ${typeLabel(crystal.type ?? '')}: o cristal não faz nada.`,
+                        `No ${typeLabel(crystal.type ?? '')}-type move: the crystal does nothing.`,
+                      )}
+              </small>
+            )}
+          </label>
+        )}
+        {tera && (
+          <label>
+            <span>{localized('Tipo Tera', 'Tera Type')}</span>
+            <select
+              value={tera}
+              onChange={(e) =>
+                update({ tera: e.target.value === form.types[0] ? undefined : e.target.value })
+              }
+            >
+              {teraTypes(dex).map((type) => (
+                <option key={type} value={type}>
+                  {typeLabel(type)}
+                  {form.types.includes(type) ? ` · ${localized('tipo dele', 'its own type')}` : ''}
+                </option>
+              ))}
+            </select>
+            <small className="tb-field-note">
+              {tera === 'Stellar'
+                ? localized(
+                    'Estelar: mantém os tipos e dá um reforço único a cada tipo de golpe.',
+                    'Stellar: keeps its types and boosts each move type once.',
+                  )
+                : form.types.includes(tera)
+                  ? localized(
+                      `Ao Terastalizar, fica só ${typeLabel(tera)} e reforça ainda mais esses golpes.`,
+                      `When it Terastallizes, it becomes pure ${typeLabel(tera)} and powers up those moves even more.`,
+                    )
+                  : localized(
+                      `Ao Terastalizar, vira ${typeLabel(tera)}: muda fraquezas e resistências.`,
+                      `When it Terastallizes, it turns ${typeLabel(tera)}: its weaknesses and resistances change.`,
+                    )}
+            </small>
           </label>
         )}
         {!dex.noNatures && (
@@ -394,6 +509,18 @@ export function MemberEditor({
             {member.moves[slot] && dex.moves[member.moves[slot]] && (
               <small className="tb-field-note">
                 {moveDetails(dex.moves[member.moves[slot]])}
+                {zMoves.some(([id]) => id === member.moves[slot]) && (
+                  <>
+                    {' · '}
+                    <strong>Z: {zMoves.find(([id]) => id === member.moves[slot])![1]}</strong>
+                  </>
+                )}
+                {maxMoveOf(dex, member, member.moves[slot]) && (
+                  <>
+                    {' · '}
+                    Dynamax: {maxMoveOf(dex, member, member.moves[slot])}
+                  </>
+                )}
                 {pokemon.prevoMoves?.[member.moves[slot]] && (
                   <>
                     {' · '}

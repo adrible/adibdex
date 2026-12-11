@@ -1136,3 +1136,84 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* The selected game: its battle mechanics and its exclusives. */
+.tb-game {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 2px solid var(--tb-line);
+  border-radius: 3px;
+}
+.tb-game h3 {
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tb-game ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.tb-game li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tb-line);
+  border-radius: 3px;
+  background: var(--tb-fill);
+}
+.tb-game li strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.tb-game li small {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+}
+.tb-game .tb-note {
+  margin: 8px 0 0;
+}
+/* Picker filters wrap onto as many rows as they need. */
+.tb-page .tb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 8px;
+}
+.tb-page .tb-filters button {
+  flex: 0 1 auto;
+  min-height: 32px;
+  padding: 3px 10px;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+/* Small marks: version exclusive, region, Gigantamax, Tera Type. */
+.tb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+.tb-editor .tb-tags {
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tb-tag {
+  max-width: 100%;
+  padding: 0 5px;
+  border: 1px solid hsl(var(--home-line) / 0.7);
+  border-radius: 3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

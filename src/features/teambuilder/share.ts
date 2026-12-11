@@ -1,12 +1,21 @@
 import { codeToText, textToCode } from '@/lib/team-code';
 import { canLearn, type FormatId, type StatTuple, type TbDex } from './data';
-import { NATURES, TEAM_SIZE, newMember, setSp, type Team, type TeamMember } from './team';
+import {
+  NATURES,
+  TEAM_SIZE,
+  newMember,
+  setSp,
+  teraTypes,
+  type Team,
+  type TeamMember,
+} from './team';
 
 /*
  * The whole team travels in the link, so nothing is stored on a server.
  * Competitive: "1~vgc~species,item,ability,nature,move.move.move.move,sp.sp.sp.sp.sp.sp~..."
  * Casual:      "c~scarlet-violet~species,item,ability,nature,move.move.move.move,~..."
- * A shiny member adds ",s" at the end; older links without it read as not shiny.
+ * After the Stat Points come the flags ("s" shiny, "g" Gigantamax) and the Tera Type
+ * ("fire", "stellar"), both left out when empty; older links without them read as before.
  * IDs only use [a-z0-9] (games also "-"), so the separators never collide. The text is
  * compressed with deflate-raw when the browser supports it ("z" prefix) and kept as is
  * otherwise ("t").
@@ -16,17 +25,19 @@ const CASUAL = 'c';
 
 export function teamToText(team: Team): string {
   const casual = team.mode === 'casual';
-  const members = team.members.map((m) =>
-    [
+  const members = team.members.map((m) => {
+    const flags = `${m.shiny ? 's' : ''}${m.gmax ? 'g' : ''}`;
+    const extra = m.tera ? [flags, m.tera.toLowerCase()] : flags ? [flags] : [];
+    return [
       m.species,
       m.item,
       m.ability,
       m.nature,
       m.moves.join('.'),
       casual ? '' : m.sp.join('.'),
-      ...(m.shiny ? ['s'] : []),
-    ].join(','),
-  );
+      ...extra,
+    ].join(',');
+  });
   return casual
     ? [CASUAL, team.game, ...members].join('~')
     : [COMPETITIVE, team.format, ...members].join('~');
@@ -52,12 +63,16 @@ export function textToTeam(text: string, dex: TbDex): Team | null {
     competitive && dex.formats.some((f) => f.id === header.format) ? header.format : 'vgc';
   const members: TeamMember[] = [];
   for (const part of text.split('~').slice(2, 2 + TEAM_SIZE)) {
-    const [species, item, ability, nature, moves = '', sp = '', shiny = ''] = part.split(',');
+    const [species, item, ability, nature, moves = '', sp = '', flags = '', tera = ''] =
+      part.split(',');
     const pokemon = dex.byId.get(species);
     if (!pokemon || pokemon.mega) continue;
     const member = newMember(pokemon);
     if (item && dex.items[item]) member.item = item;
-    if (shiny === 's') member.shiny = true;
+    if (flags.includes('s')) member.shiny = true;
+    if (flags.includes('g') && dex.mechanics?.gmax?.[species]) member.gmax = true;
+    const teraName = dex.mechanics?.tera && teraTypes(dex).find((t) => t.toLowerCase() === tera);
+    if (teraName) member.tera = teraName;
     if (pokemon.abilities.includes(ability)) member.ability = ability;
     if (NATURES[nature]) member.nature = nature;
     member.moves = [...new Set(moves.split('.'))].filter((id) => canLearn(pokemon, id)).slice(0, 4);

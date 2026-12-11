@@ -416,6 +416,7 @@ try {
     dexNumbers,
     encounters,
     versions,
+    versionNames,
     apiPokemon,
     apiSpecies,
     apiColors,
@@ -435,6 +436,7 @@ try {
       'pokemon_dex_numbers',
       'encounters',
       'versions',
+      'version_names',
       'pokemon',
       'pokemon_species',
       'pokemon_colors',
@@ -567,6 +569,233 @@ try {
       .filter((id) => closedDex.has(game) || fits(id))
       .sort((a, b) => a - b);
   }
+  // Version exclusives: what one version of a pair finds in the wild (and evolves from it)
+  // that the other never does. PokeAPI has no encounters for Brilliant Diamond/Shining Pearl
+  // and Scarlet/Violet, so those two come from the games' published lists.
+  const pokemonRow = new Map(apiPokemon.map((p) => [p.identifier, p]));
+  const pokemonById = new Map(apiPokemon.map((p) => [p.id, p]));
+  const speciesName = new Map(apiSpecies.map((s) => [Number(s.id), s.identifier]));
+  const catalogIds = new Map(
+    catalog.entries
+      .filter((e) => e.category === 'base' || e.category === 'regional')
+      .map((e) => [e.name, e]),
+  );
+  const catalogBase = new Map(
+    catalog.entries.filter((e) => e.category === 'base').map((e) => [e.baseId ?? e.id, e]),
+  );
+  /** The Team Builder ID of a PokeAPI Pokémon: its own form, or its species' default one. */
+  const builderId = (identifier) => {
+    const entry =
+      catalogIds.get(identifier) ?? catalogBase.get(Number(pokemonRow.get(identifier)?.species_id));
+    return entry && toID(entry.name);
+  };
+  const REGIONAL = /-(alola|galar|hisui|paldea)(-|$)/;
+  /** Its evolutions, in the same regional form when they have one (Galarian Darumaka). */
+  const evolvesInto = (identifier) => {
+    const row = pokemonRow.get(identifier);
+    if (!row) return [];
+    const suffix = REGIONAL.exec(identifier)?.[1];
+    return (children.get(Number(row.species_id)) ?? []).map((child) => {
+      const name = speciesName.get(child);
+      if (suffix) {
+        const form = apiPokemon.find(
+          (p) =>
+            p.identifier === `${name}-${suffix}` || p.identifier.startsWith(`${name}-${suffix}-`),
+        );
+        if (form) return form.identifier;
+      }
+      return pokemonById.get(String(child))?.identifier ?? name;
+    });
+  };
+  const versionLabel = new Map(
+    versionNames
+      .filter((n) => n.local_language_id === ENGLISH)
+      // "Sword: The Isle of Armor" → "Sword".
+      .map((n) => [n.version_id, n.name.split(':')[0]]),
+  );
+  // The CSV reader splits on every comma, which cuts "Let’s Go, Pikachu!".
+  const LABELS = { 'lets-go-pikachu': 'Let’s Go Pikachu', 'lets-go-eevee': 'Let’s Go Eevee' };
+  const seen = new Map();
+  for (const row of encounters) {
+    const id = pokemonById.get(row.pokemon_id)?.identifier;
+    if (!id) continue;
+    if (!seen.has(row.version_id)) seen.set(row.version_id, new Set());
+    seen.get(row.version_id).add(id);
+  }
+  const exclusives = {};
+  for (const group of versionGroups) {
+    const pair = versions.filter((v) => v.version_group_id === group.id && seen.has(v.id));
+    if (pair.length !== 2) continue;
+    const [a, b] = pair.map((v) => seen.get(v.id));
+    // Evolutions from later generations (Annihilape) are not in this game.
+    const fitsGroup = (id) =>
+      (speciesGeneration.get(Number(pokemonRow.get(id)?.species_id)) ?? 99) <=
+      Number(group.generation_id);
+    const speciesIn = (set) =>
+      new Set([...set].map((id) => pokemonRow.get(id)?.species_id).filter(Boolean));
+    const only = (mine, other) => {
+      const otherSpecies = speciesIn(other);
+      // A form difference counts only when it is a regional form (not Indeedee's gender).
+      const missing = (id) =>
+        !other.has(id) && (REGIONAL.test(id) || !otherSpecies.has(pokemonRow.get(id)?.species_id));
+      const found = [...mine].filter(missing);
+      // What they evolve into is exclusive too (Gloom in Red: Vileplume as well).
+      for (let i = 0; i < found.length; i++)
+        for (const next of evolvesInto(found[i]))
+          if (!found.includes(next) && missing(next) && fitsGroup(next)) found.push(next);
+      return [...new Set(found.map(builderId).filter(Boolean))].sort();
+    };
+    const label = (v) => LABELS[v.identifier] ?? versionLabel.get(v.id);
+    exclusives[group.identifier] = {
+      [label(pair[0])]: only(a, b),
+      [label(pair[1])]: only(b, a),
+    };
+  }
+  const listed = (names) =>
+    names
+      .map((n) => builderId(n))
+      .filter(Boolean)
+      .sort();
+  exclusives['brilliant-diamond-shining-pearl'] = {
+    'Brilliant Diamond': listed([
+      'cranidos',
+      'rampardos',
+      'murkrow',
+      'honchkrow',
+      'stunky',
+      'skuntank',
+      'dialga',
+      'seel',
+      'dewgong',
+      'scyther',
+      'scizor',
+      'larvitar',
+      'pupitar',
+      'tyranitar',
+      'poochyena',
+      'mightyena',
+      'aron',
+      'lairon',
+      'aggron',
+      'kecleon',
+      'raikou',
+      'entei',
+      'suicune',
+      'ho-oh',
+    ]),
+    'Shining Pearl': listed([
+      'shieldon',
+      'bastiodon',
+      'misdreavus',
+      'mismagius',
+      'glameow',
+      'purugly',
+      'palkia',
+      'slowpoke',
+      'slowbro',
+      'slowking',
+      'pinsir',
+      'houndour',
+      'houndoom',
+      'stantler',
+      'spheal',
+      'sealeo',
+      'walrein',
+      'bagon',
+      'shelgon',
+      'salamence',
+      'articuno',
+      'zapdos',
+      'moltres',
+      'lugia',
+    ]),
+  };
+  exclusives['scarlet-violet'] = {
+    Scarlet: listed([
+      'tauros-paldea-blaze-breed',
+      'armarouge',
+      'great-tusk',
+      'scream-tail',
+      'brute-bonnet',
+      'flutter-mane',
+      'slither-wing',
+      'sandy-shocks',
+      'roaring-moon',
+      'koraidon',
+      'larvitar',
+      'pupitar',
+      'tyranitar',
+      'drifloon',
+      'drifblim',
+      'stunky',
+      'skuntank',
+      'deino',
+      'zweilous',
+      'hydreigon',
+      'skrelp',
+      'dragalge',
+      'oranguru',
+      'stonjourner',
+    ]),
+    Violet: listed([
+      'tauros-paldea-aqua-breed',
+      'ceruledge',
+      'iron-treads',
+      'iron-bundle',
+      'iron-hands',
+      'iron-jugulis',
+      'iron-moth',
+      'iron-thorns',
+      'iron-valiant',
+      'miraidon',
+      'misdreavus',
+      'mismagius',
+      'gulpin',
+      'swalot',
+      'bagon',
+      'shelgon',
+      'salamence',
+      'clauncher',
+      'clawitzer',
+      'passimian',
+      'eiscue-ice',
+      'dreepy',
+      'drakloak',
+      'dragapult',
+    ]),
+  };
+
+  // Battle mechanics of some games, from Showdown: Z-Crystals and their Z-Moves (Sun/Moon),
+  // Max Moves and each Gigantamax form's G-Max Move (Sword/Shield).
+  const zMoves = {};
+  for (const [id, item] of Object.entries(data.items)) {
+    if (!item.zMove) continue;
+    if (item.zMoveType) {
+      const move = Object.values(data.moves).find((m) => m.isZ === id);
+      if (move) zMoves[id] = { type: item.zMoveType, move: move.name };
+    } else if (item.zMoveFrom) {
+      zMoves[id] = {
+        move: item.zMove,
+        from: toID(item.zMoveFrom),
+        users: (item.itemUser ?? []).map(toID),
+      };
+    }
+  }
+  const maxMoves = {};
+  for (const move of Object.values(data.moves))
+    if (move.isMax === true)
+      maxMoves[move.category === 'Status' ? 'Status' : move.type] = move.name;
+  const gmax = {};
+  for (const entry of catalog.entries) {
+    if (entry.category !== 'gmax') continue;
+    const base = entry.name.replace(/-gmax$/, '');
+    const showdown =
+      data.pokedex[toID(base)] ?? data.pokedex[toID(base.replace(/-(single-strike|amped)$/, ''))];
+    const name = showdown?.canGigantamax;
+    const move = name && data.moves[toID(name)];
+    if (move) gmax[toID(base)] = { move: name, type: move.type, dexId: entry.id };
+  }
+
   casual = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -580,6 +809,10 @@ try {
     available,
     // Species → the species it evolves from, for moves learned before evolving.
     prevo: Object.fromEntries([...parent].sort((a, b) => a[0] - b[0])),
+    exclusives,
+    zMoves,
+    maxMoves,
+    gmax,
     // What each ability does (Showdown's short English text; PokeAPI has no Portuguese).
     abilities: Object.fromEntries(
       [...new Set(catalog.entries.flatMap((e) => e.abilities.map((a) => toID(a.name))))]

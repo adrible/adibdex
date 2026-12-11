@@ -28,7 +28,39 @@ export interface TbPokemon {
   legendary?: boolean;
   /** Moves only its pre-evolutions learn in this game: move → pre-evolution name. */
   prevoMoves?: Record<string, string>;
+  /** Regional form: the region it belongs to (casual). */
+  regional?: Region;
+  /** Introduced in the selected game's region, or its regional form there (casual). */
+  native?: boolean;
+  /** Found in only one version of the game: that version's name (casual). */
+  only?: string;
   weight: number;
+}
+
+export type Region = 'alola' | 'galar' | 'hisui' | 'paldea';
+
+/** Z-Crystal: a type's Z-Move, or one Pokémon's own Z-Move from one move. */
+export interface ZCrystal {
+  move: string;
+  type?: string;
+  from?: string;
+  users?: string[];
+}
+
+/** What sets the selected game apart in battle, for the panel and the member editor. */
+export interface GameMechanics {
+  /** Home region of the game ("alola"), for its natives and regional forms. */
+  region?: string;
+  mega?: boolean;
+  /** Z-Crystals that work in this game (Sun/Moon, Ultra Sun/Ultra Moon). */
+  zMoves?: Record<string, ZCrystal>;
+  /** Sword/Shield: type → Max Move, plus the G-Max Move of each Gigantamax Pokémon. */
+  maxMoves?: Record<string, string>;
+  gmax?: Record<string, { move: string; type: string }>;
+  /** Scarlet/Violet: every Pokémon has a Tera Type. */
+  tera?: boolean;
+  /** The game's versions, when some Pokémon are found in only one of them. */
+  versions?: string[];
 }
 
 export interface TbMove {
@@ -77,6 +109,7 @@ export interface TbData {
   noAbilities?: boolean;
   /** Generations 1 and 2 have no natures. */
   noNatures?: boolean;
+  mechanics?: GameMechanics;
 }
 
 export type Share = [string, number];
@@ -147,6 +180,8 @@ export function indexData(raw: TbData): TbDex {
   );
   return {
     ...data,
+    // Champions: Mega Evolution is its one battle mechanic so far.
+    mechanics: raw.mechanics ?? (raw.pokemon.some((p) => p.mega) ? { mega: true } : undefined),
     byId,
     pickable: data.pokemon.filter((p) => !p.mega),
     megaFor: (species, item) => megas.get(`${species}|${item}`),
@@ -216,6 +251,11 @@ export interface CasualData {
   prevo?: Record<string, number>;
   /** Short English description of each ability. */
   abilities?: Record<string, string>;
+  /** Version group → version → Pokémon found only in that version. */
+  exclusives?: Record<string, Record<string, string[]>>;
+  zMoves?: Record<string, ZCrystal>;
+  maxMoves?: Record<string, string>;
+  gmax?: Record<string, { move: string; type: string; dexId: number }>;
 }
 
 export interface CatalogPokemon {
@@ -239,6 +279,64 @@ export interface CatalogPokemon {
 }
 
 export const ALL_GAMES = 'all';
+
+/** The region each game takes place in, for its native Pokémon and regional forms. */
+export const GAME_REGION: Record<string, string> = {
+  'red-blue': 'kanto',
+  'red-green-japan': 'kanto',
+  'blue-japan': 'kanto',
+  yellow: 'kanto',
+  'firered-leafgreen': 'kanto',
+  'lets-go-pikachu-lets-go-eevee': 'kanto',
+  'gold-silver': 'johto',
+  crystal: 'johto',
+  'heartgold-soulsilver': 'johto',
+  'ruby-sapphire': 'hoenn',
+  emerald: 'hoenn',
+  'omega-ruby-alpha-sapphire': 'hoenn',
+  'diamond-pearl': 'sinnoh',
+  platinum: 'sinnoh',
+  'brilliant-diamond-shining-pearl': 'sinnoh',
+  'black-white': 'unova',
+  'black-2-white-2': 'unova',
+  'x-y': 'kalos',
+  'legends-za': 'kalos',
+  'sun-moon': 'alola',
+  'ultra-sun-ultra-moon': 'alola',
+  'sword-shield': 'galar',
+  'the-isle-of-armor': 'galar',
+  'the-crown-tundra': 'galar',
+  'legends-arceus': 'hisui',
+  'scarlet-violet': 'paldea',
+  'the-teal-mask': 'paldea',
+  'the-indigo-disk': 'paldea',
+};
+/** National Pokédex numbers first seen in each region. */
+const NATIVE_RANGE: Record<string, [number, number]> = {
+  kanto: [1, 151],
+  johto: [152, 251],
+  hoenn: [252, 386],
+  sinnoh: [387, 493],
+  unova: [494, 649],
+  kalos: [650, 721],
+  alola: [722, 809],
+  galar: [810, 898],
+  hisui: [899, 905],
+  paldea: [906, 1025],
+};
+const Z_GAMES = new Set(['sun-moon', 'ultra-sun-ultra-moon']);
+const DYNAMAX_GAMES = new Set(['sword-shield', 'the-isle-of-armor', 'the-crown-tundra']);
+const TERA_GAMES = new Set(['scarlet-violet', 'the-teal-mask', 'the-indigo-disk']);
+/** Ultra Sun/Ultra Moon brought these crystals; the first Sun/Moon did not have them. */
+const ULTRA_CRYSTALS = new Set([
+  'solganiumz',
+  'lunaliumz',
+  'ultranecroziumz',
+  'kommoniumz',
+  'lycaniumz',
+  'mimikiumz',
+]);
+const REGIONAL_FORM = /-(alola|galar|hisui|paldea)(-|$)/;
 
 /** Games without held items or abilities in battle. */
 const NO_HELD_ITEMS = new Set(['lets-go-pikachu-lets-go-eevee', 'legends-arceus']);
@@ -330,6 +428,11 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     return (suffix && base && byName.get(`${base.name}${suffix}`)) || base;
   };
   const species = (entry: CatalogPokemon) => entry.baseId ?? entry.id;
+  const region = anyGame ? undefined : GAME_REGION[game];
+  const range = region ? NATIVE_RANGE[region] : undefined;
+  const versionOf = new Map<string, string>();
+  for (const [version, ids] of Object.entries((!anyGame && casual.exclusives?.[game]) || {}))
+    for (const id of ids) versionOf.set(id, version);
   /** Species of each entry in `pokemon`, in the same order. */
   const speciesIds: number[] = [];
   for (const entry of catalog) {
@@ -348,14 +451,22 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       return id;
     });
     const s = entry.stats;
+    const id = toID(entry.name);
+    const formRegion = REGIONAL_FORM.exec(entry.name)?.[1] as Region | undefined;
+    const native =
+      formRegion === region ||
+      (!formRegion && !!range && species(entry) >= range[0] && species(entry) <= range[1]);
     pokemon.push({
-      id: toID(entry.name),
+      id,
       name: pokemonName(entry.name),
       dexId: entry.id,
       types: entry.types.map((t) => t[0].toUpperCase() + t.slice(1)),
       stats: [s.hp, s.attack, s.defense, s.spAtk, s.spDef, s.speed],
       abilities: noItems ? [] : ids,
       moves,
+      ...(formRegion ? { regional: formRegion } : {}),
+      ...(native ? { native: true } : {}),
+      ...(versionOf.has(id) ? { only: versionOf.get(id) } : {}),
       ...(Object.keys(prevoMoves).length ? { prevoMoves } : {}),
       tier: {},
       ...(nfe.has(entry.id) ? { nfe: true } : {}),
@@ -422,6 +533,33 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
       items[stone] = { ...items[stone], mega: [...(items[stone].mega ?? []), toID(entry.name)] };
     }
   }
+  const present = new Set(pokemon.map((p) => p.id));
+  const zMoves =
+    Z_GAMES.has(game) && !noItems && casual.zMoves
+      ? Object.fromEntries(
+          Object.entries(casual.zMoves).filter(
+            ([id, crystal]) =>
+              (game === 'ultra-sun-ultra-moon' || !ULTRA_CRYSTALS.has(id)) &&
+              (!crystal.users || crystal.users.some((user) => present.has(user))),
+          ),
+        )
+      : undefined;
+  const gmax =
+    DYNAMAX_GAMES.has(game) && casual.gmax
+      ? Object.fromEntries(
+          Object.entries(casual.gmax)
+            .filter(([id]) => present.has(id))
+            .map(([id, { move, type }]) => [id, { move, type }]),
+        )
+      : undefined;
+  const mechanics: GameMechanics = {
+    ...(region ? { region } : {}),
+    ...(pokemon.some((p) => p.mega) ? { mega: true } : {}),
+    ...(zMoves && Object.keys(zMoves).length ? { zMoves } : {}),
+    ...(gmax ? { gmax, maxMoves: casual.maxMoves ?? {} } : {}),
+    ...(TERA_GAMES.has(game) ? { tera: true } : {}),
+    ...(versionOf.size ? { versions: Object.keys(casual.exclusives?.[game] ?? {}) } : {}),
+  };
   return indexData({
     version: 1,
     source: casual.source,
@@ -436,6 +574,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     noItems,
     noAbilities: noItems,
     noNatures: !anyGame && generation < 3,
+    mechanics,
   });
 }
 

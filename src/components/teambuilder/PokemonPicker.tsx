@@ -6,7 +6,7 @@ import { spriteFor, type TbDex, type TbPokemon, type TbUsage } from '@/features/
 import type { Suggestion } from '@/features/teambuilder/analysis';
 import { TypeBadge } from '@/components/TypeBadge';
 import { SearchClear } from '@/components/SearchClear';
-import { monthLabel, percent, pick, typeLabel } from './labels';
+import { monthLabel, onlyInLabel, percent, pick, regionLabel, typeLabel } from './labels';
 
 interface Props {
   dex: TbDex;
@@ -20,8 +20,57 @@ interface Props {
 
 const LIMIT = 60;
 
+type Filter = { id: string; label: string; test: (p: TbPokemon) => boolean };
+
+/** The game's own groups of Pokémon, when it has them: natives, regional forms, exclusives. */
+function gameFilters(dex: TbDex): Filter[] {
+  const mechanics = dex.mechanics;
+  if (!mechanics) return [];
+  const filters: Filter[] = [];
+  const region = mechanics.region;
+  if (region)
+    filters.push({
+      id: 'native',
+      label: localized(`Nativos de ${regionLabel(region)}`, `${regionLabel(region)} natives`),
+      test: (p) => !!p.native,
+    });
+  if (dex.pickable.some((p) => p.regional))
+    filters.push({
+      id: 'regional',
+      label: localized('Formas regionais', 'Regional forms'),
+      test: (p) => !!p.regional,
+    });
+  for (const version of mechanics.versions ?? [])
+    filters.push({
+      id: `only-${version}`,
+      label: onlyInLabel(version),
+      test: (p) => p.only === version,
+    });
+  if (mechanics.gmax && Object.keys(mechanics.gmax).length)
+    filters.push({ id: 'gmax', label: 'Gigantamax', test: (p) => !!mechanics.gmax?.[p.id] });
+  if (mechanics.mega)
+    filters.push({ id: 'mega', label: localized('Megas', 'Megas'), test: (p) => !!p.mega });
+  // A filter that matches nobody here (or everybody) only gets in the way.
+  return filters.filter((f) => {
+    const n = dex.pokemon.filter(f.test).length;
+    return n > 0 && n < dex.pokemon.length;
+  });
+}
+
+/** Tags for a picker tile: the version it is exclusive to, its region, Gigantamax. */
+function pokemonTags(dex: TbDex, p: TbPokemon): string[] {
+  return [
+    p.only && onlyInLabel(p.only),
+    p.regional && regionLabel(p.regional),
+    dex.mechanics?.gmax?.[p.id] && 'G-Max',
+  ].filter(Boolean) as string[];
+}
+
 export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose }: Props) {
   const [query, setQuery] = useState('');
+  const filters = useMemo(() => gameFilters(dex), [dex]);
+  const [filterId, setFilterId] = useState('');
+  const filter = filters.find((f) => f.id === filterId);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const list = useMemo(() => {
@@ -30,7 +79,8 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
     // Megas are listed too: picking one means its base form holding the Mega Stone.
     return dex.pokemon
       .filter((p) => {
-        if (!q) return !p.mega || share(p) > 0;
+        if (filter && !filter.test(p)) return false;
+        if (!q) return !p.mega || share(p) > 0 || filter?.id === 'mega';
         const name = normalizeSearch(p.name);
         return (
           name.includes(q) ||
@@ -40,8 +90,8 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
         );
       })
       .sort((a, b) => share(b) - share(a) || a.dexId - b.dexId)
-      .slice(0, LIMIT);
-  }, [dex, usage, query]);
+      .slice(0, filter ? undefined : LIMIT);
+  }, [dex, usage, query, filter]);
 
   const isTaken = (p: TbPokemon) => taken.has(p.base ?? p.id);
 
@@ -99,6 +149,25 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
         />
         <SearchClear value={query} onClear={() => setQuery('')} inputRef={inputRef} />
       </div>
+      {filters.length > 0 && (
+        <div
+          className="tb-segmented tb-filters"
+          role="radiogroup"
+          aria-label={localized('Mostrar', 'Show')}
+        >
+          {[{ id: '', label: localized('Todos', 'All') }, ...filters].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="radio"
+              aria-checked={filterId === f.id}
+              onClick={() => setFilterId(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="tb-note">
         {usage && !query
           ? localized(
@@ -126,6 +195,15 @@ export function PokemonPicker({ dex, usage, suggestions, taken, onPick, onClose 
                   <TypeBadge key={t} type={t.toLowerCase()} />
                 ))}
               </span>
+              {pokemonTags(dex, p).length > 0 && (
+                <span className="tb-tags">
+                  {pokemonTags(dex, p).map((tag) => (
+                    <span key={tag} className="tb-tag">
+                      {tag}
+                    </span>
+                  ))}
+                </span>
+              )}
               <span
                 className="tb-picker-total"
                 title={localized('Total de atributos base', 'Base stat total')}

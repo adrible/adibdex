@@ -30,6 +30,7 @@ import {
   TEAM_SIZE,
   battleForm,
   memberFromPick,
+  teraType,
   type Team,
   type TeamMember,
   type TeamMode,
@@ -53,8 +54,9 @@ import {
 import { PokemonPicker } from '@/components/teambuilder/PokemonPicker';
 import { MemberEditor } from '@/components/teambuilder/MemberEditor';
 import { TeamAnalysis } from '@/components/teambuilder/TeamAnalysis';
+import { GameFeatures } from '@/components/teambuilder/GameFeatures';
 import { TypeBadge } from '@/components/TypeBadge';
-import { monthLabel } from '@/components/teambuilder/labels';
+import { monthLabel, onlyInLabel, typeLabel } from '@/components/teambuilder/labels';
 import './teambuilder.css';
 
 const START: Team = { mode: 'competitive', format: 'vgc', game: 'champions', members: [] };
@@ -373,6 +375,13 @@ export default function TeamBuilderPage() {
       <div className="tb-page">
         {toolbar}
 
+        {team.game !== ALL_GAMES && (
+          <GameFeatures
+            dex={dex}
+            title={competitive ? 'Pokémon Champions' : VERSION_GROUP_NAMES[team.game]}
+          />
+        )}
+
         {exporting && team.members.length > 0 && (
           <ShowdownExport dex={dex} team={team} onClose={() => setExporting(false)} />
         )}
@@ -420,6 +429,7 @@ export default function TeamBuilderPage() {
                     {member.item && dex.items[member.item] && (
                       <span className="tb-slot-item">{dex.items[member.item].name}</span>
                     )}
+                    <SlotTags dex={dex} member={member} />
                     <span className="tb-slot-moves">
                       {member.moves.length
                         ? member.moves.map((id) => dex.moves[id]?.name ?? id).join(' · ')
@@ -573,5 +583,25 @@ function ShowdownExport({ dex, team, onClose }: { dex: TbDex; team: Team; onClos
         </button>
       </div>
     </section>
+  );
+}
+
+/** The game's own marks on a member: Tera Type, Gigantamax, version exclusive. */
+function SlotTags({ dex, member }: { dex: TbDex; member: TeamMember }) {
+  const pokemon = dex.byId.get(member.species);
+  const tags = [
+    dex.mechanics?.tera && `Tera ${typeLabel(teraType(dex, member))}`,
+    member.gmax && dex.mechanics?.gmax?.[member.species] && 'Gigantamax',
+    pokemon?.only && onlyInLabel(pokemon.only),
+  ].filter(Boolean) as string[];
+  if (!tags.length) return null;
+  return (
+    <span className="tb-tags">
+      {tags.map((tag) => (
+        <span key={tag} className="tb-tag">
+          {tag}
+        </span>
+      ))}
+    </span>
   );
 }
