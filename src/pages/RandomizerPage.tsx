@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Dices, Eraser, Lock, LockOpen, Shuffle, Users } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { TypeBadge } from '@/components/TypeBadge';
 import { Ball } from '@/components/games/BallTeam';
 import { ActiveFilterChips, PokemonFilterButton } from '@/components/PokemonFilters';
@@ -152,7 +152,8 @@ export default function RandomizerPage() {
           {localized(
             'Sorteie um time de 6 Pokémon: sem critério nenhum ou com os mesmos filtros da Pokédex (tipo, região, jogo, estágio, lendários e mais). Sorteie o time inteiro ou um de cada vez, trocando as regras entre um e outro, e trave quem você quer manter.',
             'Draw a random team of 6 Pokémon: with no criteria at all or with the same filters as the Pokédex (type, region, game, stage, legendaries and more). Draw the whole team or one at a time, changing the rules in between, and lock the ones you want to keep.',
-          )}
+          )}{' '}
+          <GuideLink id="randomizer" />
         </p>
 
         <div className="rd-rules">

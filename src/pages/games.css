@@ -3156,3 +3156,39 @@ a.gm-hub-card:hover {
   background: var(--tb-key-on);
   color: white;
 }
+
+/* "O que cada condição pede": the six rules of the grid, below it. */
+.gm-cond-legend {
+  max-width: 640px;
+  margin: 14px auto 0;
+  padding: 8px 12px;
+  border: 2px dashed var(--tb-line);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.gm-cond-legend h3 {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.gm-cond-legend dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 14px;
+}
+.gm-cond-legend dt {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.gm-cond-legend dt small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.gm-cond-legend dd {
+  overflow-wrap: anywhere;
+}

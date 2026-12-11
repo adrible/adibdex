@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { TypeBadge } from '@/components/TypeBadge';
 import { BallTeam } from '@/components/games/BallTeam';
@@ -1118,7 +1118,8 @@ export default function CareerPage() {
               {localized(
                 `Escolha a região. Em ${TEAM_SIZE} rodadas aparecem 3 Pokémon aleatórios dela e você fica com um; depois o time encara os ginásios, a Elite Four e o campeão. Perdeu uma batalha, a jornada acaba.`,
                 `Pick a region. In ${TEAM_SIZE} rounds, 3 random Pokémon from it show up and you keep one; then the team faces the gyms, the Elite Four and the champion. Lose a battle and the journey ends.`,
-              )}
+              )}{' '}
+              <GuideLink id="mestre-pokemon" play />
             </p>
             <div className="tb-setting gm-mode">
               <span id="gm-mode">{localized('Modo', 'Mode')}</span>

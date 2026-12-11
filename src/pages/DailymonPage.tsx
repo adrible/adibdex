@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
-import { GameGuide } from '@/components/GameGuide';
+import { GameGuide, GuideLink } from '@/components/GameGuide';
 import { GameHeader } from '@/components/games/GameHeader';
 import { GuessInput } from '@/components/games/GuessInput';
 import { ScopeSelect } from '@/components/games/ScopeSelect';
@@ -122,7 +122,8 @@ export default function DailymonPage() {
           {localized(
             'Cada palpite vira pistas sobre o Pokémon secreto: tipos, região, estágio, como evoluiu, altura, peso e número na Pokédex. Qualquer Pokémon pode ser a resposta, inclusive formas regionais, Megas e Gigantamax. São 8 tentativas.',
             'Each guess turns into clues about the secret Pokémon: types, region, stage, how it evolved, height, weight and Pokédex number. Any Pokémon can be the answer, including regional forms, Megas and Gigantamax. 8 tries.',
-          )}
+          )}{' '}
+          <GuideLink id="dailymon" play />
         </p>
 
         {guessed.length > 0 && (
