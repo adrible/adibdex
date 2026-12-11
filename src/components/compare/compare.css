@@ -1,0 +1,409 @@
+/* Compare mode: pick up to four Pokémon in any catalog grid, then compare them in a sheet. */
+/* Grid while picking */
+.compare-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid hsl(0 73% 22%);
+  border-radius: 999px;
+  background: hsl(201 66% 92%);
+  color: white;
+  pointer-events: none;
+}
+.compare-check.is-selected {
+  background: hsl(0 79% 43%);
+}
+.compare-item.is-selected .catalog-pokemon-card {
+  outline: 3px solid hsl(0 79% 43%);
+  outline-offset: -3px;
+}
+.compare-item.is-blocked .catalog-pokemon-card {
+  cursor: not-allowed;
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+.compare-tray-spacer {
+  height: 190px;
+}
+@media (min-width: 640px) {
+  .compare-tray-spacer {
+    height: 120px;
+  }
+}
+
+/* Bottom tray, in the red of the Pokédex shell */
+.compare-tray {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  border-top: 3px solid hsl(0 72% 24%);
+  background: hsl(0 79% 43%);
+  box-shadow: 0 -4px 16px hsl(0 0% 0% / 0.25);
+  font-family: 'Chakra Petch', sans-serif;
+}
+.compare-tray-slots {
+  display: flex;
+  gap: 6px;
+}
+.compare-slot,
+.compare-open {
+  border: 2px solid hsl(0 73% 22%);
+  border-radius: 7px;
+  background: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
+  color: hsl(215 65% 13%);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.8),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+}
+.compare-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 76px;
+  min-height: 76px;
+  padding: 4px 4px 6px;
+}
+.compare-slot img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.compare-slot-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.compare-slot-x {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+}
+.compare-slot.is-empty {
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  opacity: 0.55;
+  border-style: dashed;
+  box-shadow: none;
+}
+.compare-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 16px;
+  font-weight: 800;
+  text-align: center;
+}
+.compare-open:not(:disabled):hover {
+  background: hsl(192 75% 92%);
+}
+.compare-close {
+  justify-self: center;
+}
+.compare-open:disabled {
+  opacity: 0.75;
+  box-shadow: none;
+}
+.compare-tray-full {
+  flex-basis: 100%;
+  order: -1;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .compare-slot {
+    width: 88px;
+  }
+}
+
+/* Sheet: same display palette as the filter sheet */
+.compare-sheet.pokedex-filters {
+  display: flex;
+  flex-direction: column;
+  /* iOS Safari: vh is the viewport without its toolbars, so the top (and the close button)
+     would hide behind the address bar. dvh is the part actually visible. */
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border-left: 0;
+  border-top: 5px solid hsl(0 79% 40%);
+  overflow: hidden;
+}
+.compare-sheet.pokedex-filters > .sheet-close-button {
+  position: absolute;
+  top: 10px;
+}
+.compare-sheet .pokedex-filter-header {
+  position: static;
+  flex: none;
+}
+.compare-body {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  padding: 14px 12px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.compare-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--compare-n, 2), minmax(0, 1fr));
+  gap: 8px;
+}
+.compare-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 2px solid hsl(0 73% 22%);
+  border-radius: 9px;
+  background: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
+  box-shadow:
+    inset 0 6px 0 hsl(var(--cx)),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+  color: hsl(215 65% 13%);
+  text-align: center;
+}
+.compare-head img {
+  width: 72px;
+  height: 72px;
+  margin-top: 4px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.compare-name {
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.compare-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.compare-types.is-start {
+  justify-content: flex-start;
+}
+.compare-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid hsl(215 30% 16%);
+  border-radius: 9px;
+  background: hsl(201 60% 88% / 0.55);
+  box-shadow: inset 0 2px 3px hsl(211 50% 20% / 0.15);
+}
+.compare-panel-title,
+.compare-card h4 {
+  margin-bottom: 6px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.compare-card h4 {
+  margin: 10px 0 4px;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.compare-stats {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .compare-stats {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .compare-head img {
+    width: 96px;
+    height: 96px;
+  }
+}
+.compare-radar {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+.compare-radar-grid {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.25);
+  stroke-width: 1;
+}
+.compare-radar-shape {
+  fill: hsl(var(--cx) / 0.16);
+  stroke: hsl(var(--cx));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.compare-radar-label {
+  font-size: 14px;
+  font-weight: 700;
+  fill: hsl(var(--foreground));
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.compare-table th,
+.compare-table td {
+  padding: 6px 2px;
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  text-align: center;
+}
+.compare-table tbody th {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: left;
+  color: hsl(var(--muted-foreground));
+  overflow-wrap: anywhere;
+}
+.compare-table td {
+  font-weight: 700;
+}
+.compare-best {
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(45 88% 70%);
+  color: hsl(33 80% 15%);
+  font-weight: 900;
+}
+.compare-total th,
+.compare-total td {
+  border-bottom: 0;
+  font-size: 1rem;
+}
+.compare-table-sprite {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-bottom: 4px solid hsl(var(--cx));
+}
+.compare-edges {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9375rem;
+}
+.compare-edges li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 10px 0 2px;
+  border-radius: 999px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.compare-chip img {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.compare-muted {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+.compare-note {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+.compare-details {
+  align-items: start;
+}
+.compare-card {
+  border-left: 6px solid hsl(var(--cx));
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.compare-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+}
+.compare-card dt {
+  color: hsl(var(--muted-foreground));
+}
+.compare-card dd {
+  font-weight: 700;
+}
+.compare-abilities {
+  text-transform: capitalize;
+}
+.compare-abilities em {
+  text-transform: none;
+  color: hsl(var(--muted-foreground));
+}
+.compare-weak {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.compare-weak b {
+  font-size: 11px;
+  color: hsl(0 74% 40%);
+}
+/* Phones: two cards per row, so four Pokémon still fit in two rows. */
+@media (max-width: 759px) {
+  .compare-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Night mode: only the screen darkens */
+.dark .compare-head {
+  border-color: hsl(205 30% 42%);
+  background: hsl(214 40% 18%);
+  color: hsl(198 75% 84%);
+}
+.dark .compare-panel {
+  border-color: hsl(205 30% 42%);
+  background: hsl(214 40% 16% / 0.75);
+}
+.dark .compare-weak b {
+  color: hsl(0 85% 66%);
+}
+.dark .compare-check {
+  background: hsl(214 40% 20%);
+}
+.dark .compare-check.is-selected {
+  background: hsl(0 79% 43%);
+}
