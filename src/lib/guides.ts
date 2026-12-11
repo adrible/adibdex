@@ -11,7 +11,10 @@ export type GuideId =
   | 'mestre-pokemon'
   | 'tic-poke-toe'
   | 'randomizer'
-  | 'teambuilder';
+  | 'teambuilder'
+  | 'extras'
+  | 'nuzlocke'
+  | 'captura';
 
 export interface GuideSection {
   heading: string;
@@ -36,6 +39,9 @@ export const GUIDE_PATHS: Record<GuideId, string> = {
   'tic-poke-toe': '/jogos/tic-poke-toe/',
   randomizer: '/jogos/randomizer/',
   teambuilder: '/teambuilder/',
+  extras: '/extras/',
+  nuzlocke: '/extras/nuzlocke/',
+  captura: '/extras/captura/',
 };
 
 const RARITY_PT =
@@ -582,6 +588,166 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
       ],
     },
   },
+  extras: {
+    pt: {
+      name: 'Extras: ferramentas para os jogos de Pokémon',
+      heading: 'Sobre os Extras',
+      sections: [
+        {
+          heading: 'Para quem está jogando agora',
+          paragraphs: [
+            'Os Extras são ferramentas para usar com o jogo aberto do lado: o Nuzlocke Tracker acompanha um desafio Nuzlocke rota por rota, e a Calculadora de Captura mostra qual Poké Ball tem mais chance de pegar o Pokémon que está na sua frente.',
+            'Os dois usam os mesmos dados da Pokédex (tipos, peso, Velocidade base, taxa de captura e onde cada Pokémon aparece em cada jogo) e funcionam sem conta nem login.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Extras: tools for the Pokémon games',
+      heading: 'About the Extras',
+      sections: [
+        {
+          heading: 'For when you are playing',
+          paragraphs: [
+            'The Extras are tools to use with the game open next to you: the Nuzlocke Tracker follows a Nuzlocke challenge route by route, and the Catch Rate Calculator shows which Poké Ball has the best chance of catching the Pokémon in front of you.',
+            'Both use the same data as the Pokédex (types, weight, base Speed, catch rate and where each Pokémon shows up in each game) and work with no account or login.',
+          ],
+        },
+      ],
+    },
+  },
+  nuzlocke: {
+    pt: {
+      name: 'Nuzlocke Tracker',
+      heading: 'Como usar o Nuzlocke Tracker',
+      sections: [
+        {
+          heading: 'As regras do Nuzlocke',
+          paragraphs: [
+            'O Nuzlocke é um desafio criado pelos fãs para deixar os jogos principais mais difíceis e mais pessoais. As duas regras básicas: você só pode capturar o primeiro Pokémon que encontrar em cada rota ou lugar, e o Pokémon que desmaiar conta como morto e vai para a Box para sempre (ou é solto). Muita gente também dá apelido a todos, para criar laço com o time.',
+            'Variações comuns: a cláusula de duplicatas (se o primeiro encontro for uma espécie que você já tem, vale o próximo), a cláusula de shiny (shiny sempre pode ser capturado) e jogar no modo de batalha Set, sem trocar de Pokémon depois de derrotar o do adversário.',
+          ],
+        },
+        {
+          heading: 'Registrando a sua run',
+          paragraphs: [
+            'Escolha o jogo, de Red/Blue a Scarlet/Violet, e adicione um encontro sempre que chegar num lugar novo, começando pelo inicial. A lista de lugares vem dos dados de encontros de cada jogo, com rotas em ordem numérica, e quando o lugar já tem encontro ele aparece marcado: na regra, vale só o primeiro. Lugares fora da lista (um presente, uma troca, um Pokémon fixo) entram em Outro lugar.',
+            'Em cada encontro, toque em Escolher Pokémon: aparecem primeiro os Pokémon que dá para encontrar naquele lugar e, se precisar, a busca acha qualquer outro. Quando ele evoluir, use Trocar (evoluiu). Marque a situação de cada um:',
+          ],
+          list: [
+            'Vivo: está no time.',
+            'Na Box: vivo, mas guardado no PC.',
+            'Derrotado: desmaiou e, pela regra, não volta a lutar.',
+            'Escapou: o encontro foi gasto e nenhum Pokémon foi capturado (fugiu ou foi derrotado sem querer).',
+          ],
+        },
+        {
+          heading: 'Salvo no link e direto para a Liga',
+          paragraphs: [
+            'A run inteira fica guardada no endereço da página e neste aparelho, como os times do Team Builder: copie o link para continuar no celular ou mostrar para os amigos. Nada vai para um servidor.',
+            'Os sobreviventes (Vivo e Na Box) aparecem em Poké Balls no topo. Escolha até 6 e toque em Montar time no Team Builder: o time abre no mesmo jogo, com natureza e golpes sugeridos, e lá dá para ver fraquezas, cobertura e a nota do time antes da Liga.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Nuzlocke Tracker',
+      heading: 'How to use the Nuzlocke Tracker',
+      sections: [
+        {
+          heading: 'The Nuzlocke rules',
+          paragraphs: [
+            'The Nuzlocke is a fan-made challenge that makes the main games harder and more personal. The two basic rules: you may only catch the first Pokémon you meet on each route or place, and a Pokémon that faints counts as dead and goes to the Box for good (or is released). Many players also nickname every Pokémon, to bond with the team.',
+            'Common variations: the dupes clause (if the first encounter is a species you already have, the next one counts), the shiny clause (shinies can always be caught) and playing on the Set battle style, without switching after knocking out the opponent’s Pokémon.',
+          ],
+        },
+        {
+          heading: 'Logging your run',
+          paragraphs: [
+            'Pick the game, from Red/Blue to Scarlet/Violet, and add an encounter whenever you reach a new place, starting with your starter. The list of places comes from each game’s encounter data, with routes in numeric order, and a place that already has an encounter is marked: by the rules, only the first counts. Places outside the list (a gift, a trade, a fixed Pokémon) go under Another place.',
+            'In each encounter, tap Choose Pokémon: the Pokémon you can meet in that place come first and, if needed, the search finds any other. When it evolves, use Change (evolved). Mark the status of each one:',
+          ],
+          list: [
+            'Alive: in the party.',
+            'In Box: alive, but stored in the PC.',
+            'Fainted: it fainted and, by the rules, never fights again.',
+            'Got away: the encounter was used up and no Pokémon was caught (it fled or was knocked out by accident).',
+          ],
+        },
+        {
+          heading: 'Saved in the link, straight to the League',
+          paragraphs: [
+            'The whole run is kept in the page address and on this device, like Team Builder teams: copy the link to continue on your phone or show your friends. Nothing goes to a server.',
+            'Survivors (Alive and In Box) show up in Poké Balls at the top. Pick up to 6 and tap Build the team in the Team Builder: the team opens in the same game with suggested natures and moves, where you can check weaknesses, coverage and the team score before the League.',
+          ],
+        },
+      ],
+    },
+  },
+  captura: {
+    pt: {
+      name: 'Calculadora de Captura de Pokémon',
+      heading: 'Como a chance de captura é calculada',
+      sections: [
+        {
+          heading: 'O que entra na conta',
+          paragraphs: [
+            'Todo Pokémon tem uma taxa de captura de 3 (lendários como Mewtwo) a 255 (Caterpie, Rattata). Em cima dela, o jogo considera quanto HP sobrou, o status, a Poké Ball e, nos jogos mais novos, o nível e outros detalhes. A calculadora usa a fórmula da geração do jogo escolhido e mostra a chance de cada arremesso, de 0% a 100%.',
+          ],
+          list: [
+            'HP: quanto menos HP, maior a chance. Com 1 HP a captura fica quase três vezes mais fácil do que com o HP cheio; False Swipe deixa o Pokémon com 1 HP sem derrotá-lo.',
+            'Status: dormindo ou congelado multiplica a chance por 2 (por 2,5 da 5ª geração em diante); paralisado, queimado ou envenenado, por 1,5. Na 1ª geração os status somam uma chance de captura direta, e na 2ª um bug faz paralisia, queimadura e veneno não ajudarem.',
+            'Nível: da 8ª geração em diante, Pokémon de nível baixo são mais fáceis (abaixo do nível 20 em Sword/Shield, do 13 em Scarlet/Violet), e Pokémon acima do que o seu time pode controlar ficam bem mais difíceis.',
+            'Captura crítica: da 5ª geração em diante, quanto mais espécies capturadas na Pokédex, maior a chance de uma captura crítica, que só precisa de um balanço da Poké Ball.',
+          ],
+        },
+        {
+          heading: 'Cada Poké Ball numa linha',
+          paragraphs: [
+            'A lista mostra só as bolas que dá para conseguir e usar contra Pokémon selvagens naquele jogo, da melhor para a pior, com o bônus de cada uma. Bolas com condição (Dusk Ball à noite, Net Ball contra Água e Inseto, Quick Ball no primeiro turno, Timer Ball nos turnos longos, Level Ball pelo nível do seu Pokémon) usam a situação marcada acima e mostram quando o bônus está valendo.',
+            'Em Gold, Silver e Crystal algumas bolas de Apricorn têm bugs famosos: a Moon Ball nunca dá bônus, a Love Ball funciona com o mesmo gênero em vez do oposto e a Fast Ball só ajuda contra Magnemite, Grimer e Tangela. A calculadora segue os jogos como eles são, com os bugs.',
+          ],
+        },
+        {
+          heading: 'Por que a chance é exata',
+          paragraphs: [
+            'Os números são os mesmos que o jogo sorteia: a fórmula de cada geração, com as mesmas etapas e arredondamentos. O HP máximo usa valores individuais médios, como num Pokémon selvagem que você acabou de encontrar; o HP restante muda a chance bem mais do que essa diferença.',
+          ],
+        },
+      ],
+    },
+    en: {
+      name: 'Pokémon Catch Rate Calculator',
+      heading: 'How the capture chance is worked out',
+      sections: [
+        {
+          heading: 'What goes into it',
+          paragraphs: [
+            'Every Pokémon has a catch rate from 3 (legendaries such as Mewtwo) to 255 (Caterpie, Rattata). On top of it, the game weighs remaining HP, status, the Poké Ball and, in newer games, the level and other details. The calculator uses the formula of the chosen game’s generation and shows the chance of each throw, from 0% to 100%.',
+          ],
+          list: [
+            'HP: the less HP, the better the chance. At 1 HP a capture is almost three times easier than at full HP; False Swipe leaves a Pokémon at 1 HP without knocking it out.',
+            'Status: asleep or frozen multiplies the chance by 2 (by 2.5 from generation 5 on); paralyzed, burned or poisoned, by 1.5. In generation 1 status adds a chance of an outright catch, and in generation 2 a bug makes paralysis, burns and poison not help.',
+            'Level: from generation 8 on, low-level Pokémon are easier (below level 20 in Sword/Shield, 13 in Scarlet/Violet), and Pokémon above what your team can control get much harder.',
+            'Critical capture: from generation 5 on, the more species caught in the Pokédex, the higher the chance of a critical capture, which needs only one shake of the ball.',
+          ],
+        },
+        {
+          heading: 'Every Poké Ball on its own row',
+          paragraphs: [
+            'The list only shows balls you can get and throw at wild Pokémon in that game, best to worst, with each one’s bonus. Balls with a condition (Dusk Ball at night, Net Ball against Water and Bug, Quick Ball on the first turn, Timer Ball in long battles, Level Ball by your Pokémon’s level) use the situation marked above and show when their bonus counts.',
+            'In Gold, Silver and Crystal some Apricorn balls have famous bugs: the Moon Ball never gives a bonus, the Love Ball works with the same gender instead of the opposite and the Fast Ball only helps against Magnemite, Grimer and Tangela. The calculator follows the games as they are, bugs included.',
+          ],
+        },
+        {
+          heading: 'Why the chance is exact',
+          paragraphs: [
+            'The numbers are the ones the game rolls: each generation’s formula, with the same steps and rounding. Max HP uses average individual values, like a wild Pokémon you have just met; the remaining HP moves the chance much more than that difference.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 const escapeHtml = (value: string) =>
@@ -614,6 +780,6 @@ export function renderGuideHtml(id: GuideId, description: string): string {
     .join(' · ');
   return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="/national/">Pokédex Nacional</a></nav>
     <article><h1>${escapeHtml(text.name)}</h1><p>${escapeHtml(description)}</p><h2>${escapeHtml(text.heading)}</h2>${sections}</article>
-    <nav aria-label="Jogos e Team Builder">${links}</nav>
+    <nav aria-label="Jogos, Team Builder e Extras">${links}</nav>
     <nav aria-label="Informações"><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav></main>`;
 }

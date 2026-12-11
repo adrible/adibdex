@@ -21,6 +21,9 @@ export const FUNCTION_PAGE_PATHS = [
   '/jogos/mestre-pokemon',
   '/jogos/tic-poke-toe',
   '/jogos/randomizer',
+  '/extras',
+  '/extras/nuzlocke',
+  '/extras/captura',
 ];
 const sitemapPaths = (routes) => [...routes.map(({ path }) => path), ...FUNCTION_PAGE_PATHS];
 const catalogPath = 'public/data/catalog.json';

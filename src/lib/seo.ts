@@ -181,6 +181,36 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
           'mestre-pokemon',
           'randomizer',
         ].includes(game));
+  } else if (path === '/extras' || path.startsWith('/extras/')) {
+    const tool = path.split('/')[2];
+    if (tool === 'nuzlocke') {
+      title = localized('Nuzlocke Tracker — AdibDex', 'Nuzlocke Tracker — AdibDex');
+      description = localized(
+        'Acompanhe seu desafio Nuzlocke de Kanto a Paldea: o encontro de cada rota, quem está vivo, na Box ou derrotado, e os sobreviventes direto no Team Builder. Salvo no link, sem login.',
+        'Track your Nuzlocke challenge from Kanto to Paldea: each route’s encounter, who is alive, in the Box or fainted, and the survivors straight into the Team Builder. Saved in the link, no login.',
+      );
+    } else if (tool === 'captura') {
+      title = localized(
+        'Calculadora de Captura de Pokémon — AdibDex',
+        'Pokémon Catch Rate Calculator — AdibDex',
+      );
+      description = localized(
+        'Chance exata de captura de cada Poké Ball em cada jogo de Pokémon, com a fórmula da geração: nível, HP restante, status, turno, noite, pesca e mais.',
+        'Exact capture chance of every Poké Ball in each Pokémon game, with that generation’s formula: level, remaining HP, status, turn, night, fishing and more.',
+      );
+    } else {
+      title = localized(
+        'Extras: Nuzlocke Tracker e Calculadora de Captura — AdibDex',
+        'Extras: Nuzlocke Tracker and Catch Rate Calculator — AdibDex',
+      );
+      description = localized(
+        'Ferramentas para os jogos de Pokémon: acompanhe um desafio Nuzlocke rota por rota e veja a chance de captura de cada Poké Ball.',
+        'Tools for the Pokémon games: track a Nuzlocke challenge route by route and see the capture chance of every Poké Ball.',
+      );
+    }
+    canonicalPath = tool ? `/extras/${tool}` : '/extras';
+    // A shared run is a copy of the tracker, not a page of its own.
+    indexable = !tool || (!path.split('/')[3] && ['nuzlocke', 'captura'].includes(tool));
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
     description = localized(

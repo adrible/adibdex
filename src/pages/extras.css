@@ -1,0 +1,543 @@
+/* Extras: Nuzlocke Tracker and Catch Rate Calculator. Built on the Team Builder and Games styles
+   (tb-*, gm-*); every text wraps inside its own box, on phones too. */
+
+/* ---------- Nuzlocke Tracker ---------- */
+.nz-page {
+  --nz-alive: 145 55% 32%;
+  --nz-box: 210 65% 38%;
+  --nz-dead: 352 70% 40%;
+  --nz-missed: 220 8% 42%;
+}
+.dark .nz-page {
+  --nz-alive: 145 55% 62%;
+  --nz-box: 210 80% 70%;
+  --nz-dead: 352 85% 70%;
+  --nz-missed: 220 10% 68%;
+}
+.nz-settings {
+  margin-bottom: 12px;
+}
+.nz-tally {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.nz-tally li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 2px solid var(--tb-line);
+  border-top: 5px solid hsl(var(--nz-color));
+  border-radius: 3px;
+  text-align: center;
+}
+.nz-tally strong {
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.nz-tally span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nz-status-alive {
+  --nz-color: var(--nz-alive);
+}
+.nz-status-box {
+  --nz-color: var(--nz-box);
+}
+.nz-status-dead {
+  --nz-color: var(--nz-dead);
+}
+.nz-status-missed {
+  --nz-color: var(--nz-missed);
+}
+
+.nz-survivors,
+.nz-add {
+  margin-bottom: 14px;
+}
+.nz-survivors .tb-panel-head {
+  flex-wrap: wrap;
+}
+.nz-survivor-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.nz-survivor {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  color: inherit;
+}
+.nz-survivor.is-chosen {
+  border-color: hsl(var(--home-line) / 0.85);
+  background: var(--tb-fill);
+}
+.nz-survivor:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.nz-survivor .gm-ball-slot {
+  max-width: 84px;
+}
+.nz-survivor-name {
+  max-width: 100%;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.nz-survivor-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.nz-survivor-status svg {
+  width: 13px;
+  height: 13px;
+}
+
+.nz-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+.nz-add-row .tb-setting {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.nz-add-row .tb-setting select {
+  min-width: 0;
+}
+.nz-page input[type='text'] {
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 2px solid var(--tb-line);
+  border-radius: 3px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 0.92rem;
+}
+.nz-page input[type='text']:disabled {
+  opacity: 0.55;
+}
+.nz-empty {
+  text-align: center;
+}
+
+.nz-entries {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.nz-entry {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--tb-line);
+  border-left: 6px solid hsl(var(--nz-color));
+  border-radius: 3px;
+}
+.nz-entry.nz-status-dead .nz-mon img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.nz-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.nz-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.nz-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: hsl(var(--nz-color));
+  color: #fff;
+  font-size: 0.75rem;
+}
+.dark .nz-number {
+  color: hsl(var(--background));
+}
+.nz-entry-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+.nz-mon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nz-mon img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  margin: -8px -4px;
+  image-rendering: pixelated;
+}
+.nz-mon-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.nz-mon-text strong {
+  overflow-wrap: anywhere;
+}
+.nz-mon-text small {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.nz-mon-text .tb-types {
+  justify-content: flex-start;
+}
+.nz-mon-empty {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.nz-entry-controls {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.nz-statuses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nz-statuses button {
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.nz-statuses button + button {
+  border-left: 2px solid hsl(var(--home-line) / 0.85);
+}
+.nz-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nz-nickname {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.nz-entry-actions .tb-button {
+  flex: 1 1 auto;
+}
+.nz-picker {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--tb-line);
+}
+.nz-picker .tb-note {
+  margin: 0;
+}
+.nz-met {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+.nz-met button {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 4px 6px;
+  border: 1px solid var(--tb-line);
+  border-radius: 3px;
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.nz-met button:hover,
+.nz-met button:focus-visible {
+  background: var(--tb-fill-strong);
+}
+.nz-met img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.nz-met span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .nz-entry-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-tally {
+    gap: 6px;
+  }
+  .nz-tally span {
+    font-size: 0.72rem;
+  }
+  .nz-statuses button {
+    font-size: 0.75rem;
+    padding: 4px 2px;
+  }
+}
+
+/* ---------- Catch Rate Calculator ---------- */
+.cr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cr-inputs {
+  display: grid;
+  gap: 12px;
+}
+.cr-fields {
+  margin-bottom: 0;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.cr-fields label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cr-page input[type='number'] {
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 2px solid var(--tb-line);
+  border-radius: 3px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 0.92rem;
+}
+.cr-target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cr-target img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  margin: -12px -8px;
+  image-rendering: pixelated;
+}
+.cr-target-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cr-target-text strong {
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.cr-target-text .tb-types {
+  justify-content: flex-start;
+}
+.cr-target-text small {
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+.cr-hp {
+  display: grid;
+  gap: 6px;
+}
+.cr-hp label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.cr-hp-bar {
+  height: 10px;
+  border: 2px solid hsl(var(--home-line) / 0.85);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--tb-fill);
+}
+.cr-hp-bar span {
+  display: block;
+  height: 100%;
+  transition: width 120ms ease;
+}
+.cr-hp-high span {
+  background: hsl(140 65% 42%);
+}
+.cr-hp-mid span {
+  background: hsl(45 95% 48%);
+}
+.cr-hp-low span {
+  background: hsl(0 80% 52%);
+}
+.cr-hp input[type='range'] {
+  width: 100%;
+  accent-color: hsl(var(--home-line));
+}
+.cr-hp-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cr-hp-quick .tb-button {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+}
+.cr-hp .tb-note {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.cr-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px 12px;
+}
+.cr-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.cr-toggle input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: hsl(var(--home-line));
+}
+.cr-toggle span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cr-balls {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cr-balls li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(92px, 0.55fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--tb-line);
+  border-radius: 3px;
+}
+.cr-balls li.is-active {
+  border-width: 2px;
+  border-color: hsl(var(--home-line) / 0.85);
+  background: var(--tb-fill);
+}
+.cr-balls img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.cr-ball-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cr-ball-text strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.cr-ball-text small {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.cr-ball-text small svg {
+  display: inline;
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+.cr-ball-chance {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 0;
+  text-align: right;
+}
+.cr-ball-chance strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.cr-ball-chance small {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.cr-ball-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--tb-fill-strong);
+}
+.cr-ball-bar span {
+  display: block;
+  height: 100%;
+  background: hsl(var(--home-line));
+}
+
+@media (max-width: 860px) {
+  .cr-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .cr-balls li {
+    grid-template-columns: 28px minmax(0, 1fr) minmax(78px, auto);
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  .cr-balls img {
+    width: 28px;
+    height: 28px;
+  }
+}

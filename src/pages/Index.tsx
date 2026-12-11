@@ -85,6 +85,10 @@ const RANDOMIZER_SPRITES = [143, 130, 94].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
+const EXTRAS_SPRITES = [1, 150, 249].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms/',
@@ -164,6 +168,23 @@ export default function Index() {
               {localized(
                 'Sorteie um time de 6 · com ou sem filtros da Pokédex',
                 'Draw a random team of 6 · with or without Pokédex filters',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
+        <Link to="/extras/" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {EXTRAS_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>Extras</strong>
+            <small>
+              {localized(
+                'Nuzlocke Tracker e Calculadora de Captura',
+                'Nuzlocke Tracker and Catch Rate Calculator',
               )}
             </small>
           </span>

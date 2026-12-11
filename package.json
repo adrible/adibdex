@@ -20,6 +20,7 @@
     "format:check": "prettier --check src scripts functions workers e2e '*.{ts,js,json,html}' README.md docs .github",
     "data:update": "node scripts/generate-catalog.mjs --latest",
     "data:teambuilder": "node scripts/generate-teambuilder-data.mjs",
+    "data:extras": "node scripts/generate-extras-data.mjs",
     "seo:generate": "node scripts/generate-sitemap.mjs",
     "seo:audit": "node --use-env-proxy scripts/audit-sitemap.mjs",
     "preview:image": "node scripts/generate-link-preview.mjs"

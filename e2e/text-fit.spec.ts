@@ -81,7 +81,19 @@ async function report(page: Page) {
   });
 }
 
-const routes = ['/', '/jogos', '/jogos/sudomon', '/jogos/tic-poke-toe', '/jogos/mestre-pokemon'];
+// A Nuzlocke run with every status, a nickname and a long place name.
+const NUZLOCKE_RUN =
+  'tbjF-c3dvcmQtc2hpZWxkfipzdGFydGVyLDgxMyxhLFB5cm9-Um91dGUgMSw4MTksYixFc3F1aWxvfk1vdG9zdG9rZSBSaXZlcmJhbmssMTAxNzQsZCx-R2FsYXIgTWluZSBOby4gMiwwLG0sfk1heCBEZW5zIGluIHRoZSBHYWxhciBXaWxkIEFyZWEsMCxhLA';
+const routes = [
+  '/',
+  '/jogos',
+  '/jogos/sudomon',
+  '/jogos/tic-poke-toe',
+  '/jogos/mestre-pokemon',
+  '/extras',
+  '/extras/captura',
+  `/extras/nuzlocke/${NUZLOCKE_RUN}`,
+];
 const days = [10, 11, 12, 13, 14].map((d) => new Date(Date.UTC(2026, 11, d, 15)));
 
 for (const locale of ['pt-BR', 'en-US']) {

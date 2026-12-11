@@ -2,4 +2,6 @@
 /jogos/* /index.html 200
 /teambuilder /index.html 200
 /teambuilder/* /index.html 200
+/extras /index.html 200
+/extras/* /index.html 200
 /* /index.html 404

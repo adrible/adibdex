@@ -24,6 +24,9 @@ const PokrillionPage = lazy(() => import('./pages/PokrillionPage'));
 const VelhaPage = lazy(() => import('./pages/VelhaPage'));
 const CareerPage = lazy(() => import('./pages/CareerPage'));
 const RandomizerPage = lazy(() => import('./pages/RandomizerPage'));
+const ExtrasPage = lazy(() => import('./pages/ExtrasPage'));
+const NuzlockePage = lazy(() => import('./pages/NuzlockePage'));
+const CatchRatePage = lazy(() => import('./pages/CatchRatePage'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -76,6 +79,9 @@ const App = () => (
               <Route path="/jogos/mestre-pokemon/monte-prateado" element={<MtSilverPage />} />
               <Route path="/jogos/mestre-pokemon/monte-prateado/arceus" element={<ArceusPage />} />
               <Route path="/jogos/randomizer" element={<RandomizerPage />} />
+              <Route path="/extras" element={<ExtrasPage />} />
+              <Route path="/extras/nuzlocke/:code?" element={<NuzlockePage />} />
+              <Route path="/extras/captura" element={<CatchRatePage />} />
               <Route path="/sobre" element={<InfoPage key="sobre" page="sobre" />} />
               <Route
                 path="/privacidade"
