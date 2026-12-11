@@ -11,7 +11,32 @@ export const STAT_LABELS: Record<StatKey, string> = {
   spe: localized('Vel', 'Spe'),
 };
 
-export const typeLabel = (type: string) => TYPE_TRANSLATIONS[type.toLowerCase()] ?? type;
+export const typeLabel = (type: string) =>
+  type === 'Stellar'
+    ? localized('Estelar', 'Stellar')
+    : (TYPE_TRANSLATIONS[type.toLowerCase()] ?? type);
+
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** "alola" → "Alola". */
+export const regionLabel = (region: string) => capitalize(region);
+
+/** "Forma de Alola" / "Alolan form". */
+export function regionalFormLabel(region: string) {
+  const english: Record<string, string> = {
+    alola: 'Alolan',
+    galar: 'Galarian',
+    hisui: 'Hisuian',
+    paldea: 'Paldean',
+  };
+  return localized(
+    `Forma de ${regionLabel(region)}`,
+    `${english[region] ?? regionLabel(region)} form`,
+  );
+}
+
+/** "Só em Sword" / "Sword only". */
+export const onlyInLabel = (version: string) => localized(`Só em ${version}`, `${version} only`);
 
 export const pick = (text: [string, string]) => localized(text[0], text[1]);
 

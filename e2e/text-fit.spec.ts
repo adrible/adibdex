@@ -109,6 +109,30 @@ for (const locale of ['pt-BR', 'en-US']) {
         }
       });
 
+      test('Team Builder game mechanics and exclusives', async ({ page }) => {
+        test.setTimeout(60000);
+        await page.goto('/teambuilder');
+        await page.getByRole('radio', { name: 'Casual' }).click();
+        for (const [game, pick] of [
+          ['sun-moon', 'decidueye'],
+          ['sword-shield', 'charizard'],
+          ['scarlet-violet', 'tauros'],
+          ['lets-go-pikachu-lets-go-eevee', 'vulpix'],
+        ]) {
+          await page.getByRole('combobox', { name: /^(Jogo|Game)$/ }).selectOption(game);
+          await expect(page.locator('.tb-game')).toBeVisible();
+          // A filter of exclusives and the tagged tiles.
+          await page.locator('.tb-filters button').nth(1).click();
+          expect(await report(page), `${game} picker`).toEqual([]);
+          await page.locator('.tb-filters button').first().click();
+          await page.getByRole('searchbox').fill(pick);
+          await page.locator('.tb-picker-grid button').first().click();
+          await expect(page.locator('.tb-editor')).toBeVisible();
+          expect(await report(page), `${game} editor`).toEqual([]);
+          await page.getByRole('button', { name: /^(Recomeçar|Start over)$/ }).click();
+        }
+      });
+
       test('Dailymon clue tiles', async ({ page }) => {
         await page.goto('/jogos/dailymon');
         const input = page.getByRole('searchbox').first();

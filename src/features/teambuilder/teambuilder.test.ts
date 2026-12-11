@@ -23,7 +23,11 @@ import {
 import {
   battleForm,
   calcStats,
+  gmaxOf,
+  maxMoveOf,
   megasOf,
+  zCrystalsFor,
+  zMovesOf,
   memberFromPick,
   newMember,
   setSp,
@@ -533,6 +537,82 @@ describe('casual mode', () => {
     expect(megasOf(sv, 'charizard')).toEqual([]);
     expect(megasOf(rb, 'charizard')).toEqual([]);
     expect(stoneFor('pikachu-mega', ['charizarditex'])).toBeUndefined();
+  });
+
+  it('marks version exclusives, regional forms and natives of the game', () => {
+    expect(rb.mechanics?.versions).toEqual(['Red', 'Blue']);
+    expect(rb.byId.get('vileplume')!.only).toBe('Red');
+    expect(rb.byId.get('vulpix')!.only).toBe('Blue');
+    expect(rb.byId.get('pikachu')!.only).toBeUndefined();
+    expect(rb.byId.get('pikachu')!.native).toBe(true);
+    const sm = casualDex(catalog, casual, 'sun-moon');
+    expect(sm.byId.get('vulpixalola')).toMatchObject({ only: 'Sun', regional: 'alola' });
+    expect(sm.byId.get('sandshrewalola')).toMatchObject({ only: 'Moon', native: true });
+    expect(sv.byId.get('taurospaldeablazebreed')!.only).toBe('Scarlet');
+    expect(sv.byId.get('dragapult')!.only).toBe('Violet');
+    expect(sv.byId.get('garchomp')!.only).toBeUndefined();
+    // Games without versions or their data have no exclusives.
+    expect(casualDex(catalog, casual, 'legends-arceus').mechanics?.versions).toBeUndefined();
+  });
+
+  it('turns on each game’s battle mechanic: Z-Moves, Dynamax and Tera', () => {
+    expect(sv.mechanics).toMatchObject({ tera: true, region: 'paldea' });
+    expect(sv.mechanics?.zMoves).toBeUndefined();
+    expect(rb.mechanics?.tera).toBeUndefined();
+
+    const sm = casualDex(catalog, casual, 'sun-moon');
+    const decidueye = {
+      ...newMember(sm.byId.get('decidueye')!),
+      item: 'decidiumz',
+      moves: ['spiritshackle', 'leafblade'],
+    };
+    expect(zCrystalsFor(sm, 'decidueye')).toContain('decidiumz');
+    expect(zCrystalsFor(sm, 'gengar')).not.toContain('decidiumz');
+    // Ultra Sun/Ultra Moon crystals are not in the first games.
+    expect(zCrystalsFor(sm, 'lycanroc')).not.toContain('lycaniumz');
+    expect(zMovesOf(sm, decidueye)).toEqual([['spiritshackle', 'Sinister Arrow Raid']]);
+    expect(zMovesOf(sm, { ...decidueye, item: 'grassiumz' })).toEqual([
+      ['leafblade', 'Bloom Doom'],
+    ]);
+
+    const swsh = casualDex(catalog, casual, 'sword-shield');
+    const charizard = {
+      ...newMember(swsh.byId.get('charizard')!),
+      moves: ['flamethrower', 'airslash', 'roost'],
+    };
+    expect(gmaxOf(swsh, 'charizard')?.move).toBe('G-Max Wildfire');
+    expect(maxMoveOf(swsh, charizard, 'flamethrower')).toBe('Max Flare');
+    expect(maxMoveOf(swsh, { ...charizard, gmax: true }, 'flamethrower')).toBe('G-Max Wildfire');
+    expect(maxMoveOf(swsh, charizard, 'roost')).toBe('Max Guard');
+    expect(maxMoveOf(sv, charizard, 'flamethrower')).toBeUndefined();
+  });
+
+  it('keeps the Tera Type and Gigantamax in the link and the Showdown text', () => {
+    const team: Team = {
+      mode: 'casual',
+      format: 'vgc',
+      game: 'scarlet-violet',
+      members: [{ ...newMember(sv.byId.get('garchomp')!), tera: 'Steel', shiny: true }],
+    };
+    expect(teamToText(team)).toMatch(/,s,steel$/);
+    expect(textToTeam(teamToText(team), sv)).toEqual(team);
+    expect(teamToShowdown(sv, team)).toContain('Tera Type: Steel');
+    // Without a choice, its first type.
+    const plain = { ...team, members: [{ ...team.members[0], tera: undefined, shiny: undefined }] };
+    expect(teamToShowdown(sv, plain)).toContain('Tera Type: Dragon');
+
+    const swsh = casualDex(catalog, casual, 'sword-shield');
+    const gmax: Team = {
+      ...team,
+      game: 'sword-shield',
+      members: [{ ...newMember(swsh.byId.get('charizard')!), gmax: true }],
+    };
+    expect(textToTeam(teamToText(gmax), swsh)).toEqual(gmax);
+    expect(teamToShowdown(swsh, gmax)).toContain('Gigantamax: Yes');
+    expect(teamToShowdown(swsh, gmax)).not.toContain('Tera Type');
+    // Moving the team to a game without these drops them.
+    const moved = moveTeam(gmax, { mode: 'casual', format: 'vgc', game: 'scarlet-violet' }, sv);
+    expect(moved.members[0].gmax).toBeUndefined();
   });
 
   it('draws four different moves it can learn in the game', () => {

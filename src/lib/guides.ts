@@ -509,6 +509,13 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           ],
         },
         {
+          heading: 'Mecânicas e exclusivos de cada jogo',
+          paragraphs: [
+            'Com um jogo escolhido, o quadro "Neste jogo" mostra o que ele tem de próprio. Em Sun/Moon, os Cristais Z ficam num grupo à parte no campo Item, e cada golpe mostra o Movimento Z em que se transforma. Em Sword/Shield, cada golpe mostra o Max Move do Dynamax, e quem tem forma Gigantamax ganha um botão para ela, com o G-Max Move. Em Scarlet/Violet, cada membro tem seu Tipo Tera.',
+            'Na escolha de Pokémon, filtros mostram só os nativos da região, as formas regionais e os exclusivos de cada versão (como "Só em Sword"), que também ganham uma etiqueta. Os exclusivos saem dos encontros de cada versão na PokeAPI; em Brilliant Diamond/Shining Pearl e Scarlet/Violet, das listas oficiais.',
+          ],
+        },
+        {
           heading: 'Sugestões e estatísticas de uso',
           paragraphs: [
             'O Team Builder sugere parceiros que cobrem as fraquezas do time e, no competitivo, golpes, itens, naturezas e distribuições de Stat Points mais usados, a partir de estatísticas agregadas de uso de partidas ranqueadas. As regras e a legalidade de cada Pokémon seguem o Pokémon Showdown.',
@@ -550,6 +557,13 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
           heading: 'Megas and shiny',
           paragraphs: [
             'Pokémon with a Mega Evolution get a Form field: pick the Mega and it holds the right Mega Stone, with the item locked (to change the item, go back to the regular form). Types, stats and the analysis follow the Mega. The Shiny button swaps the sprite for the shiny one; it is looks only, and it is saved in the link.',
+          ],
+        },
+        {
+          heading: 'Each game’s mechanics and exclusives',
+          paragraphs: [
+            'With a game chosen, the "In this game" panel shows what is unique to it. In Sun/Moon, Z-Crystals sit in their own group in the Item field, and each move shows the Z-Move it turns into. In Sword/Shield, each move shows its Dynamax Max Move, and Pokémon with a Gigantamax form get a button for it, with its G-Max Move. In Scarlet/Violet, each member has its Tera Type.',
+            'When choosing a Pokémon, filters show only the region’s natives, the regional forms and each version’s exclusives (such as "Sword only"), which also get a tag. Exclusives come from each version’s encounters in PokeAPI; for Brilliant Diamond/Shining Pearl and Scarlet/Violet, from the official lists.',
           ],
         },
         {
