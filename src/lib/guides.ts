@@ -536,7 +536,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Dois modos',
           paragraphs: [
-            'No modo casual, monte um time para qualquer jogo da série: escolha o jogo e só aparecem os Pokémon e os golpes disponíveis nele. No modo competitivo, o time segue as regras do Pokémon Champions, em VGC (duplas) ou BSS (simples), no nível 50.',
+            'No modo casual, monte um time para qualquer jogo da série: escolha o jogo e só aparecem os Pokémon e os golpes disponíveis nele. Os mods de Minecraft Cobblemon e Pixelmon também estão na lista, e o botão Exportar leva o time para dentro do mod. No modo competitivo, o time segue as regras do Pokémon Champions, em VGC (duplas) ou BSS (simples), no nível 50.',
           ],
         },
         {
@@ -588,7 +588,7 @@ export const GUIDES: Record<GuideId, { pt: GuideText; en: GuideText }> = {
         {
           heading: 'Two modes',
           paragraphs: [
-            'In casual mode, build a team for any game in the series: pick the game and only the Pokémon and moves available in it show up. In competitive mode, the team follows Pokémon Champions rules, in VGC (doubles) or BSS (singles), at level 50.',
+            'In casual mode, build a team for any game in the series: pick the game and only the Pokémon and moves available in it show up. The Minecraft mods Cobblemon and Pixelmon are on the list too, and the Export button takes the team into the mod. In competitive mode, the team follows Pokémon Champions rules, in VGC (doubles) or BSS (singles), at level 50.',
           ],
         },
         {

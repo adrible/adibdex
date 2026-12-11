@@ -223,3 +223,39 @@ test('shows the game’s mechanics and exclusives: Z-Moves, Dynamax, Tera', asyn
     quality: 55,
   });
 });
+
+test('takes a team to the Minecraft mods: Cobblemon commands and Pixelmon', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/teambuilder');
+  await page.getByRole('radio', { name: 'Casual' }).click();
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('cobblemon');
+  const panel = page.getByRole('region', { name: /Neste jogo: Cobblemon/ });
+  await expect(panel).toContainText('Pokémon no Cobblemon');
+  await expect(panel).toContainText(/\d+ de 1025 Pokémon/);
+  await expect(panel).toContainText('Levar ao Minecraft');
+  await expect(panel).not.toContainText('Mega Evolução Um Pokémon');
+
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('vulpix');
+  await page.locator('.tb-picker-grid button', { hasText: 'Vulpix Alola' }).first().click();
+  await page.getByLabel('Golpe 1').selectOption('powdersnow');
+  await page.getByRole('button', { name: 'Exportar para o Cobblemon' }).click();
+  const commands = page.getByLabel('Comandos do Cobblemon');
+  await expect(commands).toHaveValue(/^\/pokegive vulpix alolan level=50 .*moves=powdersnow/);
+  await page.screenshot({
+    path: info.outputPath('teambuilder-cobblemon.jpg'),
+    fullPage: true,
+    type: 'jpeg',
+    quality: 55,
+  });
+
+  // Pixelmon has every mechanic and takes the Showdown text.
+  await page.getByRole('combobox', { name: 'Jogo' }).selectOption('pixelmon');
+  const pixelmon = page.getByRole('region', { name: /Neste jogo: Pixelmon/ });
+  await expect(pixelmon).toContainText('Todos os 1025 Pokémon');
+  await expect(pixelmon).toContainText('Terastalização');
+  // The export panel stays open and turns into the Showdown text.
+  await expect(page.getByRole('button', { name: 'Exportar para o Pixelmon' })).toBeVisible();
+  await expect(page.getByLabel('Time no formato do Showdown')).toHaveValue(/^Vulpix-Alola/);
+});
