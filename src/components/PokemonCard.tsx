@@ -14,6 +14,8 @@ interface Props {
   search?: string;
   game?: string;
   originPath?: string;
+  /** Compare mode with four already picked: this card can't be added. */
+  ariaDisabled?: boolean;
   listContext?: {
     ids: number[];
     currentIndex: number;
@@ -27,6 +29,7 @@ export const PokemonCard = React.memo(function PokemonCard({
   search = '',
   game = '',
   originPath,
+  ariaDisabled,
   listContext,
 }: Props) {
   const matchingMoves = useMemo(
@@ -52,6 +55,7 @@ export const PokemonCard = React.memo(function PokemonCard({
             }
           : undefined
       }
+      aria-disabled={ariaDisabled || undefined}
       className="catalog-pokemon-card group bg-card border border-border transition-colors hover:border-primary/40"
     >
       <div className="relative flex items-center justify-center h-36 w-full mb-3">

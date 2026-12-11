@@ -133,6 +133,16 @@ for (const locale of ['pt-BR', 'en-US']) {
         }
       });
 
+      test('Compare tray and sheet', async ({ page }) => {
+        await page.goto('/national');
+        await page.getByRole('button', { name: /^(Comparar|Compare)$/ }).click();
+        for (const id of [6, 9, 3, 25]) await page.locator(`a[href="/pokemon/${id}/"]`).click();
+        expect(await report(page), 'tray').toEqual([]);
+        await page.locator('.compare-open').click();
+        await expect(page.locator('.compare-radar')).toBeVisible();
+        expect(await report(page), 'sheet').toEqual([]);
+      });
+
       test('Dailymon clue tiles', async ({ page }) => {
         await page.goto('/jogos/dailymon');
         const input = page.getByRole('searchbox').first();
