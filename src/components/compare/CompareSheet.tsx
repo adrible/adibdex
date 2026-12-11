@@ -1,6 +1,7 @@
 import { Scale } from 'lucide-react';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -260,6 +261,9 @@ function CompareBody({ picked, isShiny }: { picked: ComparedPokemon[]; isShiny: 
           </section>
         ))}
       </div>
+      <SheetClose className="compare-open compare-close">
+        {localized('Fechar comparação', 'Close comparison')}
+      </SheetClose>
     </div>
   );
 }

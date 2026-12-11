@@ -118,6 +118,9 @@
 .compare-open:not(:disabled):hover {
   background: hsl(192 75% 92%);
 }
+.compare-close {
+  justify-self: center;
+}
 .compare-open:disabled {
   opacity: 0.75;
   box-shadow: none;
@@ -140,7 +143,10 @@
 .compare-sheet.pokedex-filters {
   display: flex;
   flex-direction: column;
+  /* iOS Safari: vh is the viewport without its toolbars, so the top (and the close button)
+     would hide behind the address bar. dvh is the part actually visible. */
   max-height: 92vh;
+  max-height: calc(100dvh - 24px);
   padding: 0;
   border-left: 0;
   border-top: 5px solid hsl(0 79% 40%);

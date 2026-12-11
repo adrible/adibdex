@@ -22,8 +22,11 @@ test('compare mode picks up to 4 Pokémon, blocks the fifth and compares them', 
   await expect(sheet.locator('.compare-total')).toContainText('534');
   await expect(sheet.locator('.compare-edges li').first()).toContainText('×2');
 
+  // The sheet closes from its last button too (the X can hide behind phone toolbars).
+  await sheet.getByRole('button', { name: /^(Fechar comparação|Close comparison)$/ }).click();
+  await expect(sheet).toBeHidden();
+
   // Freeing a slot allows a new pick.
-  await page.keyboard.press('Escape');
   await tray.getByRole('button', { name: /Pikachu/ }).click();
   await expect(fifth).not.toHaveAttribute('aria-disabled', 'true');
   await fifth.click();
