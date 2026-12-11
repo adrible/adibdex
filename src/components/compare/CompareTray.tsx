@@ -45,7 +45,7 @@ export function CompareTray({
             <button
               key={p.id}
               type="button"
-              className={`compare-slot compare-c${i}`}
+              className="compare-slot"
               onClick={() => onRemove(p.id)}
               aria-label={localized(
                 `Tirar ${name} da comparação`,

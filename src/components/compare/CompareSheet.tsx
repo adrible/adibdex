@@ -6,8 +6,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import type { CSSProperties } from 'react';
 import { TypeBadge } from '@/components/TypeBadge';
+import { typeChipClasses } from '@/lib/type-chip';
+import { useGamesData } from '@/features/games/data';
+import { useTheme } from '@/hooks/use-theme';
 import {
+  pokedexShades,
   STAT_KEYS,
   statTotal,
   typeEdges,
@@ -30,10 +35,11 @@ const STAT_NAMES: Record<StatKey, string> = {
   speed: 'speed',
 };
 const statLabel = (k: StatKey) => STAT_TRANSLATIONS[STAT_NAMES[k]] ?? k;
+const ink = (shade: string) => ({ ['--cx' as string]: shade }) as CSSProperties;
 /** Clockwise from the top, as in the games' summary screens. */
 const RADAR_ORDER: StatKey[] = ['hp', 'attack', 'defense', 'speed', 'spDef', 'spAtk'];
 
-function StatRadar({ picked }: { picked: ComparedPokemon[] }) {
+function StatRadar({ picked, shades }: { picked: ComparedPokemon[]; shades: string[] }) {
   const R = 100;
   const top = Math.max(...picked.flatMap((p) => STAT_KEYS.map((k) => p.stats[k])));
   // Same scale for everyone, so the shapes compare fairly; never smaller than 150.
@@ -64,7 +70,8 @@ function StatRadar({ picked }: { picked: ComparedPokemon[] }) {
       {picked.map((p, n) => (
         <polygon
           key={p.id}
-          className={`compare-radar-shape compare-c${n}`}
+          className="compare-radar-shape"
+          style={ink(shades[n])}
           points={polygon((i) => (R * p.stats[RADAR_ORDER[i]]) / scale)}
         />
       ))}
@@ -87,7 +94,15 @@ function StatRadar({ picked }: { picked: ComparedPokemon[] }) {
   );
 }
 
-function StatTable({ picked }: { picked: ComparedPokemon[] }) {
+function StatTable({
+  picked,
+  shades,
+  isShiny,
+}: {
+  picked: ComparedPokemon[];
+  shades: string[];
+  isShiny: boolean;
+}) {
   const rows: { key: string; label: string; values: number[]; total?: boolean }[] = [
     ...STAT_KEYS.map((k) => ({
       key: k,
@@ -110,8 +125,13 @@ function StatTable({ picked }: { picked: ComparedPokemon[] }) {
           </th>
           {picked.map((p, n) => (
             <th key={p.id} scope="col">
-              <span className={`compare-dot compare-c${n}`} aria-hidden="true" />
-              <span className="sr-only">{pokemonName(p.name)}</span>
+              <img
+                className="compare-table-sprite"
+                style={ink(shades[n])}
+                src={isShiny ? p.spriteShiny : p.sprite}
+                alt={pokemonName(p.name)}
+                title={pokemonName(p.name)}
+              />
             </th>
           ))}
         </tr>
@@ -140,6 +160,110 @@ function StatTable({ picked }: { picked: ComparedPokemon[] }) {
   );
 }
 
+function CompareBody({ picked, isShiny }: { picked: ComparedPokemon[]; isShiny: boolean }) {
+  const locale = getSiteLanguage() === 'pt' ? 'pt-BR' : 'en-US';
+  const { theme } = useTheme();
+  // Pokédex colours come with the games data (loaded only once the sheet opens).
+  const games = useGamesData();
+  const colorOf = (p: ComparedPokemon) => {
+    const byId = games.data?.byId;
+    return byId?.get(p.id)?.color ?? byId?.get(p.baseId ?? p.id)?.color ?? null;
+  };
+  const shades = pokedexShades(picked.map(colorOf), theme === 'dark');
+  const edges = typeEdges(picked);
+  const sprite = (p: ComparedPokemon) => (isShiny ? p.spriteShiny : p.sprite);
+  return (
+    <div className="compare-body" style={{ ['--compare-n' as string]: picked.length }}>
+      <div className="compare-cols">
+        {picked.map((p, n) => (
+          <div key={p.id} className="compare-head" style={ink(shades[n])}>
+            <img src={sprite(p)} alt="" />
+            <p className="compare-name">{pokemonName(p.name)}</p>
+            <div className="compare-types">
+              {p.types.map((t) => (
+                <TypeBadge key={t} type={t} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <section className="compare-panel compare-stats">
+        <h3 className="sr-only">{localized('Estatísticas base', 'Base stats')}</h3>
+        <StatRadar picked={picked} shades={shades} />
+        <StatTable picked={picked} shades={shades} isShiny={isShiny} />
+      </section>
+
+      <section className="compare-panel">
+        <h3 className="compare-panel-title">{localized('Confronto de tipos', 'Type matchup')}</h3>
+        {edges.length ? (
+          <ul className="compare-edges">
+            {edges.map(({ attacker, defender, multiplier, attackType, defenderType }) => (
+              <li key={`${attacker.id}-${defender.id}`}>
+                <span className={`compare-chip ${typeChipClasses(attackType)}`}>
+                  <img src={sprite(attacker)} alt="" />
+                  {pokemonName(attacker.name)}
+                </span>
+                <span>{localized('acerta', 'hits')}</span>
+                <span className={`compare-chip ${typeChipClasses(defenderType)}`}>
+                  <img src={sprite(defender)} alt="" />
+                  {pokemonName(defender.name)}
+                </span>
+                <b>×{multiplier}</b>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="compare-muted">
+            {localized(
+              'Nenhum tem vantagem de tipo sobre o outro.',
+              'None of them has a type advantage over another.',
+            )}
+          </p>
+        )}
+        <p className="compare-muted compare-note">
+          {localized(
+            'Considera golpes dos próprios tipos de cada Pokémon. A cor mostra o tipo que acerta e o tipo atingido.',
+            'Counts moves of each Pokémon’s own types. The colour shows the type that hits and the type hit.',
+          )}
+        </p>
+      </section>
+
+      <div className="compare-cols compare-details">
+        {picked.map((p, n) => (
+          <section key={p.id} className="compare-panel compare-card" style={ink(shades[n])}>
+            <h3 className="compare-panel-title">{pokemonName(p.name)}</h3>
+            <dl>
+              <dt>{localized('Altura', 'Height')}</dt>
+              <dd>{(p.height / 10).toLocaleString(locale)} m</dd>
+              <dt>{localized('Peso', 'Weight')}</dt>
+              <dd>{(p.weight / 10).toLocaleString(locale)} kg</dd>
+            </dl>
+            <h4>{localized('Habilidades', 'Abilities')}</h4>
+            <ul className="compare-abilities">
+              {p.abilities.map((a) => (
+                <li key={a.name}>
+                  {a.name.replace(/-/g, ' ')}
+                  {a.isHidden && <em> ({localized('oculta', 'hidden')})</em>}
+                </li>
+              ))}
+            </ul>
+            <h4>{localized('Fraquezas', 'Weaknesses')}</h4>
+            <div className="compare-types is-start">
+              {getDefensiveMatchups(p.types).weaknesses.map((w) => (
+                <span key={w.type} className="compare-weak">
+                  <TypeBadge type={w.type} />
+                  {w.multiplier > 2 && <b>×{w.multiplier}</b>}
+                </span>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function CompareSheet({
   picked,
   isShiny,
@@ -151,9 +275,6 @@ export function CompareSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const locale = getSiteLanguage() === 'pt' ? 'pt-BR' : 'en-US';
-  const edges = typeEdges(picked);
-  const color = (p: ComparedPokemon) => `compare-c${picked.indexOf(p)}`;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="pokedex-filters compare-sheet">
@@ -169,96 +290,7 @@ export function CompareSheet({
             )}
           </SheetDescription>
         </SheetHeader>
-        {picked.length >= 2 && (
-          <div className="compare-body" style={{ ['--compare-n' as string]: picked.length }}>
-            <div className="compare-cols">
-              {picked.map((p, n) => (
-                <div key={p.id} className={`compare-head compare-c${n}`}>
-                  <img src={isShiny ? p.spriteShiny : p.sprite} alt="" />
-                  <p className="compare-name">{pokemonName(p.name)}</p>
-                  <div className="compare-types">
-                    {p.types.map((t) => (
-                      <TypeBadge key={t} type={t} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <section className="compare-panel compare-stats">
-              <h3 className="sr-only">{localized('Estatísticas base', 'Base stats')}</h3>
-              <StatRadar picked={picked} />
-              <StatTable picked={picked} />
-            </section>
-
-            <section className="compare-panel">
-              <h3 className="compare-panel-title">
-                {localized('Confronto de tipos', 'Type matchup')}
-              </h3>
-              {edges.length ? (
-                <ul className="compare-edges">
-                  {edges.map(({ attacker, defender, multiplier }) => (
-                    <li key={`${attacker.id}-${defender.id}`}>
-                      <b className={`compare-ink ${color(attacker)}`}>
-                        {pokemonName(attacker.name)}
-                      </b>{' '}
-                      {localized('acerta', 'hits')}{' '}
-                      <b className={`compare-ink ${color(defender)}`}>
-                        {pokemonName(defender.name)}
-                      </b>{' '}
-                      {localized('com', 'for')} <b>×{multiplier}</b>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="compare-muted">
-                  {localized(
-                    'Nenhum tem vantagem de tipo sobre o outro.',
-                    'None of them has a type advantage over another.',
-                  )}
-                </p>
-              )}
-              <p className="compare-muted compare-note">
-                {localized(
-                  'Considera golpes dos próprios tipos de cada Pokémon.',
-                  'Counts moves of each Pokémon’s own types.',
-                )}
-              </p>
-            </section>
-
-            <div className="compare-cols compare-details">
-              {picked.map((p, n) => (
-                <section key={p.id} className={`compare-panel compare-card compare-c${n}`}>
-                  <h3 className="compare-panel-title">{pokemonName(p.name)}</h3>
-                  <dl>
-                    <dt>{localized('Altura', 'Height')}</dt>
-                    <dd>{(p.height / 10).toLocaleString(locale)} m</dd>
-                    <dt>{localized('Peso', 'Weight')}</dt>
-                    <dd>{(p.weight / 10).toLocaleString(locale)} kg</dd>
-                  </dl>
-                  <h4>{localized('Habilidades', 'Abilities')}</h4>
-                  <ul className="compare-abilities">
-                    {p.abilities.map((a) => (
-                      <li key={a.name}>
-                        {a.name.replace(/-/g, ' ')}
-                        {a.isHidden && <em> ({localized('oculta', 'hidden')})</em>}
-                      </li>
-                    ))}
-                  </ul>
-                  <h4>{localized('Fraquezas', 'Weaknesses')}</h4>
-                  <div className="compare-types is-start">
-                    {getDefensiveMatchups(p.types).weaknesses.map((w) => (
-                      <span key={w.type} className="compare-weak">
-                        <TypeBadge type={w.type} />
-                        {w.multiplier > 2 && <b>×{w.multiplier}</b>}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </div>
-        )}
+        {picked.length >= 2 && <CompareBody picked={picked} isShiny={isShiny} />}
       </SheetContent>
     </Sheet>
   );

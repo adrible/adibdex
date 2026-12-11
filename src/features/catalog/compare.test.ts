@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statTotal, typeEdges, type ComparedPokemon } from './compare';
+import { pokedexShades, statTotal, typeEdges, type ComparedPokemon } from './compare';
 
 const mon = (id: number, name: string, types: string[], base = 80): ComparedPokemon => ({
   id,
@@ -30,6 +30,20 @@ describe('compare', () => {
       'blastoise>charizard×2',
       'venusaur>blastoise×2',
     ]);
+  });
+
+  it('names the type that hits and the type that is hit', () => {
+    const venusaur = mon(3, 'venusaur', ['grass', 'poison']);
+    const geodude = mon(74, 'geodude', ['rock', 'ground']);
+    const [edge] = typeEdges([venusaur, geodude]);
+    expect(edge).toMatchObject({ attackType: 'grass', defenderType: 'rock', multiplier: 4 });
+  });
+
+  it('gives each Pokémon a shade of its Pokédex colour, different for repeats', () => {
+    const light = pokedexShades(['blue', 'green', 'blue', null], false);
+    expect(light[0]).not.toBe(light[2]);
+    expect(new Set(light).size).toBe(4);
+    expect(pokedexShades(['blue'], true)[0]).not.toBe(light[0]);
   });
 
   it('reports ×4 when both defending types are weak', () => {

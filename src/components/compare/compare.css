@@ -1,29 +1,4 @@
 /* Compare mode: pick up to four Pokémon in any catalog grid, then compare them in a sheet. */
-:root {
-  --compare-c0: 0 74% 44%;
-  --compare-c1: 222 70% 30%;
-  --compare-c2: 145 63% 27%;
-  --compare-c3: 280 55% 42%;
-}
-:root.dark {
-  --compare-c0: 0 85% 66%;
-  --compare-c1: 205 90% 66%;
-  --compare-c2: 140 60% 56%;
-  --compare-c3: 280 75% 76%;
-}
-.compare-c0 {
-  --cx: var(--compare-c0);
-}
-.compare-c1 {
-  --cx: var(--compare-c1);
-}
-.compare-c2 {
-  --cx: var(--compare-c2);
-}
-.compare-c3 {
-  --cx: var(--compare-c3);
-}
-
 /* Grid while picking */
 .compare-check {
   position: absolute;
@@ -101,14 +76,6 @@
   width: 76px;
   min-height: 76px;
   padding: 4px 4px 6px;
-}
-.compare-slot:not(.is-empty)::after {
-  content: '';
-  position: absolute;
-  inset: auto 6px 2px;
-  height: 4px;
-  border-radius: 999px;
-  background: hsl(var(--cx));
 }
 .compare-slot img {
   width: 44px;
@@ -329,21 +296,41 @@
   border-bottom: 0;
   font-size: 1rem;
 }
-.compare-dot {
+.compare-table-sprite {
   display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid hsl(215 30% 16% / 0.6);
-  border-radius: 999px;
-  background: hsl(var(--cx));
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-bottom: 4px solid hsl(var(--cx));
 }
 .compare-edges {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   font-size: 0.9375rem;
 }
-.compare-ink {
-  color: hsl(var(--cx));
+.compare-edges li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 10px 0 2px;
+  border-radius: 999px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.compare-chip img {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 .compare-muted {
   font-size: 0.875rem;
