@@ -81,11 +81,11 @@ const GAMES_SPRITES = [201, 132, 137].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
-const RANDOMIZER_SPRITES = [143, 130, 94].map(
+const RANDOMIZER_SPRITES = [151, 1, 800].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
-const EXTRAS_SPRITES = [1, 150, 249].map(
+const EXTRAS_SPRITES = [144, 384, 1000].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
