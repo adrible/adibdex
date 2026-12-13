@@ -28,7 +28,7 @@ import {
   simulationRates,
 } from './career';
 import { HARD_TEAMS, hardTeam } from './career-hard';
-import { bestTeam } from './best-team';
+import { battlesWon, bestTeam, compareReach } from './best-team';
 import {
   HARD_ORDER,
   HARD_PASSWORDS,
@@ -909,5 +909,23 @@ describe('Mestre Pokémon engine pick', () => {
       picks,
     );
     expect(team.map((m) => m.id)).toEqual(picks.map((m) => m.id));
+  });
+
+  it('says how far the engine’s team would have gone next to the player’s', () => {
+    for (let i = 0; i < 10; i++) {
+      const { rounds, picks } = draft(`motor-jornada-${i}`, (r) => r + i);
+      const { team } = bestTeam(rounds, picks);
+      const mine = simulate(data, picks, 'kanto', `motor-jornada-${i}`);
+      const engine = simulate(data, team, 'kanto', `motor-jornada-${i}`);
+      // Same journey for the same team; a journey stops at its first loss.
+      expect(simulate(data, team, 'kanto', `motor-jornada-${i}`)).toEqual(engine);
+      expect(engine.slice(0, -1).every((b) => b.won)).toBe(true);
+      expect(compareReach(engine, mine)).toBe(Math.sign(battlesWon(engine) - battlesWon(mine)));
+    }
+    const won = { won: true };
+    const lost = { won: false };
+    expect(compareReach([won, won, lost], [won, lost])).toBe(1);
+    expect(compareReach([won, lost], [won, lost])).toBe(0);
+    expect(compareReach([lost], [won, won, lost])).toBe(-1);
   });
 });

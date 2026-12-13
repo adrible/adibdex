@@ -103,6 +103,8 @@ test('Mestre Pokémon: draft a team and follow the journey', async ({ page }) =>
   await expect(page.locator('.gm-battle')).toHaveCount(2);
   await page.getByRole('button', { name: 'Pular para o fim' }).click();
   await expect(page.locator('.gm-final')).toBeVisible();
+  // How far the engine's team would have gone on the same journey.
+  await expect(page.locator('.gm-engine-journey')).toContainText('E o time do motor?');
   await page.locator('.gm-battle').first().getByRole('button', { name: 'Ver a batalha' }).click();
   await expect(page.locator('.gm-duels li').first()).toBeVisible();
   await page.getByRole('button', { name: 'Nova jornada' }).click();
