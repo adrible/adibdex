@@ -3192,3 +3192,26 @@ a.gm-hub-card:hover {
 .gm-cond-legend dd {
   overflow-wrap: anywhere;
 }
+/* End of the journey: how far the engine's team would have gone */
+.gm-engine-journey {
+  display: grid;
+  gap: 4px;
+  max-width: 460px;
+  width: 100%;
+  margin: 0 auto 4px;
+  padding: 10px 12px;
+  border: 2px dashed var(--tb-line);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.gm-engine-journey h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.gm-engine-journey p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.gm-engine-journey-gap {
+  opacity: 0.8;
+}
