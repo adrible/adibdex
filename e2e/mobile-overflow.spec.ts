@@ -13,6 +13,9 @@ const routes = [
   '/pokemon/25',
   '/pokemon/133',
   '/pokemon/10034',
+  '/guias',
+  '/guias/mecanicas-de-batalha',
+  '/contato',
   '/nao-existe',
 ];
 

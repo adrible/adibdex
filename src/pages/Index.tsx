@@ -89,6 +89,10 @@ const EXTRAS_SPRITES = [144, 384, 1000].map(
   (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
 );
 
+const GUIDES_SPRITES = [65, 233, 448].map(
+  (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+);
+
 const SPECIAL_CATALOGS = [
   {
     path: '/regional-forms/',
@@ -190,6 +194,23 @@ export default function Index() {
           </span>
           <ChevronRight className="home-tool-arrow" aria-hidden="true" />
         </Link>
+        <Link to="/guias/" className="home-tool-strip">
+          <span className="home-tool-sprites" aria-hidden="true">
+            {GUIDES_SPRITES.map((sprite) => (
+              <img key={sprite} src={sprite} alt="" loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span className="home-tool-text">
+            <strong>{localized('Guias', 'Guides')}</strong>
+            <small>
+              {localized(
+                'Tabela de tipos, Nuzlocke, captura, Champions e mais',
+                'Type chart, Nuzlocke, catching, Champions and more',
+              )}
+            </small>
+          </span>
+          <ChevronRight className="home-tool-arrow" aria-hidden="true" />
+        </Link>
         <div className="home-region-grid">
           <Link
             to="/national/"
@@ -251,6 +272,21 @@ export default function Index() {
             </Link>
           ))}
         </div>
+        <section className="home-about" aria-labelledby="home-about">
+          <h2 id="home-about">{localized('Sobre a AdibDex', 'About AdibDex')}</h2>
+          <p>
+            {localized(
+              'A AdibDex é uma Pokédex brasileira, gratuita e sem login, feita para consulta rápida no celular e no computador. Cada Pokémon tem uma ficha com tipos, fraquezas, atributos, habilidades, ataques por jogo e linha evolutiva, e as listas podem ser filtradas por tipo, jogo, habilidade ou ataque.',
+              'AdibDex is a free Brazilian Pokédex with no login, built for quick lookups on phones and computers. Every Pokémon has a page with types, weaknesses, stats, abilities, moves by game and evolution line, and the lists can be filtered by type, game, ability or move.',
+            )}
+          </p>
+          <p>
+            {localized(
+              'Além da Pokédex, o site tem ferramentas próprias: o Team Builder analisa as fraquezas e a cobertura do seu time, os jogos diários testam o que você sabe de Pokémon e os guias explicam tipos, Nuzlocke, captura e as mecânicas de cada geração.',
+              'Beyond the Pokédex, the site has tools of its own: the Team Builder analyzes your team’s weaknesses and coverage, the daily games test what you know about Pokémon and the guides explain types, Nuzlocke, catching and each generation’s mechanics.',
+            )}
+          </p>
+        </section>
       </HomeSearch>
       <Changelog />
     </PokedexFrame>

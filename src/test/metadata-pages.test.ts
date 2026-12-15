@@ -125,12 +125,16 @@ describe('generated Pokémon search pages', () => {
       );
       expect(sitemap.querySelector('parsererror')).toBeNull();
       const urls = [...sitemap.querySelectorAll('url > loc')].map((loc) => loc.textContent);
-      // 16 catalogs, "Sobre" and "Privacidade", and 12 pages served by Cloudflare Functions.
-      expect(urls).toHaveLength(entries.length + 30);
+      // 16 catalogs, "Sobre", "Privacidade" and "Contato", the guides index and its 7 guides,
+      // and 12 pages served by Cloudflare Functions.
+      expect(urls).toHaveLength(entries.length + 39);
       expect(urls).toEqual(
         expect.arrayContaining([
           'https://adibdex.com/privacidade/',
           'https://adibdex.com/sobre/',
+          'https://adibdex.com/contato/',
+          'https://adibdex.com/guias/',
+          'https://adibdex.com/guias/tabela-de-tipos/',
           'https://adibdex.com/teambuilder/',
           'https://adibdex.com/jogos/sudomon/',
           'https://adibdex.com/jogos/dailymon/',
@@ -145,6 +149,16 @@ describe('generated Pokémon search pages', () => {
       expect(privacy.querySelector('#root h1')!.textContent).toBe('Política de Privacidade');
       expect(privacy.querySelector('#root')!.textContent).toContain('Google AdSense');
       expect(privacy.querySelector('a[href^="mailto:contato@adibdex.com"]')).not.toBeNull();
+      // Guides: the whole article in the initial HTML, linked from the home and every info page.
+      const guide = new DOMParser().parseFromString(
+        await readFile(join(outDir, 'guias/tabela-de-tipos/index.html'), 'utf8'),
+        'text/html',
+      );
+      expect(guide.querySelector('#root h1')!.textContent).toContain('Tabela de tipos');
+      expect(guide.querySelector('#root')!.textContent).toContain('Dragão não afeta Fada.');
+      expect(guide.querySelector('#root a[href="/guias/nuzlocke/"]')).not.toBeNull();
+      expect(home.querySelector('#root a[href="/guias/"]')).not.toBeNull();
+      expect(privacy.querySelector('#root a[href="/contato/"]')).not.toBeNull();
       expect(new Set(urls).size).toBe(urls.length);
       expect(urls).toEqual(expect.arrayContaining([...canonicals, 'https://adibdex.com/']));
       const regional = await readFile(join(outDir, 'regional-forms/index.html'), 'utf8');
