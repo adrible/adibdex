@@ -28,6 +28,7 @@ const ExtrasPage = lazy(() => import('./pages/ExtrasPage'));
 const NuzlockePage = lazy(() => import('./pages/NuzlockePage'));
 const CatchRatePage = lazy(() => import('./pages/CatchRatePage'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
+const GuidesPage = lazy(() => import('./pages/GuidesPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -82,7 +83,9 @@ const App = () => (
               <Route path="/extras" element={<ExtrasPage />} />
               <Route path="/extras/nuzlocke/:code?" element={<NuzlockePage />} />
               <Route path="/extras/captura" element={<CatchRatePage />} />
+              <Route path="/guias/:slug?" element={<GuidesPage />} />
               <Route path="/sobre" element={<InfoPage key="sobre" page="sobre" />} />
+              <Route path="/contato" element={<InfoPage key="contato" page="contato" />} />
               <Route
                 path="/privacidade"
                 element={<InfoPage key="privacidade" page="privacidade" />}

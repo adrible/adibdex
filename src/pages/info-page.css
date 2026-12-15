@@ -78,3 +78,62 @@
   width: 16px;
   height: 16px;
 }
+
+/* Guides ("Guias"): an article on the Pokédex screen, with the same reading width as "Sobre". */
+.guide-article {
+  margin-top: 8px;
+}
+.guide-article .guide-title {
+  margin: 6px 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.guide-updated {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.guide-article .info-intro {
+  margin-top: 12px;
+}
+.guide-article .guide-related {
+  display: grid;
+  gap: 8px;
+  padding-left: 0;
+  list-style: none;
+}
+.guide-article .guide-related li + li {
+  margin-top: 0;
+}
+/* Same look as the list buttons (light blue with the device's red border). */
+.guide-article .guide-related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid hsl(354 85% 44%);
+  border-radius: 3px;
+  background: hsl(201 56% 82%);
+  color: hsl(215 65% 13%);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 140ms ease;
+}
+.guide-article .guide-related a:hover {
+  background: hsl(201 60% 88%);
+}
+.guide-article .guide-related svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.guide-others {
+  max-width: 760px;
+  margin: 32px auto 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}

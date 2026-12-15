@@ -6,6 +6,7 @@ import {
   UPCOMING_GENERATION,
 } from '../src/lib/pokemon/constants.ts';
 import { INFO_PATHS } from '../src/lib/site-info.ts';
+import { ARTICLES, GUIDES_PATH, articlePath } from '../src/lib/articles.ts';
 
 export const origin = 'https://adibdex.com';
 export const canonicalUrl = (path) => new URL(path === '/' ? path : `${path}/`, origin).href;
@@ -73,6 +74,8 @@ export async function readSeoRoutes(source = catalogPath) {
   const routes = [
     ...catalogs,
     ...Object.entries(INFO_PATHS).map(([info, path]) => ({ path, info })),
+    { path: GUIDES_PATH, guides: true },
+    ...ARTICLES.map((article) => ({ path: articlePath(article.slug), article })),
     ...entries.map((entry) => ({ path: `/pokemon/${entry.id}`, entry })),
   ];
   return { entries, catalogs, routes, gameSets };
