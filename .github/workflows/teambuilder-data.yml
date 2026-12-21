@@ -31,6 +31,8 @@ jobs:
         run: node scripts/generate-teambuilder-data.mjs ${MONTH:+--usage "$MONTH"}
         env:
           MONTH: ${{ inputs.month }}
+      - name: Generate Minecraft mods (Cobblemon)
+        run: node scripts/generate-mods-data.mjs
       - name: Summary
         run: |
           ls -l public/data/teambuilder

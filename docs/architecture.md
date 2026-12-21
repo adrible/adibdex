@@ -57,6 +57,10 @@ O snapshot gerado em 29/11/2026 tem 1.216 registros. A revisão da fonte é de 2
 
 As regras de cálculo ficam em `rules` (nível 50, 66 Stat Points, no máximo 32 por atributo). Rode de novo a cada nova regulation e uma vez por mês para atualizar o uso.
 
+### Mods de Minecraft (Cobblemon e Pixelmon)
+
+`npm run data:mods` gera `public/data/teambuilder/mods.json` (o workflow mensal roda junto). Do **Cobblemon** (código aberto, MPL-2.0, fixado na tag `COBBLEMON_TAG`), o script baixa por clone esparso só os arquivos de espécie e os nomes em inglês, e guarda: quais Pokémon e formas regionais estão no mod (`implemented`), as palavras do comando (`vulpix alolan`), a diferença dos golpes em relação aos jogos e o ID Minecraft de cada item (`cobblemon:leftovers`). O **Pixelmon** é fechado; a wiki dele lista os 1025 Pokémon com Mega, Z, Dynamax e Tera, então ele usa os dados de todos os jogos. No modo casual, os dois aparecem no seletor de Jogo em "Mods do Minecraft"; a exportação do Cobblemon gera comandos `/pokegive` (propriedades de `PokemonProperties.kt`), e a do Pixelmon é o texto do Showdown, que o Editor de Pokémon dele importa. Só fatos (espécies, golpes, IDs) são usados, sem arte nem textos dos mods.
+
 ## Team Builder: link, aparelho e prévia
 
 - O time fica no próprio endereço (`/teambuilder/<código>`): texto compacto comprimido com deflate-raw e codificado em base64url (`src/lib/team-code.ts`). Não há servidor nem banco.

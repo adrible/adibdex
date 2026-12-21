@@ -130,6 +130,8 @@ for (const locale of ['pt-BR', 'en-US']) {
           ['sword-shield', 'charizard'],
           ['scarlet-violet', 'tauros'],
           ['lets-go-pikachu-lets-go-eevee', 'vulpix'],
+          ['cobblemon', 'vulpix'],
+          ['pixelmon', 'charizard'],
         ]) {
           await page.getByRole('combobox', { name: /^(Jogo|Game)$/ }).selectOption(game);
           await expect(page.locator('.tb-game')).toBeVisible();
@@ -141,6 +143,11 @@ for (const locale of ['pt-BR', 'en-US']) {
           await page.locator('.tb-picker-grid button').first().click();
           await expect(page.locator('.tb-editor')).toBeVisible();
           expect(await report(page), `${game} editor`).toEqual([]);
+          // The export panel and its note (Cobblemon commands, Pixelmon's editor).
+          await page.locator('[aria-controls="tb-export"]').click();
+          await expect(page.locator('#tb-export')).toBeVisible();
+          expect(await report(page), `${game} export`).toEqual([]);
+          await page.locator('[aria-controls="tb-export"]').click();
           await page.getByRole('button', { name: /^(Recomeçar|Start over)$/ }).click();
         }
       });

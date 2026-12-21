@@ -61,6 +61,8 @@ export interface GameMechanics {
   tera?: boolean;
   /** The game's versions, when some Pokémon are found in only one of them. */
   versions?: string[];
+  /** A Minecraft mod (Cobblemon, Pixelmon): its version and how many species it has. */
+  mod?: { id: ModGame; version: string; species: number; total: number };
 }
 
 export interface TbMove {
@@ -256,6 +258,31 @@ export interface CasualData {
   zMoves?: Record<string, ZCrystal>;
   maxMoves?: Record<string, string>;
   gmax?: Record<string, { move: string; type: string; dexId: number }>;
+  /** Minecraft mods, from mods.json (scripts/generate-mods-data.mjs). */
+  mods?: ModsData;
+}
+
+/** The Minecraft Pokémon mods, offered as games in casual mode. */
+export const MOD_GAMES = ['cobblemon', 'pixelmon'] as const;
+export type ModGame = (typeof MOD_GAMES)[number];
+export const MOD_NAMES: Record<ModGame, string> = { cobblemon: 'Cobblemon', pixelmon: 'Pixelmon' };
+export const isModGame = (game: string): game is ModGame =>
+  (MOD_GAMES as readonly string[]).includes(game);
+
+export interface ModsData {
+  cobblemon: {
+    version: string;
+    source: string;
+    species: number;
+    total: number;
+    /** Team Builder ID → the words that give it in a Cobblemon command ("vulpix alolan"). */
+    pokemon: Record<string, string>;
+    /** Moves it learns in Cobblemon but in no game (add), or in games but not there (drop). */
+    moves: Record<string, { add?: string[]; drop?: string[] }>;
+    /** Team Builder item ID → Minecraft item ID ("leftovers" → "cobblemon:leftovers"). */
+    items: Record<string, string>;
+  };
+  pixelmon: { version: string; source: string };
 }
 
 export interface CatalogPokemon {
@@ -399,6 +426,10 @@ export function stoneFor(megaName: string, stones: string[]): string | undefined
 /** Builds the same indexed shape as Champions, limited to what exists in one game. */
 export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: string): TbDex {
   const anyGame = game === ALL_GAMES;
+  // The mods take Pokémon, moves and items from every game, like "All games".
+  const mod = isModGame(game) ? game : undefined;
+  const cobblemon = mod === 'cobblemon' ? casual.mods?.cobblemon : undefined;
+  const everyGame = anyGame || !!mod;
   const generation = casual.games[game];
   const abilities: TbData['abilities'] = {};
   const pokemon: TbPokemon[] = [];
@@ -406,15 +437,19 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   const nfe = new Set(casual.nfe);
   // Only the game's regional Pokédex, when the data has one for it.
   const regional = !anyGame && casual.available?.[game] ? new Set(casual.available[game]) : null;
-  const movesIn = (entry: CatalogPokemon) =>
-    [
-      ...new Set(
-        entry.moves
-          .filter((move) => anyGame || entry.moveGames[move]?.includes(game))
+  const movesIn = (entry: CatalogPokemon) => {
+    const own = cobblemon?.moves[toID(entry.name)];
+    const drop = new Set(own?.drop);
+    return [
+      ...new Set([
+        ...entry.moves
+          .filter((move) => everyGame || entry.moveGames[move]?.includes(game))
           .map(toID)
-          .filter((move) => casual.moves[move]),
-      ),
+          .filter((move) => casual.moves[move] && !drop.has(move)),
+        ...(own?.add ?? []).filter((move) => casual.moves[move]),
+      ]),
     ].sort();
+  };
   const byName = new Map(catalog.map((entry) => [entry.name, entry]));
   const defaultOf = new Map(
     catalog.filter((e) => e.category === 'base').map((e) => [e.baseId ?? e.id, e]),
@@ -438,6 +473,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   for (const entry of catalog) {
     if (entry.category !== 'base' && entry.category !== 'regional') continue;
     if (regional && !regional.has(entry.baseId ?? entry.id)) continue;
+    if (mod === 'cobblemon' && !cobblemon?.pokemon[toID(entry.name)]) continue;
     const moves = movesIn(entry);
     if (!moves.length) continue;
     // Moves learned before evolving (a Raichu that learned something as Pikachu keeps it).
@@ -493,7 +529,11 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
   }
   const items: TbData['items'] = Object.fromEntries(
     Object.entries(casual.items)
-      .filter(([, item]) => !noItems && (anyGame || item.gens.includes(generation)))
+      .filter(
+        ([id, item]) =>
+          !noItems &&
+          (cobblemon ? !!cobblemon.items[id] : everyGame || item.gens.includes(generation)),
+      )
       .map(([id, item]) => [id, { name: item.name }]),
   );
   // Mega Evolutions where the game has them (X/Y to Ultra Sun/Moon, Legends: Z-A), each tied
@@ -503,7 +543,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     const stones = Object.keys(items).filter((id) => casual.items[id]?.mega);
     for (const entry of catalog) {
       if (entry.category !== 'mega' || !MEGA_NAME.test(entry.name)) continue;
-      if (!anyGame && !Object.values(entry.moveGames).some((games) => games.includes(game)))
+      if (!everyGame && !Object.values(entry.moveGames).some((games) => games.includes(game)))
         continue;
       const base = byId.get(toID(megaBaseName(entry.name)));
       const stone = base && stoneFor(entry.name, stones);
@@ -534,18 +574,20 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     }
   }
   const present = new Set(pokemon.map((p) => p.id));
+  // Pixelmon has every battle mechanic; Cobblemon only Generation 9's, without Terastallization.
+  const pixelmon = mod === 'pixelmon';
   const zMoves =
-    Z_GAMES.has(game) && !noItems && casual.zMoves
+    (Z_GAMES.has(game) || pixelmon) && !noItems && casual.zMoves
       ? Object.fromEntries(
           Object.entries(casual.zMoves).filter(
             ([id, crystal]) =>
-              (game === 'ultra-sun-ultra-moon' || !ULTRA_CRYSTALS.has(id)) &&
+              (game !== 'sun-moon' || !ULTRA_CRYSTALS.has(id)) &&
               (!crystal.users || crystal.users.some((user) => present.has(user))),
           ),
         )
       : undefined;
   const gmax =
-    DYNAMAX_GAMES.has(game) && casual.gmax
+    (DYNAMAX_GAMES.has(game) || pixelmon) && casual.gmax
       ? Object.fromEntries(
           Object.entries(casual.gmax)
             .filter(([id]) => present.has(id))
@@ -557,7 +599,17 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     ...(pokemon.some((p) => p.mega) ? { mega: true } : {}),
     ...(zMoves && Object.keys(zMoves).length ? { zMoves } : {}),
     ...(gmax ? { gmax, maxMoves: casual.maxMoves ?? {} } : {}),
-    ...(TERA_GAMES.has(game) ? { tera: true } : {}),
+    ...(TERA_GAMES.has(game) || pixelmon ? { tera: true } : {}),
+    ...(mod && casual.mods
+      ? {
+          mod: {
+            id: mod,
+            version: casual.mods[mod].version,
+            species: cobblemon?.species ?? new Set(speciesIds).size,
+            total: cobblemon?.total ?? new Set(speciesIds).size,
+          },
+        }
+      : {}),
     ...(versionOf.size ? { versions: Object.keys(casual.exclusives?.[game] ?? {}) } : {}),
   };
   return indexData({
@@ -573,7 +625,7 @@ export function casualDex(catalog: CatalogPokemon[], casual: CasualData, game: s
     items,
     noItems,
     noAbilities: noItems,
-    noNatures: !anyGame && generation < 3,
+    noNatures: !everyGame && generation < 3,
     mechanics,
   });
 }
@@ -585,7 +637,13 @@ export const canLearn = (pokemon: TbPokemon, move: string) =>
 export function useCasualSources(enabled: boolean) {
   const casual = useQuery({
     queryKey: ['teambuilder', 'casual'],
-    queryFn: () => getJson<CasualData>('casual.json'),
+    queryFn: async () => {
+      const [data, mods] = await Promise.all([
+        getJson<CasualData>('casual.json'),
+        getJson<ModsData>('mods.json'),
+      ]);
+      return { ...data, mods };
+    },
     staleTime: Infinity,
     enabled,
   });

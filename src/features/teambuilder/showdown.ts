@@ -27,6 +27,13 @@ function speciesName(dex: TbDex, id: string) {
   const base = pokemon.base && dex.byId.get(pokemon.base);
   if (base && pokemon.name.startsWith(`${base.name} `))
     return `${base.name}-${pokemon.name.slice(base.name.length + 1).replace(/ /g, '-')}`;
+  // Casual regional forms have no base: "Tauros Paldea Combat Breed" → "Tauros-Paldea-Combat",
+  // "Darmanitan Galar Standard" → "Darmanitan-Galar".
+  if (pokemon.regional)
+    return pokemon.name.replace(
+      / (Alola|Galar|Hisui|Paldea)(?: (Combat|Blaze|Aqua))?\b.*$/,
+      (_, region: string, breed?: string) => `-${region}${breed ? `-${breed}` : ''}`,
+    );
   return pokemon.name;
 }
 
