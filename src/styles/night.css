@@ -59,6 +59,7 @@
   --input: 205 30% 42%;
   --ring: 195 85% 62%;
 }
+.dark .install-app-button,
 .dark :is(.catalog-page, .home-search) .catalog-actions > button {
   background: linear-gradient(hsl(214 40% 22%), hsl(214 44% 15%));
   color: hsl(198 75% 84%);
@@ -66,6 +67,7 @@
     inset 0 1px 0 hsl(195 90% 80% / 0.12),
     0 2px 0 hsl(0 70% 20% / 0.7);
 }
+.dark .install-app-button:hover,
 .dark :is(.catalog-page, .home-search) .catalog-actions > button:hover {
   background: hsl(214 40% 28%);
 }
