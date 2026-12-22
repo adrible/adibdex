@@ -47,3 +47,13 @@ export function bestTeam(rounds: GameMon[][], picks: GameMon[]): BestTeam {
   walk(0);
   return { team: best };
 }
+
+/** How far a journey went: the battles won (gyms, Elite Four, champion, Madness rounds). */
+export const battlesWon = (battles: { won: boolean }[]) => battles.filter((b) => b.won).length;
+
+/**
+ * The engine's journey next to the player's: further (1), the same point (0) or less far (−1).
+ * Both go through the same league, so the battles won say how far each one went.
+ */
+export const compareReach = (engine: { won: boolean }[], mine: { won: boolean }[]) =>
+  Math.sign(battlesWon(engine) - battlesWon(mine));

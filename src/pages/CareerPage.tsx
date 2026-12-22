@@ -39,6 +39,7 @@ import {
   playerSpriteUrl,
   trainerSpriteUrl,
   type CareerRegion,
+  type League,
   type Trainer,
 } from '@/features/games/career-data';
 import {
@@ -62,7 +63,7 @@ import {
   type SilverTrip,
 } from '@/features/games/career';
 import { hardLeague } from '@/features/games/career-hard';
-import { bestTeam, type BestTeam } from '@/features/games/best-team';
+import { bestTeam, compareReach, type BestTeam } from '@/features/games/best-team';
 import {
   ROUNDS,
   isMadnessOpen,
@@ -294,6 +295,93 @@ function BestTeamPanel({
         </small>
       </>
     </section>
+  );
+}
+
+/**
+ * At the end of the journey: how far the engine's team (the one in "E se o motor escolhesse?")
+ * would have gone through the same league, next to the player's team.
+ */
+function EngineJourney({
+  same,
+  engine,
+  mine,
+  champion,
+  league,
+}: {
+  same: boolean;
+  engine: Battle[];
+  mine: Battle[];
+  /** Madness only: the engine's team won the tournament. */
+  champion?: boolean;
+  league: League;
+}) {
+  const last = engine[engine.length - 1];
+  if (!last) return null;
+  const madness = last.stage === 'madness';
+  const master = madness ? Boolean(champion) : last.stage === 'champion' && last.won;
+  const where =
+    last.stage === 'gym'
+      ? localized(
+          `Ginásio ${last.index + 1}/${league.gyms.length}`,
+          `Gym ${last.index + 1}/${league.gyms.length}`,
+        )
+      : last.stage === 'elite'
+        ? `${league.eliteTitle} ${last.index + 1}/${league.elite.length}`
+        : last.stage === 'madness'
+          ? MADNESS_ROUNDS[last.index]
+          : localized('Campeão', 'Champion');
+  const outcome = master
+    ? madness
+      ? localized('venceria o Madness! 🏆', 'would have won Madness! 🏆')
+      : league.master
+        ? localized('viraria Campeão! 🏆', 'would have become Champion! 🏆')
+        : localized('viraria Mestre Pokémon! 👑', 'would have become a Pokémon Master! 👑')
+    : madness
+      ? localized(
+          `cairia para ${last.trainer.name} (${where}).`,
+          `would have fallen to ${last.trainer.name} (${where}).`,
+        )
+      : localized(
+          `pararia em ${last.trainer.name} (${where}).`,
+          `would have stopped at ${last.trainer.name} (${where}).`,
+        );
+  const reach = compareReach(engine, mine);
+  return (
+    <div className={`gm-engine-journey${master ? ' is-master' : ''}`}>
+      <h3>{localized('E o time do motor?', 'And the engine’s team?')}</h3>
+      {same ? (
+        <p>
+          {localized(
+            'Você montou o mesmo time do motor, então ele chegaria exatamente aonde você chegou.',
+            'You built the engine’s very team, so it would have gone exactly as far as you did.',
+          )}
+        </p>
+      ) : (
+        <>
+          <p>
+            {localized(
+              'Na mesma jornada, o time do motor',
+              'On the same journey, the engine’s team',
+            )}{' '}
+            <strong>{outcome}</strong>
+          </p>
+          <p className="gm-engine-journey-gap">
+            {reach > 0
+              ? localized('Foi mais longe que o seu time.', 'It went further than your team.')
+              : reach < 0
+                ? localized(
+                    'Seu time foi mais longe: a nota ajuda, mas cada batalha também tem um pouco de sorte.',
+                    'Your team went further: the rating helps, but every battle has some luck too.',
+                  )
+                : localized(
+                    'Chegou ao mesmo ponto que o seu time.',
+                    'It reached the same point as your team.',
+                  )}
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -854,6 +942,15 @@ export default function CareerPage() {
   );
 
   const best = useBestTeam(data, run, team);
+  /** The engine's team through the same journey, for the end screen. */
+  const engineJourney = useMemo(() => {
+    if (!data || !run?.started || !best) return null;
+    if (run.madness) {
+      const result = simulateMadness(data, best.team, run.seed);
+      return { battles: result.battles, champion: result.champion };
+    }
+    return { battles: simulate(data, best.team, run.region, run.seed, run.mode) };
+  }, [data, run, best]);
 
   // A new journey (or a change of region) brings the game's top back to the top of the screen.
   const [returning, setReturning] = useState(false);
@@ -1515,6 +1612,15 @@ export default function CareerPage() {
             )}
             {finished && lastBattle && (
               <section className={`tb-panel gm-result gm-final${master ? ' is-master' : ''}`}>
+                {best && engineJourney && (
+                  <EngineJourney
+                    same={best.team.every((m, i) => m.id === team[i]?.id)}
+                    engine={engineJourney.battles}
+                    mine={battles}
+                    champion={engineJourney.champion}
+                    league={league}
+                  />
+                )}
                 <div className="gm-actions gm-actions--row gm-actions--center">
                   <button type="button" className="tb-button" onClick={share}>
                     {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
