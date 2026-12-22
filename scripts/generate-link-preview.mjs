@@ -3,7 +3,7 @@
 // Run by hand when the feature changes (needs internet for the fonts and sprites):
 //   npm run preview:image
 // In a sandbox without Playwright's own browser, point CHROMIUM_PATH at a Chromium binary.
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import {
   LINK_PREVIEW,
@@ -15,7 +15,7 @@ const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprite
 const escape = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-function linkPreviewHtml({ card } = LINK_PREVIEW) {
+function linkPreviewHtml(appIcon, { card } = LINK_PREVIEW) {
   const ball = (content, open, extra = '') =>
     `<div class="slot ${open ? 'open' : 'closed'} ${extra}">${content}</div>`;
   const team = card.team
@@ -44,15 +44,32 @@ function linkPreviewHtml({ card } = LINK_PREVIEW) {
         `<div class="ball-row"><img src="${ITEMS}${id}-ball.png" alt="" /><span>${escape(BALL_NAMES[id] ?? id)}</span><b>${escape(chance)}</b><i style="--w:${parseFloat(chance.replace(',', '.'))}%"></i></div>`,
     )
     .join('');
+  const strips = (card.strips ?? [])
+    .map(
+      ([name, id]) =>
+        `<div class="strip"><img src="${SPRITES}${id}.png" alt="" /><span>${escape(name)}</span><b>›</b></div>`,
+    )
+    .join('');
   const side =
-    card.panel === 'extras'
-      ? `<div class="battle">
+    card.panel === 'app'
+      ? `<div class="app">
+      <div class="phone">
+        <div class="phone-top"><img src="${appIcon}" alt="" />ADIBDEX</div>
+        <div class="phone-screen">
+          <div class="search">Buscar na Pokédex</div>
+          ${strips}
+        </div>
+      </div>
+      <div class="app-icon"><img src="${appIcon}" alt="" /><span>AdibDex</span></div>
+    </div>`
+      : card.panel === 'extras'
+        ? `<div class="battle">
       <div class="label">SEU NUZLOCKE</div>
       <div class="row">${survivors}</div>
       <div class="label second">CHANCE DE CAPTURA</div>
       <div class="balls">${balls}</div>
     </div>`
-      : `<div class="battle">
+        : `<div class="battle">
       <div class="label">SEU TIME</div>
       <div class="row">${team}</div>
       <div class="vs"><i></i><span>6×6</span><i></i></div>
@@ -113,6 +130,16 @@ function linkPreviewHtml({ card } = LINK_PREVIEW) {
   .ball-row img { width: 44px; height: 44px; image-rendering: pixelated; }
   .ball-row b { font-size: 28px; }
   .ball-row i { position: absolute; left: 0; bottom: 0; height: 6px; width: var(--w); background: #b3122a; }
+  .app { position: relative; width: 470px; height: 100%; }
+  .phone { position: absolute; right: 0; top: -14px; width: 290px; height: 450px; border-radius: 38px; border: 9px solid #1b1b22; background: #a3cfe6; overflow: hidden; box-shadow: 0 8px 0 rgba(15,27,45,.35); }
+  .phone-top { height: 66px; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: #fff; font-family: 'Press Start 2P'; font-size: 16px; background: linear-gradient(100deg, #ef4444, #a10d22); border-bottom: 5px solid #1b1b22; }
+  .phone-top img { width: 34px; height: 34px; border-radius: 50%; }
+  .phone-screen { display: grid; gap: 8px; padding: 12px; }
+  .search { padding: 7px 12px; font-size: 17px; font-weight: 600; color: #13263f; background: linear-gradient(#d8eef9, #b8ddf0); border: 3px solid #8f1022; border-radius: 9px; }
+  .strip { height: 53px; display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 8px; padding-right: 12px; border: 3px solid #1b2f4a; border-radius: 6px; font-size: 20px; font-weight: 700; color: #0f1b2d; overflow: hidden; }
+  .strip img { width: 72px; height: 72px; margin: -12px -7px; image-rendering: pixelated; }
+  .app-icon { position: absolute; left: -8px; top: 120px; width: 170px; display: grid; justify-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #0f1b2d; }
+  .app-icon img { width: 164px; height: 164px; border-radius: 38px; border: 5px solid #1b1b22; box-shadow: 0 8px 0 rgba(15,27,45,.35); }
 </style></head>
 <body><div class="case">
   <div class="top"><div class="logo"><div class="pb"></div>ADIBDEX</div><div class="new">★ NOVIDADE</div></div>
@@ -132,7 +159,10 @@ function linkPreviewHtml({ card } = LINK_PREVIEW) {
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
-  await page.setContent(linkPreviewHtml(), { waitUntil: 'networkidle' });
+  const icon = await readFile('public/icons/icon-512.png', 'base64');
+  await page.setContent(linkPreviewHtml(`data:image/png;base64,${icon}`), {
+    waitUntil: 'networkidle',
+  });
   await page.evaluate('document.fonts.ready');
   await mkdir('public/previa', { recursive: true });
   const path = `public/previa/${LINK_PREVIEW.image}`;

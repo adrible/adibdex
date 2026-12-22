@@ -67,7 +67,7 @@ describe('search metadata', () => {
     expect(home.shareTitle).toBe(LINK_PREVIEW.title);
     expect(home.shareImage).toBe(`${SITE_URL}/previa/${LINK_PREVIEW.image}`);
     expect(existsSync(`public/previa/${LINK_PREVIEW.image}`)).toBe(true);
-    expect(getPageMetadata(`${LINK_PREVIEW.page}/`).shareImage).toBe(home.shareImage);
+    expect(getPageMetadata(LINK_PREVIEW.page).shareImage).toBe(home.shareImage);
     expect(getPageMetadata('/jogos/dailymon/')).toMatchObject({
       shareTitle: 'Dailymon, o Pokémon do dia pelas pistas — AdibDex',
       shareImage: DEFAULT_PREVIEW_IMAGE,

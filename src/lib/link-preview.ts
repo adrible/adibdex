@@ -6,7 +6,7 @@
 // the English text only shows when someone copies the link from the app in English.
 
 export interface LinkPreview {
-  /** The feature's own page (no trailing slash): its shared link also gets the picture. */
+  /** The feature's own page (no trailing slash): its shared link also gets the picture. '/' when it has none. */
   page: string;
   /** Picture file name in public/previa/. A new name per feature, so apps don't keep the old one cached. */
   image: string;
@@ -24,38 +24,41 @@ export interface LinkPreview {
     /** Pokémon numbers of the team in the picture (pixel sprites). */
     team: number[];
     cta: string;
-    /** Right side of the picture: a 6×6 battle (default) or the Extras tools. */
-    panel?: 'battle' | 'extras';
+    /** Right side of the picture: a 6×6 battle (default), the Extras tools or the site open as an app. */
+    panel?: 'battle' | 'extras' | 'app';
     /** Extras panel: team members that fainted, and catch chances to show (ball, chance). */
     fainted?: number[];
     balls?: [string, string][];
+    /** App panel: home screen strips on the phone (name, Pokémon number of its sprite). */
+    strips?: [string, number][];
   };
 }
 
 export const LINK_PREVIEW: LinkPreview = {
-  page: '/extras',
-  image: 'extras-nuzlocke-captura.png',
-  title: 'Novo na AdibDex: Nuzlocke Tracker e Calculadora de Captura',
-  titleEn: 'New on AdibDex: Nuzlocke Tracker and Catch Rate Calculator',
+  page: '/',
+  image: 'adibdex-1-0-0-app.png',
+  title: 'AdibDex 1.0.0: a Pokédex agora também como app',
+  titleEn: 'AdibDex 1.0.0: the Pokédex, now also as an app',
   description:
-    'Acompanhe seu Nuzlocke rota por rota e mande os sobreviventes para o Team Builder. E veja a chance exata de cada Poké Ball em qualquer jogo. Grátis, sem cadastro.',
+    'Coloque a AdibDex na tela de início e use em tela cheia: Pokédex completa, Team Builder, jogos diários, Randomizer, Nuzlocke Tracker e guias. Grátis, sem cadastro.',
   descriptionEn:
-    'Track your Nuzlocke route by route and send the survivors to the Team Builder. And see the exact chance of every Poké Ball in any game. Free, no sign-up.',
+    'Put AdibDex on your home screen and use it full screen: complete Pokédex, Team Builder, daily games, Randomizer, Nuzlocke Tracker and guides. Free, no sign-up.',
   imageAlt:
-    'Extras da AdibDex: Nuzlocke Tracker com os sobreviventes do time e Calculadora de Captura com a chance de cada Poké Ball',
+    'AdibDex 1.0.0 aberta como app num celular, com Team Builder, Jogos diários, Randomizer, Extras e Guias',
   card: {
-    kicker: 'Novo na tela inicial',
-    name: 'Extras',
-    badge: 'Nuzlocke',
-    text: 'Nuzlocke Tracker com um encontro por rota e os sobreviventes direto no Team Builder. E a chance exata de cada Poké Ball.',
-    team: [6, 25, 130, 65, 143, 18],
-    cta: 'adibdex.com/extras',
-    panel: 'extras',
-    fainted: [5],
-    balls: [
-      ['quick', '76,0%'],
-      ['dusk', '61,4%'],
-      ['ultra', '43,8%'],
+    kicker: 'Agora também como app',
+    name: 'AdibDex',
+    badge: '1.0.0',
+    text: 'Pokédex, Team Builder, jogos diários e muito mais na tela de início do seu celular. Grátis, sem loja e sem cadastro.',
+    team: [],
+    cta: 'adibdex.com',
+    panel: 'app',
+    strips: [
+      ['Team Builder', 25],
+      ['Jogos diários', 132],
+      ['Randomizer', 151],
+      ['Extras', 133],
+      ['Guias', 137],
     ],
   },
 };
