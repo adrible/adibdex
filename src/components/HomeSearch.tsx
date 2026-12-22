@@ -15,6 +15,7 @@ import { createPokemonSearchRank } from '@/features/catalog/search';
 import { PokemonCard } from '@/components/PokemonCard';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { Input } from '@/components/ui/input';
+import { InstallAppButton } from '@/components/InstallAppButton';
 import { SearchClear } from '@/components/SearchClear';
 import { readSessionJson, writeSessionJson } from '@/lib/session-storage';
 import { localized } from '@/lib/language';
@@ -134,9 +135,12 @@ export function HomeSearch({ children }: { children: ReactNode }) {
   return (
     <div className="home-search">
       <form className="home-search-form" role="search" onSubmit={(event) => event.preventDefault()}>
-        <label htmlFor="home-search-input">
-          {localized('Buscar na Pokédex', 'Search the Pokédex')}
-        </label>
+        <div className="home-search-top">
+          <label htmlFor="home-search-input">
+            {localized('Buscar na Pokédex', 'Search the Pokédex')}
+          </label>
+          <InstallAppButton />
+        </div>
         <div className="catalog-search has-clear">
           <Search className="catalog-search-icon" aria-hidden="true" />
           <Input

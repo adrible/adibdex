@@ -698,9 +698,15 @@
 .home-search-form {
   margin-bottom: 26px;
 }
-.home-search-form > label {
-  display: block;
-  margin-bottom: 8px;
+.home-search-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.home-search-top > label {
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -764,7 +770,7 @@ p.home-search-status {
   .home-search-form {
     margin-bottom: 20px;
   }
-  .home-search-form > label {
+  .home-search-top > label {
     font-size: 1rem;
   }
   .home-search-status h2,

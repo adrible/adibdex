@@ -120,6 +120,8 @@ Após um merge, confira a publicação em **Workers & Pages → projeto → Depl
 
 **Favicon.** A home declara [`/adibdex-icon-v2.ico`](https://adibdex.com/adibdex-icon-v2.ico) no `<head>`, e o arquivo anterior permanece disponível. Depois de uma alteração, confira se a home publicada referencia o arquivo certo, se o endereço devolve o ICO diretamente com HTTP 200 e se as regras do host permitem o rastreamento. Mantenha a URL estável e use a Inspeção de URL da home para testar a publicação e solicitar novo rastreamento quando necessário. A exibição nos resultados depende do Google. [Orientações oficiais sobre favicons](https://developers.google.com/search/docs/appearance/favicon-in-search?hl=pt-br).
 
+**Tela de início do celular.** O [`manifest.webmanifest`](public/manifest.webmanifest) e os ícones de [`public/icons/`](public/icons/) dão nome e ícone ao atalho e fazem o site abrir em tela cheia. Não há service worker, então o site continua precisando de internet e sempre abre a versão publicada. Os ícones saem de `node scripts/generate-app-icons.mjs`.
+
 ### Rotina de publicação e indexação
 
 1. No [Google Search Console](https://search.google.com/search-console), selecione a propriedade de domínio `adibdex.com`. Para habilitar a propriedade, use o TXT de verificação fornecido pelo Google no DNS autoritativo.

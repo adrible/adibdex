@@ -157,6 +157,13 @@ for (const locale of ['pt-BR', 'en-US']) {
         expect(await report(page), 'sheet').toEqual([]);
       });
 
+      test('home screen icon instructions', async ({ page }) => {
+        await page.goto('/');
+        await page.getByRole('button', { name: /^(Usar como app|Use as an app)$/ }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        expect(await report(page)).toEqual([]);
+      });
+
       test('Dailymon clue tiles', async ({ page }) => {
         await page.goto('/jogos/dailymon');
         const input = page.getByRole('searchbox').first();

@@ -47,6 +47,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Ajuda mais clara em cada página: um atalho "Como jogar" ou "Como funciona" no começo leva às regras; no Sudomon e no Tic Poke Toe, abaixo da grade, aparece o que cada uma das seis condições pede; no Team Builder e no Nuzlocke Tracker, um aviso explica que tudo fica salvo no aparelho e que o link copiado guarda o estado daquela hora (mudou algo, copie de novo).',
       'Guias, nova faixa na tela inicial: textos escritos para a AdibDex sobre tabela de tipos, como montar um time para a história, Nuzlocke, como capturar lendários, Mega Evolução, Golpes Z, Dynamax e Terastal, formas regionais e Pokémon Champions, cada um com atalhos para as ferramentas do site.',
       'Nova página de Contato, com links para Guias e Contato no rodapé, e um texto curto sobre a AdibDex no fim da tela inicial.',
+      'Botão "Usar como app", no topo da tela inicial: mostra como colocar a AdibDex na tela de início do iPhone, do Android ou do computador, com a Pokébola de ícone e abrindo em tela cheia, como um app.',
     ],
     changesEn: [
       'New Games page, with a shortcut on the home screen and a new challenge every day at midnight (Brasília time), the same for everyone.',
@@ -82,6 +83,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Clearer help on every page: a "How to play" or "How it works" shortcut at the top leads to the rules; in Sudomon and Tic Poke Toe, what each of the six conditions asks shows up below the grid; in the Team Builder and the Nuzlocke Tracker, a note explains that everything is saved on the device and that a copied link keeps the state of that moment (changed something, copy it again).',
       'Guides, a new strip on the home screen: texts written for AdibDex about the type chart, building a team for the story, Nuzlocke, catching legendaries, Mega Evolution, Z-Moves, Dynamax and Terastal, regional forms and Pokémon Champions, each with shortcuts to the site’s tools.',
       'New Contact page, with Guides and Contact links in the footer, and a short text about AdibDex at the end of the home screen.',
+      '“Use as an app” button at the top of the home screen: shows how to put AdibDex on the home screen of an iPhone, an Android phone or a computer, with the Poké Ball as its icon and opening full screen, like an app.',
     ],
   },
   {

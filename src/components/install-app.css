@@ -1,0 +1,64 @@
+/* Same look as the list buttons of the Pokédex (light blue with the device's red border). */
+.install-app-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 2px solid hsl(0 73% 22%);
+  border-radius: 7px;
+  background: linear-gradient(hsl(201 66% 88%), hsl(198 58% 75%));
+  color: hsl(215 65% 13%);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.8),
+    0 2px 0 hsl(0 70% 20% / 0.7);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.install-app-button:hover {
+  background: hsl(192 75% 92%);
+}
+.install-app-button:active {
+  transform: translateY(1px);
+}
+.install-app-button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.install-app-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.install-app-heading img {
+  flex-shrink: 0;
+  border-radius: 13px;
+}
+.install-app-now {
+  width: 100%;
+  margin-top: 14px;
+}
+.install-app-guide {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.install-app-guide h3 {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.install-app-guide ol {
+  display: grid;
+  gap: 4px;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.install-app-guide p {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: hsl(var(--muted-foreground));
+}
