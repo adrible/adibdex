@@ -10,6 +10,11 @@ test('Guides: the home strip leads to the guides, and each guide to the site’s
   await page.locator('a.gm-hub-card[href="/guias/tabela-de-tipos/"]').click();
   await expect(page.locator('.guide-title')).toContainText('Tabela de tipos');
   await expect(page.getByText('Dragão não afeta Fada.')).toBeVisible();
+  // A guide picked at the bottom of another guide opens at the top.
+  await page.locator('a.gm-hub-card[href="/guias/nuzlocke/"]').click();
+  await expect(page.locator('.guide-title')).toContainText('Nuzlocke');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
   await expect(page).toHaveTitle(/Tabela de tipos Pokémon/);
   await page.locator('.guide-related a[href="/teambuilder/"]').click();
   await expect(page).toHaveURL(/\/teambuilder\/?$/);

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, ChevronRight } from 'lucide-react';
 import { PokedexFrame } from '@/components/PokedexFrame';
@@ -135,6 +135,11 @@ function GuideArticle({ article }: { article: Article }) {
 
 export default function GuidesPage() {
   const { slug } = useParams();
+  // A guide always opens at its title, even when picked from the bottom of the list or of
+  // another guide.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [slug]);
   if (!slug) {
     return (
       <PokedexFrame>
