@@ -17,6 +17,7 @@ import {
 } from '../src/lib/pokemon/constants.ts';
 
 import { CONTACT_EMAIL, FEEDBACK_MAILTO, INFO_PAGES } from '../src/lib/site-info.ts';
+import { ARTICLES, GUIDES_INDEX, GUIDES_PATH, articlePath } from '../src/lib/articles.ts';
 import { pokemonName } from '../src/lib/pokemon-name.ts';
 import {
   canonicalUrl,
@@ -160,7 +161,8 @@ const HOME_FEATURES = `<section><h2>Pokédex</h2><p>Fichas de todos os Pokémon 
     <section><h2><a href="/teambuilder/">Team Builder</a></h2><p>Monte times para qualquer jogo da série ou para o Pokémon Champions, em duplas (VGC) ou simples (BSS). A AdibDex analisa a defesa por tipo, a cobertura dos golpes, a velocidade no nível 50 e as funções de cada membro, e sugere parceiros, golpes e itens. O time fica salvo no próprio link, sem precisar de conta.</p></section>
     <section><h2><a href="/jogos/">Jogos diários</a></h2><p>Desafios novos todo dia, iguais para todo mundo: <a href="/jogos/sudomon/">Sudomon</a>, uma grade em que cada quadrado pede um Pokémon que cumpra duas condições; <a href="/jogos/quem-e-esse-pokemon/">Quem é esse Pokémon?</a>, pela silhueta; <a href="/jogos/dailymon/">Dailymon</a>, pelas pistas; <a href="/jogos/pokrillion/">Pokrillion</a>, em que a resposta mais rara vale mais; <a href="/jogos/tic-poke-toe/">Tic Poke Toe</a>, um jogo da velha para duas pessoas; e <a href="/jogos/mestre-pokemon/">Mestre Pokémon</a>, em que o seu time enfrenta ginásios, liga e campeão.</p></section>
     <section><h2><a href="/jogos/randomizer/">Randomizer</a></h2><p>Sorteie um time de 6 Pokémon sem critério nenhum ou com os mesmos filtros da Pokédex, como só tipo Água, só de uma região ou só lendários. Trave os que quiser manter, sorteie o resto de novo e abra o time no Team Builder.</p></section>
-    <section><h2><a href="/extras/">Extras</a></h2><p>Ferramentas para quem está jogando: o <a href="/extras/nuzlocke/">Nuzlocke Tracker</a> registra o encontro de cada rota, de Kanto a Paldea, quem está vivo, na Box ou derrotado, e manda os sobreviventes para o Team Builder; a <a href="/extras/captura/">Calculadora de Captura</a> mostra a chance exata de cada Poké Ball do jogo, pela fórmula da geração.</p></section>`;
+    <section><h2><a href="/extras/">Extras</a></h2><p>Ferramentas para quem está jogando: o <a href="/extras/nuzlocke/">Nuzlocke Tracker</a> registra o encontro de cada rota, de Kanto a Paldea, quem está vivo, na Box ou derrotado, e manda os sobreviventes para o Team Builder; a <a href="/extras/captura/">Calculadora de Captura</a> mostra a chance exata de cada Poké Ball do jogo, pela fórmula da geração.</p></section>
+    <section><h2><a href="/guias/">Guias</a></h2><p>Textos escritos para a AdibDex sobre o que mais aparece na hora de jogar: <a href="/guias/tabela-de-tipos/">tabela de tipos</a>, <a href="/guias/como-montar-um-time/">como montar um time</a>, <a href="/guias/nuzlocke/">Nuzlocke</a>, <a href="/guias/como-capturar-pokemon/">captura de lendários</a>, <a href="/guias/mecanicas-de-batalha/">Mega Evolução, Golpes Z, Dynamax e Terastal</a>, <a href="/guias/formas-regionais/">formas regionais</a> e <a href="/guias/pokemon-champions/">Pokémon Champions</a>.</p></section>`;
 
 function catalogSummary(route, title, description, entries, catalogs) {
   const { path, category, pokemonRange } = route;
@@ -182,11 +184,13 @@ function catalogSummary(route, title, description, entries, catalogs) {
   return `<main class="container prerender"><h1>${escape(title)}</h1><p>${escape(description)}</p>
     ${path === '/' ? HOME_FEATURES : ''}
     <nav aria-label="Catálogos">${links}</nav>
-    <nav aria-label="Informações"><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav>
+    <nav aria-label="Informações">${INFO_NAV}</nav>
     <ul>${items.map((entry) => `<li><a href="/pokemon/${entry.id}/">${escape(displayName(entry.name))}</a> — ${entry.types.map((type) => escape(searchTypeName(type))).join(' / ')}</li>`).join('')}</ul></main>`;
 }
 
-// Full text of "Sobre" and "Privacidade" in the initial HTML, for crawlers and ad reviewers.
+const INFO_NAV = `<a href="${GUIDES_PATH}/">Guias</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Privacidade</a>`;
+
+// Full text of "Sobre", "Contato" and "Privacidade" in the initial HTML, for crawlers and ad reviewers.
 function infoSummary(route) {
   const text = INFO_PAGES[route.info].pt;
   const sections = text.sections
@@ -204,11 +208,46 @@ function infoSummary(route) {
     .join('');
   return `<main class="container prerender"><h1>${escape(text.title)}</h1><p>${escape(text.intro)}</p>${sections}
     <p><a href="${escape(FEEDBACK_MAILTO)}">Enviar feedback: ${escape(CONTACT_EMAIL)}</a></p>
-    <nav aria-label="Páginas"><a href="/">Início</a> · <a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a></nav></main>`;
+    <nav aria-label="Páginas"><a href="/">Início</a> · ${INFO_NAV}</nav></main>`;
+}
+
+const sectionHtml = (section) =>
+  `<section><h2>${escape(section.heading)}</h2>${section.paragraphs.map((p) => `<p>${escape(p)}</p>`).join('')}` +
+  (section.list
+    ? `<ul>${section.list.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`
+    : '') +
+  '</section>';
+const guideLinks = (articles) =>
+  `<ul>${articles.map((article) => `<li><a href="${articlePath(article.slug)}/">${escape(article.pt.title)}</a>: ${escape(article.pt.summary)}</li>`).join('')}</ul>`;
+
+// Full text of the guides ("Guias") in the initial HTML, for crawlers and ad reviewers.
+function guidesSummary(route) {
+  const { article } = route;
+  if (!article) {
+    const text = GUIDES_INDEX.pt;
+    return `<main class="container prerender"><nav><a href="/">AdibDex</a></nav><h1>${escape(text.title)}</h1><p>${escape(text.intro)}</p>
+    ${guideLinks(ARTICLES)}
+    <nav aria-label="Informações">${INFO_NAV}</nav></main>`;
+  }
+  const text = article.pt;
+  const [year, month, day] = article.updated.split('-');
+  const related = article.related
+    .map((link) => `<li><a href="${escape(link.path)}">${escape(link.pt)}</a></li>`)
+    .join('');
+  return `<main class="container prerender"><nav><a href="/">AdibDex</a> · <a href="${GUIDES_PATH}/">Guias</a></nav>
+    <article><h1>${escape(text.title)}</h1><p>Atualizado em <time datetime="${article.updated}">${day}/${month}/${year}</time></p>
+    <p>${escape(text.intro)}</p>${text.sections.map(sectionHtml).join('')}
+    <section><h2>Na AdibDex</h2><ul>${related}</ul></section></article>
+    <h2>Outros guias</h2>${guideLinks(ARTICLES.filter((other) => other !== article))}
+    <nav aria-label="Informações">${INFO_NAV}</nav></main>`;
 }
 
 function pageMetadata(route) {
-  const { path, entry, title, info, description } = route;
+  const { path, entry, title, info, description, guides, article } = route;
+  if (guides || article) {
+    const text = article ? article.pt : GUIDES_INDEX.pt;
+    return { title: `${text.title} — AdibDex`, description: text.description, imageId: 25 };
+  }
   if (info) {
     const text = INFO_PAGES[info].pt;
     return { title: `${text.title} — AdibDex`, description: text.description, imageId: 25 };
@@ -294,7 +333,9 @@ export async function generateMetadataPages({ outDir = 'dist', catalogPath } = {
       ? pokemonSummary(entry, description, byId, entries, gameSets, insights)
       : route.info
         ? infoSummary(route)
-        : catalogSummary(route, title, description, entries, catalogs);
+        : route.guides || route.article
+          ? guidesSummary(route)
+          : catalogSummary(route, title, description, entries, catalogs);
     page = page.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
     const dir = join(outDir, path.slice(1));
     await mkdir(dir, { recursive: true });

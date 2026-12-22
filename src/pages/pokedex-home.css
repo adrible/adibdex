@@ -836,3 +836,17 @@ p.home-search-status {
 .home-tool-strip + .home-tool-strip {
   margin-top: -6px;
 }
+/* Short visible description of the site, below the regions. */
+.home-about {
+  margin-top: 28px;
+  line-height: 1.6;
+}
+.home-about h2 {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.home-about p + p {
+  margin-top: 8px;
+}

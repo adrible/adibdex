@@ -6,7 +6,7 @@ export const CONTACT_EMAIL = 'contato@adibdex.com';
 export const FEEDBACK_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Feedback sobre a AdibDex')}`;
 export const PRIVACY_UPDATED = '2026-12-05';
 
-export type InfoPageId = 'sobre' | 'privacidade';
+export type InfoPageId = 'sobre' | 'privacidade' | 'contato';
 
 export interface InfoLink {
   label: string;
@@ -31,6 +31,7 @@ export interface InfoPageText {
 export const INFO_PATHS: Record<InfoPageId, string> = {
   sobre: '/sobre',
   privacidade: '/privacidade',
+  contato: '/contato',
 };
 
 const updatedPt = '5 de dezembro de 2026';
@@ -53,6 +54,8 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
             'Catálogos por geração, formas regionais, Mega Evoluções, formas Primal e Gigantamax.',
             'Team Builder com modo casual (qualquer jogo) e competitivo (Pokémon Champions), com análise de fraquezas, cobertura e sugestões. Os times ficam salvos no próprio link, sem precisar de conta.',
             'Jogos diários: Sudomon, Pokrillion, Quem é esse Pokémon?, Dailymon, Tic Poke Toe e Mestre Pokémon.',
+            'Randomizer de times e Extras para quem está jogando: Nuzlocke Tracker e Calculadora de Captura.',
+            'Guias escritos para a AdibDex: tabela de tipos, como montar um time, Nuzlocke, captura, mecânicas de batalha, formas regionais e Pokémon Champions.',
           ],
         },
         {
@@ -91,6 +94,8 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
             'Catalogs by generation, regional forms, Mega Evolutions, Primal and Gigantamax forms.',
             'A Team Builder with casual (any game) and competitive (Pokémon Champions) modes, with weakness and coverage analysis and suggestions. Teams are saved in the link itself, no account needed.',
             "Daily games: Sudomon, Pokrillion, Who's that Pokémon?, Dailymon, Tic Poke Toe and Pokémon Master.",
+            'A team Randomizer and Extras for people playing the games: Nuzlocke Tracker and Catch Rate Calculator.',
+            'Guides written for AdibDex: type chart, building a team, Nuzlocke, catching, battle mechanics, regional forms and Pokémon Champions.',
           ],
         },
         {
@@ -270,6 +275,80 @@ export const INFO_PAGES: Record<InfoPageId, { pt: InfoPageText; en: InfoPageText
         {
           heading: 'Changes to this policy',
           paragraphs: ['When this policy changes, the date at the top of the page changes too.'],
+        },
+      ],
+    },
+  },
+  contato: {
+    pt: {
+      title: 'Contato',
+      description:
+        'Fale com a AdibDex: envie dúvidas, sugestões, correções de dados ou propostas pelo e-mail contato@adibdex.com ou pelo formulário de feedback do site.',
+      intro:
+        'A AdibDex é feita por uma pessoa só, e toda mensagem é lida. Escreva para tirar uma dúvida, avisar de um erro ou sugerir uma ideia.',
+      sections: [
+        {
+          heading: 'E-mail',
+          paragraphs: [
+            `O endereço é ${CONTACT_EMAIL}. Respondemos em português ou em inglês, normalmente em poucos dias.`,
+          ],
+        },
+        {
+          heading: 'Formulário de feedback',
+          paragraphs: [
+            'O botão "Enviar feedback", no rodapé de todas as páginas, abre um formulário sem sair do site. Dá para anexar até 3 prints, o que ajuda muito quando o assunto é algo que aparece errado na tela.',
+          ],
+        },
+        {
+          heading: 'Ao relatar um erro, conte',
+          paragraphs: [],
+          list: [
+            'em qual página estava (o link ajuda);',
+            'o que esperava ver e o que apareceu;',
+            'se estava no celular ou no computador, e em qual navegador.',
+          ],
+        },
+        {
+          heading: 'Sobre os dados dos Pokémon',
+          paragraphs: [
+            'Nomes, atributos e ataques vêm da PokéAPI, mantida pela comunidade. Se um dado estiver diferente dos jogos, avise do mesmo jeito: a gente confere e corrige no site.',
+          ],
+        },
+      ],
+    },
+    en: {
+      title: 'Contact',
+      description:
+        'Get in touch with AdibDex: send questions, suggestions, data corrections or proposals to contato@adibdex.com or through the site’s feedback form.',
+      intro:
+        'AdibDex is made by a single person, and every message is read. Write to ask a question, report a mistake or suggest an idea.',
+      sections: [
+        {
+          heading: 'Email',
+          paragraphs: [
+            `The address is ${CONTACT_EMAIL}. We answer in Portuguese or English, usually within a few days.`,
+          ],
+        },
+        {
+          heading: 'Feedback form',
+          paragraphs: [
+            'The "Send feedback" button, in the footer of every page, opens a form without leaving the site. You can attach up to 3 screenshots, which helps a lot when something looks wrong on screen.',
+          ],
+        },
+        {
+          heading: 'When reporting a bug, tell us',
+          paragraphs: [],
+          list: [
+            'which page you were on (the link helps);',
+            'what you expected to see and what showed up;',
+            'whether you were on a phone or a computer, and which browser.',
+          ],
+        },
+        {
+          heading: 'About Pokémon data',
+          paragraphs: [
+            'Names, stats and moves come from PokéAPI, run by the community. If something differs from the games, let us know anyway: we check it and fix it on the site.',
+          ],
         },
       ],
     },

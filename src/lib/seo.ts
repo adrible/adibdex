@@ -4,6 +4,7 @@ import { pokemonSearchDescription } from '@/lib/pokemon-search';
 import { LINK_PREVIEW, previewImageFor } from '@/lib/link-preview';
 import { INFO_PAGES, INFO_PATHS, type InfoPageId } from '@/lib/site-info';
 import { pokemonName } from '@/lib/pokemon-name';
+import { GUIDES_INDEX, GUIDES_PATH, findArticle } from '@/lib/articles';
 
 export const SITE_URL = 'https://adibdex.com';
 export const SITE_TITLE = localized(
@@ -211,6 +212,14 @@ export function getPageMetadata(pathname: string, pokemon?: PokemonPage) {
     canonicalPath = tool ? `/extras/${tool}` : '/extras';
     // A shared run is a copy of the tracker, not a page of its own.
     indexable = !tool || (!path.split('/')[3] && ['nuzlocke', 'captura'].includes(tool));
+  } else if (path === GUIDES_PATH || path.startsWith(`${GUIDES_PATH}/`)) {
+    const slug = path.split('/')[2];
+    const article = findArticle(slug);
+    const text = article ? article[getSiteLanguage()] : GUIDES_INDEX[getSiteLanguage()];
+    title = `${text.title} — AdibDex`;
+    description = text.description;
+    canonicalPath = article ? `${GUIDES_PATH}/${article.slug}` : GUIDES_PATH;
+    indexable = !slug || (Boolean(article) && !path.split('/')[3]);
   } else if (path === '/teambuilder' || path.startsWith('/teambuilder/')) {
     title = localized('Team Builder de Pokémon — AdibDex', 'Pokémon Team Builder — AdibDex');
     description = localized(

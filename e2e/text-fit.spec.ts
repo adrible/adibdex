@@ -93,6 +93,8 @@ const routes = [
   '/extras',
   '/extras/captura',
   `/extras/nuzlocke/${NUZLOCKE_RUN}`,
+  '/guias',
+  '/guias/pokemon-champions',
 ];
 const days = [10, 11, 12, 13, 14].map((d) => new Date(Date.UTC(2026, 11, d, 15)));
 
